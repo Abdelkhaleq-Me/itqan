@@ -1,0 +1,7 @@
+{
+  "@@locale": "ar",
+  "appName": "إِتْقَان",
+  "@appName": {
+    "description": "اسم التطبيق"
+  }
+}
