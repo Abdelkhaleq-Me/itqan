@@ -1,4 +1,12 @@
-# Workflow: New Database Migration
+---
+name: new-migration
+description: >-
+  Use when a database schema change or new RPC function is needed for the Itqan app.
+  Guides the agent through checking migration sequence, drafting PostgreSQL 15+ SQL
+  with RLS policies, verifying security, and updating documentation.
+---
+
+# New Database Migration
 
 Follow this workflow whenever a database schema change or new RPC function is needed:
 

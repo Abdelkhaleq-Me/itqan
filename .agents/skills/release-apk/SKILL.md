@@ -1,4 +1,12 @@
-# Workflow: Release APK Build
+---
+name: release-apk
+description: >-
+  Use when building a signed APK for the Itqan app for testing or distribution.
+  Guides the agent through version bumping, prerequisite validation, static analysis,
+  building split APKs, and registering the release in the app_releases table.
+---
+
+# Release APK Build
 
 Follow this workflow to generate signed APKs for testing or distribution:
 

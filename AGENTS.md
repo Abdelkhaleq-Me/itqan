@@ -1,4 +1,4 @@
-# Itqan (إتقان) - Quran School Tracker - Agent Instructions
+# Itqan (إِتْقَان) - Quran School Tracker - Agent Instructions
 
 ## Source of truth
 - Read `docs/SPEC.md` and `docs/DECISIONS.md` before any task.

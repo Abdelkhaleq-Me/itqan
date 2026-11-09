@@ -314,7 +314,7 @@ itqan/
 ├── AGENTS.md                      # تعليمات دائمة للوكلاء
 ├── .agents/
 │   ├── rules/                     # قواعد دائمة: flutter.md, supabase.md, rtl-ui.md
-│   └── workflows/                 # أوامر مائلة: new-feature.md, new-migration.md, release-apk.md
+│   └── skills/                    # مهارات الوكلاء: new-feature, new-migration, release-apk
 ├── docs/
 │   ├── SPEC.md                    # هذه الوثيقة المرجعية
 │   ├── DECISIONS.md               # القرارات المعتمدة

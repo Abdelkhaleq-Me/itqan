@@ -1,4 +1,12 @@
-# Workflow: Implement New Feature
+---
+name: new-feature
+description: >-
+  Use when implementing a new feature for the Itqan app. Guides the agent through
+  reviewing SPEC.md, planning files across data/domain/presentation layers,
+  implementation with Riverpod and go_router, testing, and verification.
+---
+
+# Implement New Feature
 
 Follow this workflow end-to-end to build a new feature according to `docs/SPEC.md`:
 
