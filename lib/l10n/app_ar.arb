@@ -3,5 +3,146 @@
   "appName": "إِتْقَان",
   "@appName": {
     "description": "اسم التطبيق"
+  },
+  "appSubtitle": "متابعة الحفظ — المدرسة القرآنية",
+  "@appSubtitle": {
+    "description": "وصف التطبيق المختصر"
+  },
+  "loginTitle": "تسجيل الدخول",
+  "@loginTitle": {
+    "description": "عنوان شاشة تسجيل الدخول"
+  },
+  "loginSubtitle": "أدخل اسم المستخدم وكلمة السر للمتابعة",
+  "@loginSubtitle": {
+    "description": "وصف فرعي في شاشة الدخول"
+  },
+  "usernameLabel": "اسم المستخدم",
+  "@usernameLabel": {
+    "description": "تسمية حقل اسم المستخدم"
+  },
+  "usernameHint": "مثال: ahmed",
+  "@usernameHint": {
+    "description": "تلميح حقل اسم المستخدم"
+  },
+  "passwordLabel": "كلمة السر",
+  "@passwordLabel": {
+    "description": "تسمية حقل كلمة السر"
+  },
+  "passwordHint": "••••••••",
+  "@passwordHint": {
+    "description": "تلميح حقل كلمة السر"
+  },
+  "loginButton": "تسجيل الدخول",
+  "@loginButton": {
+    "description": "زر تسجيل الدخول"
+  },
+  "loggingIn": "جاري تسجيل الدخول...",
+  "@loggingIn": {
+    "description": "نص أثناء تسجيل الدخول"
+  },
+  "logout": "تسجيل الخروج",
+  "@logout": {
+    "description": "زر تسجيل الخروج"
+  },
+  "loggingOut": "جاري تسجيل الخروج...",
+  "@loggingOut": {
+    "description": "نص أثناء تسجيل الخروج"
+  },
+  "changePasswordTitle": "تغيير كلمة السر",
+  "@changePasswordTitle": {
+    "description": "عنوان شاشة تغيير كلمة السر"
+  },
+  "changePasswordRequiredNotice": "يجب تغيير كلمة السر المؤقتة قبل المتابعة واستخدام التطبيق لتأمين حسابك.",
+  "@changePasswordRequiredNotice": {
+    "description": "تنبيه إجباري لتغيير كلمة السر"
+  },
+  "newPasswordLabel": "كلمة السر الجديدة",
+  "@newPasswordLabel": {
+    "description": "تسمية حقل كلمة السر الجديدة"
+  },
+  "newPasswordHint": "8 أحرف على الأقل",
+  "@newPasswordHint": {
+    "description": "تلميح كلمة السر الجديدة"
+  },
+  "confirmPasswordLabel": "تأكيد كلمة السر الجديدة",
+  "@confirmPasswordLabel": {
+    "description": "تسمية حقل تأكيد كلمة السر"
+  },
+  "confirmPasswordHint": "أعد إدخال كلمة السر",
+  "@confirmPasswordHint": {
+    "description": "تلميح تأكيد كلمة السر"
+  },
+  "changePasswordButton": "تحديث كلمة السر والمتابعة",
+  "@changePasswordButton": {
+    "description": "زر تغيير كلمة السر"
+  },
+  "updatingPassword": "جاري تحديث كلمة السر...",
+  "@updatingPassword": {
+    "description": "نص أثناء تحديث كلمة السر"
+  },
+  "passwordChangedSuccess": "تم تغيير كلمة السر بنجاح",
+  "@passwordChangedSuccess": {
+    "description": "رسالة نجاح تغيير كلمة السر"
+  },
+  "errorRequiredField": "هذا الحقل مطلوب",
+  "@errorRequiredField": {
+    "description": "رسالة حقل مطلوب"
+  },
+  "errorPasswordTooShort": "كلمة السر يجب ألا تقل عن 8 أحرف",
+  "@errorPasswordTooShort": {
+    "description": "رسالة قصر كلمة السر"
+  },
+  "errorPasswordsDoNotMatch": "كلمتا السر غير متطابقتين",
+  "@errorPasswordsDoNotMatch": {
+    "description": "رسالة عدم تطابق كلمتي السر"
+  },
+  "errorInvalidCredentials": "اسم المستخدم أو كلمة السر غير صحيحة",
+  "@errorInvalidCredentials": {
+    "description": "رسالة بيانات الدخول غير صحيحة"
+  },
+  "errorAccountDisabled": "هذا الحساب معطّل. يرجى مراجعة إدارة المدرسة.",
+  "@errorAccountDisabled": {
+    "description": "رسالة الحساب المعطل"
+  },
+  "errorConnection": "تعذّر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت وإعادة المحاولة.",
+  "@errorConnection": {
+    "description": "رسالة خطأ الاتصال"
+  },
+  "errorUnknown": "حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.",
+  "@errorUnknown": {
+    "description": "رسالة خطأ عام"
+  },
+  "adminDashboardTitle": "لوحة متابعة المدير",
+  "@adminDashboardTitle": {
+    "description": "عنوان شاشة المدير"
+  },
+  "teacherTodayTitle": "تسميع اليوم",
+  "@teacherTodayTitle": {
+    "description": "عنوان شاشة المعلم"
+  },
+  "welcomeUser": "مرحباً، {name}",
+  "@welcomeUser": {
+    "description": "رسالة ترحيب بالمستخدم",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roleAdmin": "المدير",
+  "@roleAdmin": {
+    "description": "اسم دور المدير"
+  },
+  "roleTeacher": "معلم",
+  "@roleTeacher": {
+    "description": "اسم دور المعلم"
+  },
+  "retry": "إعادة المحاولة",
+  "@retry": {
+    "description": "زر إعادة المحاولة"
+  },
+  "emptyStateMessage": "لا توجد بيانات حالياً",
+  "@emptyStateMessage": {
+    "description": "رسالة الحالة الفارغة"
   }
 }

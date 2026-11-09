@@ -1,0 +1,692 @@
+{
+  "source": "مجمع الملك فهد لطباعة المصحف الشريف - رواية ورش عن نافع (العد المدني الأخير)",
+  "narration": "warsh_an_nafi",
+  "total_surahs": 114,
+  "total_ayahs": 6214,
+  "surahs": [
+    {
+      "surah_no": 1,
+      "name_ar": "الفَاتِحة",
+      "ayah_count": 7,
+      "first_ayah_id": 1
+    },
+    {
+      "surah_no": 2,
+      "name_ar": "البَقَرَة",
+      "ayah_count": 285,
+      "first_ayah_id": 8
+    },
+    {
+      "surah_no": 3,
+      "name_ar": "آل عِمران",
+      "ayah_count": 200,
+      "first_ayah_id": 293
+    },
+    {
+      "surah_no": 4,
+      "name_ar": "النِّسَاء",
+      "ayah_count": 175,
+      "first_ayah_id": 493
+    },
+    {
+      "surah_no": 5,
+      "name_ar": "المَائدة",
+      "ayah_count": 122,
+      "first_ayah_id": 668
+    },
+    {
+      "surah_no": 6,
+      "name_ar": "الأنعَام",
+      "ayah_count": 167,
+      "first_ayah_id": 790
+    },
+    {
+      "surah_no": 7,
+      "name_ar": "الأعرَاف",
+      "ayah_count": 206,
+      "first_ayah_id": 957
+    },
+    {
+      "surah_no": 8,
+      "name_ar": "الأنفَال",
+      "ayah_count": 76,
+      "first_ayah_id": 1163
+    },
+    {
+      "surah_no": 9,
+      "name_ar": "التوبَة",
+      "ayah_count": 130,
+      "first_ayah_id": 1239
+    },
+    {
+      "surah_no": 10,
+      "name_ar": "يُونس",
+      "ayah_count": 109,
+      "first_ayah_id": 1369
+    },
+    {
+      "surah_no": 11,
+      "name_ar": "هُود",
+      "ayah_count": 121,
+      "first_ayah_id": 1478
+    },
+    {
+      "surah_no": 12,
+      "name_ar": "يُوسُف",
+      "ayah_count": 111,
+      "first_ayah_id": 1599
+    },
+    {
+      "surah_no": 13,
+      "name_ar": "الرَّعد",
+      "ayah_count": 44,
+      "first_ayah_id": 1710
+    },
+    {
+      "surah_no": 14,
+      "name_ar": "إبراهِيم",
+      "ayah_count": 54,
+      "first_ayah_id": 1754
+    },
+    {
+      "surah_no": 15,
+      "name_ar": "الحِجر",
+      "ayah_count": 99,
+      "first_ayah_id": 1808
+    },
+    {
+      "surah_no": 16,
+      "name_ar": "النَّحل",
+      "ayah_count": 128,
+      "first_ayah_id": 1907
+    },
+    {
+      "surah_no": 17,
+      "name_ar": "الإسرَاء",
+      "ayah_count": 110,
+      "first_ayah_id": 2035
+    },
+    {
+      "surah_no": 18,
+      "name_ar": "الكَهف",
+      "ayah_count": 105,
+      "first_ayah_id": 2145
+    },
+    {
+      "surah_no": 19,
+      "name_ar": "مَريَم",
+      "ayah_count": 99,
+      "first_ayah_id": 2250
+    },
+    {
+      "surah_no": 20,
+      "name_ar": "طه",
+      "ayah_count": 134,
+      "first_ayah_id": 2349
+    },
+    {
+      "surah_no": 21,
+      "name_ar": "الأنبيَاء",
+      "ayah_count": 111,
+      "first_ayah_id": 2483
+    },
+    {
+      "surah_no": 22,
+      "name_ar": "الحج",
+      "ayah_count": 76,
+      "first_ayah_id": 2594
+    },
+    {
+      "surah_no": 23,
+      "name_ar": "المؤمنُون",
+      "ayah_count": 119,
+      "first_ayah_id": 2670
+    },
+    {
+      "surah_no": 24,
+      "name_ar": "النور",
+      "ayah_count": 62,
+      "first_ayah_id": 2789
+    },
+    {
+      "surah_no": 25,
+      "name_ar": "الفُرقَان",
+      "ayah_count": 77,
+      "first_ayah_id": 2851
+    },
+    {
+      "surah_no": 26,
+      "name_ar": "الشعراء",
+      "ayah_count": 226,
+      "first_ayah_id": 2928
+    },
+    {
+      "surah_no": 27,
+      "name_ar": "النَّمل",
+      "ayah_count": 95,
+      "first_ayah_id": 3154
+    },
+    {
+      "surah_no": 28,
+      "name_ar": "القَصَص",
+      "ayah_count": 88,
+      "first_ayah_id": 3249
+    },
+    {
+      "surah_no": 29,
+      "name_ar": "العَنكبُوت",
+      "ayah_count": 69,
+      "first_ayah_id": 3337
+    },
+    {
+      "surah_no": 30,
+      "name_ar": "الرُّوم",
+      "ayah_count": 59,
+      "first_ayah_id": 3406
+    },
+    {
+      "surah_no": 31,
+      "name_ar": "لُقمَان",
+      "ayah_count": 33,
+      "first_ayah_id": 3465
+    },
+    {
+      "surah_no": 32,
+      "name_ar": "السَّجدة",
+      "ayah_count": 30,
+      "first_ayah_id": 3498
+    },
+    {
+      "surah_no": 33,
+      "name_ar": "الأحزَاب",
+      "ayah_count": 73,
+      "first_ayah_id": 3528
+    },
+    {
+      "surah_no": 34,
+      "name_ar": "سَبإ",
+      "ayah_count": 54,
+      "first_ayah_id": 3601
+    },
+    {
+      "surah_no": 35,
+      "name_ar": "فَاطِر",
+      "ayah_count": 46,
+      "first_ayah_id": 3655
+    },
+    {
+      "surah_no": 36,
+      "name_ar": "يسٓ",
+      "ayah_count": 82,
+      "first_ayah_id": 3701
+    },
+    {
+      "surah_no": 37,
+      "name_ar": "الصَّافَات",
+      "ayah_count": 182,
+      "first_ayah_id": 3783
+    },
+    {
+      "surah_no": 38,
+      "name_ar": "صٓ",
+      "ayah_count": 86,
+      "first_ayah_id": 3965
+    },
+    {
+      "surah_no": 39,
+      "name_ar": "الزُّمَر",
+      "ayah_count": 72,
+      "first_ayah_id": 4051
+    },
+    {
+      "surah_no": 40,
+      "name_ar": "غَافِر",
+      "ayah_count": 84,
+      "first_ayah_id": 4123
+    },
+    {
+      "surah_no": 41,
+      "name_ar": "فُصِّلَت",
+      "ayah_count": 53,
+      "first_ayah_id": 4207
+    },
+    {
+      "surah_no": 42,
+      "name_ar": "الشُّورى",
+      "ayah_count": 50,
+      "first_ayah_id": 4260
+    },
+    {
+      "surah_no": 43,
+      "name_ar": "الزُّخرُف",
+      "ayah_count": 89,
+      "first_ayah_id": 4310
+    },
+    {
+      "surah_no": 44,
+      "name_ar": "الدُّخان",
+      "ayah_count": 56,
+      "first_ayah_id": 4399
+    },
+    {
+      "surah_no": 45,
+      "name_ar": "الجاثِية",
+      "ayah_count": 36,
+      "first_ayah_id": 4455
+    },
+    {
+      "surah_no": 46,
+      "name_ar": "الأحقَاف",
+      "ayah_count": 34,
+      "first_ayah_id": 4491
+    },
+    {
+      "surah_no": 47,
+      "name_ar": "مُحمد",
+      "ayah_count": 39,
+      "first_ayah_id": 4525
+    },
+    {
+      "surah_no": 48,
+      "name_ar": "الفَتح",
+      "ayah_count": 29,
+      "first_ayah_id": 4564
+    },
+    {
+      "surah_no": 49,
+      "name_ar": "الحُجُرَات",
+      "ayah_count": 18,
+      "first_ayah_id": 4593
+    },
+    {
+      "surah_no": 50,
+      "name_ar": "قٓ",
+      "ayah_count": 45,
+      "first_ayah_id": 4611
+    },
+    {
+      "surah_no": 51,
+      "name_ar": "الذَّاريَات",
+      "ayah_count": 60,
+      "first_ayah_id": 4656
+    },
+    {
+      "surah_no": 52,
+      "name_ar": "الطُّور",
+      "ayah_count": 47,
+      "first_ayah_id": 4716
+    },
+    {
+      "surah_no": 53,
+      "name_ar": "النَّجم",
+      "ayah_count": 61,
+      "first_ayah_id": 4763
+    },
+    {
+      "surah_no": 54,
+      "name_ar": "القَمَر",
+      "ayah_count": 55,
+      "first_ayah_id": 4824
+    },
+    {
+      "surah_no": 55,
+      "name_ar": "الرَّحمٰن",
+      "ayah_count": 77,
+      "first_ayah_id": 4879
+    },
+    {
+      "surah_no": 56,
+      "name_ar": "الوَاقِعة",
+      "ayah_count": 99,
+      "first_ayah_id": 4956
+    },
+    {
+      "surah_no": 57,
+      "name_ar": "الحدِيد",
+      "ayah_count": 28,
+      "first_ayah_id": 5055
+    },
+    {
+      "surah_no": 58,
+      "name_ar": "المُجَادلة",
+      "ayah_count": 21,
+      "first_ayah_id": 5083
+    },
+    {
+      "surah_no": 59,
+      "name_ar": "الحَشر",
+      "ayah_count": 24,
+      "first_ayah_id": 5104
+    },
+    {
+      "surah_no": 60,
+      "name_ar": "المُمتَحنَة",
+      "ayah_count": 13,
+      "first_ayah_id": 5128
+    },
+    {
+      "surah_no": 61,
+      "name_ar": "الصَّف",
+      "ayah_count": 14,
+      "first_ayah_id": 5141
+    },
+    {
+      "surah_no": 62,
+      "name_ar": "الجُمعَة",
+      "ayah_count": 11,
+      "first_ayah_id": 5155
+    },
+    {
+      "surah_no": 63,
+      "name_ar": "المُنَافِقُونَ",
+      "ayah_count": 11,
+      "first_ayah_id": 5166
+    },
+    {
+      "surah_no": 64,
+      "name_ar": "التغَابُن",
+      "ayah_count": 18,
+      "first_ayah_id": 5177
+    },
+    {
+      "surah_no": 65,
+      "name_ar": "الطَّلَاق",
+      "ayah_count": 12,
+      "first_ayah_id": 5195
+    },
+    {
+      "surah_no": 66,
+      "name_ar": "التَّحرِيم",
+      "ayah_count": 12,
+      "first_ayah_id": 5207
+    },
+    {
+      "surah_no": 67,
+      "name_ar": "المُلك",
+      "ayah_count": 31,
+      "first_ayah_id": 5219
+    },
+    {
+      "surah_no": 68,
+      "name_ar": "القَلَم",
+      "ayah_count": 52,
+      "first_ayah_id": 5250
+    },
+    {
+      "surah_no": 69,
+      "name_ar": "الحَاقة",
+      "ayah_count": 52,
+      "first_ayah_id": 5302
+    },
+    {
+      "surah_no": 70,
+      "name_ar": "المَعَارج",
+      "ayah_count": 44,
+      "first_ayah_id": 5354
+    },
+    {
+      "surah_no": 71,
+      "name_ar": "نُوح",
+      "ayah_count": 30,
+      "first_ayah_id": 5398
+    },
+    {
+      "surah_no": 72,
+      "name_ar": "الجِن",
+      "ayah_count": 28,
+      "first_ayah_id": 5428
+    },
+    {
+      "surah_no": 73,
+      "name_ar": "المُزمل",
+      "ayah_count": 18,
+      "first_ayah_id": 5456
+    },
+    {
+      "surah_no": 74,
+      "name_ar": "المُدثر",
+      "ayah_count": 55,
+      "first_ayah_id": 5474
+    },
+    {
+      "surah_no": 75,
+      "name_ar": "القِيَامة",
+      "ayah_count": 39,
+      "first_ayah_id": 5529
+    },
+    {
+      "surah_no": 76,
+      "name_ar": "الإنسَان",
+      "ayah_count": 31,
+      "first_ayah_id": 5568
+    },
+    {
+      "surah_no": 77,
+      "name_ar": "المُرسَلات",
+      "ayah_count": 50,
+      "first_ayah_id": 5599
+    },
+    {
+      "surah_no": 78,
+      "name_ar": "النَّبَإ",
+      "ayah_count": 40,
+      "first_ayah_id": 5649
+    },
+    {
+      "surah_no": 79,
+      "name_ar": "النَّازعَات",
+      "ayah_count": 45,
+      "first_ayah_id": 5689
+    },
+    {
+      "surah_no": 80,
+      "name_ar": "عَبَسَ",
+      "ayah_count": 42,
+      "first_ayah_id": 5734
+    },
+    {
+      "surah_no": 81,
+      "name_ar": "التَّكوير",
+      "ayah_count": 29,
+      "first_ayah_id": 5776
+    },
+    {
+      "surah_no": 82,
+      "name_ar": "الانفِطَار",
+      "ayah_count": 19,
+      "first_ayah_id": 5805
+    },
+    {
+      "surah_no": 83,
+      "name_ar": "المُطَففين",
+      "ayah_count": 36,
+      "first_ayah_id": 5824
+    },
+    {
+      "surah_no": 84,
+      "name_ar": "الانشِقَاق",
+      "ayah_count": 25,
+      "first_ayah_id": 5860
+    },
+    {
+      "surah_no": 85,
+      "name_ar": "البُرُوج",
+      "ayah_count": 22,
+      "first_ayah_id": 5885
+    },
+    {
+      "surah_no": 86,
+      "name_ar": "الطَّارق",
+      "ayah_count": 17,
+      "first_ayah_id": 5907
+    },
+    {
+      "surah_no": 87,
+      "name_ar": "الأعلى",
+      "ayah_count": 19,
+      "first_ayah_id": 5924
+    },
+    {
+      "surah_no": 88,
+      "name_ar": "الغَاشِية",
+      "ayah_count": 26,
+      "first_ayah_id": 5943
+    },
+    {
+      "surah_no": 89,
+      "name_ar": "الفَجر",
+      "ayah_count": 32,
+      "first_ayah_id": 5969
+    },
+    {
+      "surah_no": 90,
+      "name_ar": "البَلَد",
+      "ayah_count": 20,
+      "first_ayah_id": 6001
+    },
+    {
+      "surah_no": 91,
+      "name_ar": "الشَّمس",
+      "ayah_count": 15,
+      "first_ayah_id": 6021
+    },
+    {
+      "surah_no": 92,
+      "name_ar": "اللَّيل",
+      "ayah_count": 21,
+      "first_ayah_id": 6036
+    },
+    {
+      "surah_no": 93,
+      "name_ar": "الضُّحى",
+      "ayah_count": 11,
+      "first_ayah_id": 6057
+    },
+    {
+      "surah_no": 94,
+      "name_ar": "الشَّرح",
+      "ayah_count": 8,
+      "first_ayah_id": 6068
+    },
+    {
+      "surah_no": 95,
+      "name_ar": "التِّين",
+      "ayah_count": 8,
+      "first_ayah_id": 6076
+    },
+    {
+      "surah_no": 96,
+      "name_ar": "العَلَق",
+      "ayah_count": 20,
+      "first_ayah_id": 6084
+    },
+    {
+      "surah_no": 97,
+      "name_ar": "القَدر",
+      "ayah_count": 5,
+      "first_ayah_id": 6104
+    },
+    {
+      "surah_no": 98,
+      "name_ar": "البَينَة",
+      "ayah_count": 8,
+      "first_ayah_id": 6109
+    },
+    {
+      "surah_no": 99,
+      "name_ar": "الزَّلزَلة",
+      "ayah_count": 9,
+      "first_ayah_id": 6117
+    },
+    {
+      "surah_no": 100,
+      "name_ar": "العَاديَات",
+      "ayah_count": 11,
+      "first_ayah_id": 6126
+    },
+    {
+      "surah_no": 101,
+      "name_ar": "القَارعَة",
+      "ayah_count": 10,
+      "first_ayah_id": 6137
+    },
+    {
+      "surah_no": 102,
+      "name_ar": "التَّكاثُر",
+      "ayah_count": 8,
+      "first_ayah_id": 6147
+    },
+    {
+      "surah_no": 103,
+      "name_ar": "العَصر",
+      "ayah_count": 3,
+      "first_ayah_id": 6155
+    },
+    {
+      "surah_no": 104,
+      "name_ar": "الهُمَزة",
+      "ayah_count": 9,
+      "first_ayah_id": 6158
+    },
+    {
+      "surah_no": 105,
+      "name_ar": "الفِيل",
+      "ayah_count": 5,
+      "first_ayah_id": 6167
+    },
+    {
+      "surah_no": 106,
+      "name_ar": "قُرَيش",
+      "ayah_count": 5,
+      "first_ayah_id": 6172
+    },
+    {
+      "surah_no": 107,
+      "name_ar": "المَاعُون",
+      "ayah_count": 6,
+      "first_ayah_id": 6177
+    },
+    {
+      "surah_no": 108,
+      "name_ar": "الكَوثر",
+      "ayah_count": 3,
+      "first_ayah_id": 6183
+    },
+    {
+      "surah_no": 109,
+      "name_ar": "الكافِرون",
+      "ayah_count": 6,
+      "first_ayah_id": 6186
+    },
+    {
+      "surah_no": 110,
+      "name_ar": "النَّصر",
+      "ayah_count": 3,
+      "first_ayah_id": 6192
+    },
+    {
+      "surah_no": 111,
+      "name_ar": "المَسَد",
+      "ayah_count": 5,
+      "first_ayah_id": 6195
+    },
+    {
+      "surah_no": 112,
+      "name_ar": "الإخلَاص",
+      "ayah_count": 4,
+      "first_ayah_id": 6200
+    },
+    {
+      "surah_no": 113,
+      "name_ar": "الفَلَق",
+      "ayah_count": 5,
+      "first_ayah_id": 6204
+    },
+    {
+      "surah_no": 114,
+      "name_ar": "النَّاس",
+      "ayah_count": 6,
+      "first_ayah_id": 6209
+    }
+  ]
+}

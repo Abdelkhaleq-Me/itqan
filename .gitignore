@@ -50,6 +50,7 @@ app.*.map.json
 
 # Secrets and Signing
 env.json
+untranslated.json
 android/key.properties
 *.jks
 *.keystore

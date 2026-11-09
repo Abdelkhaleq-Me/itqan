@@ -1,33 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/app/app.dart';
+import 'package:itqan/core/env/app_env.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() {
-  runApp(const ItqanApp());
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-class ItqanApp extends StatelessWidget {
-  const ItqanApp({super.key});
+  // Validate environment configuration passed via --dart-define-from-file=env.json
+  AppEnv.validate();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'إِتْقَان',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B5E20)),
-        useMaterial3: true,
-      ),
-      home: const Directionality(
-        textDirection: TextDirection.rtl,
-        child: Scaffold(
-          body: Center(
-            child: Text(
-              'إِتْقَان\nمتابعة الحفظ — المدرسة القرآنية',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // Initialize Supabase client
+  await Supabase.initialize(
+    url: AppEnv.supabaseUrl,
+    publishableKey: AppEnv.supabaseAnonKey,
+  );
+
+  runApp(const ProviderScope(child: ItqanApp()));
 }

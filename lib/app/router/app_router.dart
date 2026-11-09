@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:itqan/app/router/app_routes.dart';
+import 'package:itqan/app/router/redirect_guard.dart';
+import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
+import 'package:itqan/features/auth/presentation/screens/change_password_screen.dart';
+import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
+import 'package:itqan/features/dashboard/presentation/screens/admin_dashboard_screen.dart';
+import 'package:itqan/features/dashboard/presentation/screens/teacher_today_screen.dart';
+
+/// Listenable that notifies [GoRouter] whenever [authNotifierProvider] emits a new state.
+class RouterRefreshNotifier extends ChangeNotifier {
+  final Ref _ref;
+
+  RouterRefreshNotifier(this._ref) {
+    _ref.listen(authNotifierProvider, (_, _) {
+      notifyListeners();
+    });
+  }
+}
+
+final routerRefreshNotifierProvider = Provider<RouterRefreshNotifier>((ref) {
+  return RouterRefreshNotifier(ref);
+});
+
+final goRouterProvider = Provider<GoRouter>((ref) {
+  final refreshNotifier = ref.watch(routerRefreshNotifierProvider);
+
+  return GoRouter(
+    initialLocation: AppRoutes.login,
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final authState = ref.read(authNotifierProvider);
+      return calculateAuthRedirect(
+        currentPath: state.matchedLocation,
+        status: authState.status,
+        profile: authState.profile,
+      );
+    },
+    routes: [
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.changePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.teacher,
+        builder: (context, state) => const TeacherTodayScreen(),
+      ),
+    ],
+  );
+});
