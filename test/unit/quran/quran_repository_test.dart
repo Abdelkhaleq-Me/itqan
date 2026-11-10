@@ -88,6 +88,47 @@ void main() {
       },
     );
 
+    test('Canonical Warsh thumn and hizb boundary checkpoints', () {
+      // Thumn 1: 1:1 (ayah_id 1)
+      final t1 = repo.getAyahById(1);
+      expect(t1.surahNo, 1);
+      expect(t1.ayahNo, 1);
+      expect(t1.thumn, 1);
+      expect(t1.hizb, 1);
+
+      // Thumn 2: 2:16 (ayah_id 23)
+      final t2 = repo.getAyahById(23);
+      expect(t2.surahNo, 2);
+      expect(t2.ayahNo, 16);
+      expect(t2.thumn, 2);
+
+      // Thumn 3: 2:25 (ayah_id 32)
+      final t3 = repo.getAyahById(32);
+      expect(t3.surahNo, 2);
+      expect(t3.ayahNo, 25);
+      expect(t3.thumn, 3);
+      expect(t3.rub, 2);
+
+      // Hizb 2 (Thumn 9): 2:75 (ayah_id 82)
+      final h2 = repo.getAyahById(82);
+      expect(h2.surahNo, 2);
+      expect(h2.ayahNo, 75);
+      expect(h2.thumn, 9);
+      expect(h2.hizb, 2);
+
+      // Hizb 60 (Thumn 473): 87:1 (ayah_id 5924)
+      final h60 = repo.getAyahById(5924);
+      expect(h60.surahNo, 87);
+      expect(h60.ayahNo, 1);
+      expect(h60.thumn, 473);
+      expect(h60.hizb, 60);
+
+      // Last Thumn 480: starts at 105:1 (aid 6167) and ends at 114:6 (aid 6214)
+      final t480Range = repo.getThumnRange(480);
+      expect(t480Range.$1, 6167);
+      expect(t480Range.$2, 6214);
+    });
+
     test('Division ranges: Thumn, Rub, Hizb, Page', () {
       final thumn1 = repo.getThumnRange(1);
       expect(thumn1.$1, 1);

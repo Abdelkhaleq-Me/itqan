@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {
+      "name": "King Fahd Glorious Quran Printing Complex (KFGQPC)",
+      "description": "Warsh Uthmanic Data v2.1 update 6.0",
+      "url": "https://raw.githubusercontent.com/zedsalim/sarayan/master/assets/text/KFGQPC/UthmanicWarsh/warshData_v2-1.json",
+      "local_file": "kfgqpc_warsh_v21.json",
+      "bytes": 2108325
+    },
+    {
+      "name": "Quranpedia API v1",
+      "description": "Mushaf 4 - Riwayat Warsh an Nafi",
+      "url": "https://api.quranpedia.net/v1/mushafs/4",
+      "local_file": "quranpedia_warsh_mushaf_4.json",
+      "bytes": 5609114
+    }
+  ],
+  "download_timestamp": "2026-11-10T20:05:29.713408Z",
+  "narration": "warsh_an_nafi",
+  "count_scheme": "madani_al_akhir",
+  "total_surahs": 114,
+  "total_ayahs": 6214,
+  "total_thumns": 480,
+  "total_pages": 604
+}
