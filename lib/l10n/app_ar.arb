@@ -279,5 +279,150 @@
   "classRestoredSuccess": "تم استرجاع الطبقة بنجاح",
   "@classRestoredSuccess": {
     "description": "رسالة نجاح استرجاع الطبقة"
+  },
+  "teachersManagement": "إدارة المعلمين",
+  "@teachersManagement": {
+    "description": "عنوان شاشة إدارة المعلمين"
+  },
+  "addTeacher": "إضافة معلم",
+  "@addTeacher": {
+    "description": "زر إضافة معلم جديد"
+  },
+  "editTeacher": "تعديل بيانات المعلم",
+  "@editTeacher": {
+    "description": "زر تعديل المعلم"
+  },
+  "assignClasses": "تعيين الطبقات",
+  "@assignClasses": {
+    "description": "زر تعيين الطبقات للمعلم"
+  },
+  "resetPassword": "إعادة تعيين كلمة السر",
+  "@resetPassword": {
+    "description": "زر إعادة تعيين كلمة السر"
+  },
+  "disableAccount": "تعطيل الحساب",
+  "@disableAccount": {
+    "description": "زر تعطيل الحساب"
+  },
+  "enableAccount": "تفعيل الحساب",
+  "@enableAccount": {
+    "description": "زر تفعيل الحساب"
+  },
+  "teacherName": "الاسم الكامل",
+  "@teacherName": {
+    "description": "تسمية حقل اسم المعلم"
+  },
+  "teacherNameHint": "مثال: الشيخ أحمد البشير",
+  "@teacherNameHint": {
+    "description": "تلميح اسم المعلم"
+  },
+  "teacherUsername": "اسم المستخدم",
+  "@teacherUsername": {
+    "description": "تسمية حقل اسم المستخدم"
+  },
+  "teacherUsernameHint": "أحرف لاتينية وأرقام (مثال: ahmed)",
+  "@teacherUsernameHint": {
+    "description": "تلميح اسم المستخدم"
+  },
+  "teacherPhone": "رقم الهاتف",
+  "@teacherPhone": {
+    "description": "تسمية حقل رقم الهاتف"
+  },
+  "teacherPhoneHint": "مثال: 0555123456",
+  "@teacherPhoneHint": {
+    "description": "تلميح رقم الهاتف"
+  },
+  "tempPassword": "كلمة السر المؤقتة (اختياري)",
+  "@tempPassword": {
+    "description": "تسمية كلمة السر المؤقتة"
+  },
+  "tempPasswordHint": "تترك فارغة لتوليد كلمة سر عشوائية تلقائياً",
+  "@tempPasswordHint": {
+    "description": "تلميح كلمة السر المؤقتة"
+  },
+  "activeTeachers": "النشطون",
+  "@activeTeachers": {
+    "description": "فلتر المعلمين النشطين"
+  },
+  "allTeachers": "الكل",
+  "@allTeachers": {
+    "description": "فلتر كل المعلمين"
+  },
+  "disabledTeachers": "المعطلون",
+  "@disabledTeachers": {
+    "description": "فلتر المعلمين المعطلين"
+  },
+  "searchTeacherHint": "ابحث بالاسم أو اسم المستخدم...",
+  "@searchTeacherHint": {
+    "description": "تلميح البحث في المعلمين"
+  },
+  "emptyTeachersTitle": "لا يوجد معلمون مسجلون",
+  "@emptyTeachersTitle": {
+    "description": "عنوان الحالة الفارغة للمعلمين"
+  },
+  "emptyTeachersSubtitle": "لم يتم العثور على أي معلمين مطابقين للبحث أو الفلتر المختار.",
+  "@emptyTeachersSubtitle": {
+    "description": "وصف الحالة الفارغة للمعلمين"
+  },
+  "noClassesAssigned": "لم تُسند أي طبقة بعد",
+  "@noClassesAssigned": {
+    "description": "نص عند عدم إسناد أي طبقة للمعلم"
+  },
+  "assignedClassesTitle": "تعيين الطبقات للمعلم",
+  "@assignedClassesTitle": {
+    "description": "عنوان نافذة تعيين الطبقات"
+  },
+  "assignedClassesSubtitle": "يمكن للمعلم الإشراف على طبقة واحدة أو طبقتين كحد أقصى ({count}/2).",
+  "@assignedClassesSubtitle": {
+    "description": "وصف نافذة تعيين الطبقات",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorMaxClassesExceeded": "لا يمكن للمعلم أن يتولى أكثر من طبقتين في نفس الوقت",
+  "@errorMaxClassesExceeded": {
+    "description": "رسالة خطأ تجاوز حد طبقات المعلم"
+  },
+  "teacherSavedSuccess": "تم حفظ بيانات المعلم بنجاح",
+  "@teacherSavedSuccess": {
+    "description": "رسالة نجاح حفظ المعلم"
+  },
+  "teacherCreatedSuccess": "تم إنشاء حساب المعلم بنجاح",
+  "@teacherCreatedSuccess": {
+    "description": "رسالة نجاح إنشاء المعلم"
+  },
+  "classesAssignedSuccess": "تم تحديث تعيين الطبقات بنجاح",
+  "@classesAssignedSuccess": {
+    "description": "رسالة نجاح تعيين الطبقات"
+  },
+  "passwordResetSuccess": "تمت إعادة تعيين كلمة السر بنجاح",
+  "@passwordResetSuccess": {
+    "description": "رسالة نجاح إعادة تعيين كلمة السر"
+  },
+  "statusUpdatedSuccess": "تم تعديل حالة الحساب بنجاح",
+  "@statusUpdatedSuccess": {
+    "description": "رسالة نجاح تعديل حالة الحساب"
+  },
+  "credentialsDialogTitle": "بيانات حساب المعلم الجديد",
+  "@credentialsDialogTitle": {
+    "description": "عنوان نافذة بيانات الدخول"
+  },
+  "credentialsDialogMessage": "تم إنشاء الحساب بنجاح. يرجى تزويد المعلم بهذه البيانات للدخول لأول مرة:",
+  "@credentialsDialogMessage": {
+    "description": "رسالة نافذة بيانات الدخول"
+  },
+  "copyCredentials": "نسخ بيانات الدخول",
+  "@copyCredentials": {
+    "description": "زر نسخ بيانات الدخول"
+  },
+  "credentialsCopied": "تم نسخ بيانات الدخول إلى الحافظة",
+  "@credentialsCopied": {
+    "description": "رسالة نجاح نسخ بيانات الدخول"
+  },
+  "close": "إغلاق",
+  "@close": {
+    "description": "زر إغلاق"
   }
 }

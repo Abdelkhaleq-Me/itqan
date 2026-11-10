@@ -483,6 +483,216 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم استرجاع الطبقة بنجاح'**
   String get classRestoredSuccess;
+
+  /// عنوان شاشة إدارة المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المعلمين'**
+  String get teachersManagement;
+
+  /// زر إضافة معلم جديد
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة معلم'**
+  String get addTeacher;
+
+  /// زر تعديل المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات المعلم'**
+  String get editTeacher;
+
+  /// زر تعيين الطبقات للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين الطبقات'**
+  String get assignClasses;
+
+  /// زر إعادة تعيين كلمة السر
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة السر'**
+  String get resetPassword;
+
+  /// زر تعطيل الحساب
+  ///
+  /// In ar, this message translates to:
+  /// **'تعطيل الحساب'**
+  String get disableAccount;
+
+  /// زر تفعيل الحساب
+  ///
+  /// In ar, this message translates to:
+  /// **'تفعيل الحساب'**
+  String get enableAccount;
+
+  /// تسمية حقل اسم المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get teacherName;
+
+  /// تلميح اسم المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الشيخ أحمد البشير'**
+  String get teacherNameHint;
+
+  /// تسمية حقل اسم المستخدم
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم'**
+  String get teacherUsername;
+
+  /// تلميح اسم المستخدم
+  ///
+  /// In ar, this message translates to:
+  /// **'أحرف لاتينية وأرقام (مثال: ahmed)'**
+  String get teacherUsernameHint;
+
+  /// تسمية حقل رقم الهاتف
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get teacherPhone;
+
+  /// تلميح رقم الهاتف
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 0555123456'**
+  String get teacherPhoneHint;
+
+  /// تسمية كلمة السر المؤقتة
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر المؤقتة (اختياري)'**
+  String get tempPassword;
+
+  /// تلميح كلمة السر المؤقتة
+  ///
+  /// In ar, this message translates to:
+  /// **'تترك فارغة لتوليد كلمة سر عشوائية تلقائياً'**
+  String get tempPasswordHint;
+
+  /// فلتر المعلمين النشطين
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطون'**
+  String get activeTeachers;
+
+  /// فلتر كل المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get allTeachers;
+
+  /// فلتر المعلمين المعطلين
+  ///
+  /// In ar, this message translates to:
+  /// **'المعطلون'**
+  String get disabledTeachers;
+
+  /// تلميح البحث في المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو اسم المستخدم...'**
+  String get searchTeacherHint;
+
+  /// عنوان الحالة الفارغة للمعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد معلمون مسجلون'**
+  String get emptyTeachersTitle;
+
+  /// وصف الحالة الفارغة للمعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على أي معلمين مطابقين للبحث أو الفلتر المختار.'**
+  String get emptyTeachersSubtitle;
+
+  /// نص عند عدم إسناد أي طبقة للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُسند أي طبقة بعد'**
+  String get noClassesAssigned;
+
+  /// عنوان نافذة تعيين الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين الطبقات للمعلم'**
+  String get assignedClassesTitle;
+
+  /// وصف نافذة تعيين الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكن للمعلم الإشراف على طبقة واحدة أو طبقتين كحد أقصى ({count}/2).'**
+  String assignedClassesSubtitle(int count);
+
+  /// رسالة خطأ تجاوز حد طبقات المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن للمعلم أن يتولى أكثر من طبقتين في نفس الوقت'**
+  String get errorMaxClassesExceeded;
+
+  /// رسالة نجاح حفظ المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ بيانات المعلم بنجاح'**
+  String get teacherSavedSuccess;
+
+  /// رسالة نجاح إنشاء المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء حساب المعلم بنجاح'**
+  String get teacherCreatedSuccess;
+
+  /// رسالة نجاح تعيين الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث تعيين الطبقات بنجاح'**
+  String get classesAssignedSuccess;
+
+  /// رسالة نجاح إعادة تعيين كلمة السر
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إعادة تعيين كلمة السر بنجاح'**
+  String get passwordResetSuccess;
+
+  /// رسالة نجاح تعديل حالة الحساب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تعديل حالة الحساب بنجاح'**
+  String get statusUpdatedSuccess;
+
+  /// عنوان نافذة بيانات الدخول
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات حساب المعلم الجديد'**
+  String get credentialsDialogTitle;
+
+  /// رسالة نافذة بيانات الدخول
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الحساب بنجاح. يرجى تزويد المعلم بهذه البيانات للدخول لأول مرة:'**
+  String get credentialsDialogMessage;
+
+  /// زر نسخ بيانات الدخول
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ بيانات الدخول'**
+  String get copyCredentials;
+
+  /// رسالة نجاح نسخ بيانات الدخول
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ بيانات الدخول إلى الحافظة'**
+  String get credentialsCopied;
+
+  /// زر إغلاق
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get close;
 }
 
 class _AppLocalizationsDelegate

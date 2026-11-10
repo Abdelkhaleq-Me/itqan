@@ -215,4 +215,114 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classRestoredSuccess => 'تم استرجاع الطبقة بنجاح';
+
+  @override
+  String get teachersManagement => 'إدارة المعلمين';
+
+  @override
+  String get addTeacher => 'إضافة معلم';
+
+  @override
+  String get editTeacher => 'تعديل بيانات المعلم';
+
+  @override
+  String get assignClasses => 'تعيين الطبقات';
+
+  @override
+  String get resetPassword => 'إعادة تعيين كلمة السر';
+
+  @override
+  String get disableAccount => 'تعطيل الحساب';
+
+  @override
+  String get enableAccount => 'تفعيل الحساب';
+
+  @override
+  String get teacherName => 'الاسم الكامل';
+
+  @override
+  String get teacherNameHint => 'مثال: الشيخ أحمد البشير';
+
+  @override
+  String get teacherUsername => 'اسم المستخدم';
+
+  @override
+  String get teacherUsernameHint => 'أحرف لاتينية وأرقام (مثال: ahmed)';
+
+  @override
+  String get teacherPhone => 'رقم الهاتف';
+
+  @override
+  String get teacherPhoneHint => 'مثال: 0555123456';
+
+  @override
+  String get tempPassword => 'كلمة السر المؤقتة (اختياري)';
+
+  @override
+  String get tempPasswordHint => 'تترك فارغة لتوليد كلمة سر عشوائية تلقائياً';
+
+  @override
+  String get activeTeachers => 'النشطون';
+
+  @override
+  String get allTeachers => 'الكل';
+
+  @override
+  String get disabledTeachers => 'المعطلون';
+
+  @override
+  String get searchTeacherHint => 'ابحث بالاسم أو اسم المستخدم...';
+
+  @override
+  String get emptyTeachersTitle => 'لا يوجد معلمون مسجلون';
+
+  @override
+  String get emptyTeachersSubtitle =>
+      'لم يتم العثور على أي معلمين مطابقين للبحث أو الفلتر المختار.';
+
+  @override
+  String get noClassesAssigned => 'لم تُسند أي طبقة بعد';
+
+  @override
+  String get assignedClassesTitle => 'تعيين الطبقات للمعلم';
+
+  @override
+  String assignedClassesSubtitle(int count) {
+    return 'يمكن للمعلم الإشراف على طبقة واحدة أو طبقتين كحد أقصى ($count/2).';
+  }
+
+  @override
+  String get errorMaxClassesExceeded =>
+      'لا يمكن للمعلم أن يتولى أكثر من طبقتين في نفس الوقت';
+
+  @override
+  String get teacherSavedSuccess => 'تم حفظ بيانات المعلم بنجاح';
+
+  @override
+  String get teacherCreatedSuccess => 'تم إنشاء حساب المعلم بنجاح';
+
+  @override
+  String get classesAssignedSuccess => 'تم تحديث تعيين الطبقات بنجاح';
+
+  @override
+  String get passwordResetSuccess => 'تمت إعادة تعيين كلمة السر بنجاح';
+
+  @override
+  String get statusUpdatedSuccess => 'تم تعديل حالة الحساب بنجاح';
+
+  @override
+  String get credentialsDialogTitle => 'بيانات حساب المعلم الجديد';
+
+  @override
+  String get credentialsDialogMessage =>
+      'تم إنشاء الحساب بنجاح. يرجى تزويد المعلم بهذه البيانات للدخول لأول مرة:';
+
+  @override
+  String get copyCredentials => 'نسخ بيانات الدخول';
+
+  @override
+  String get credentialsCopied => 'تم نسخ بيانات الدخول إلى الحافظة';
+
+  @override
+  String get close => 'إغلاق';
 }
