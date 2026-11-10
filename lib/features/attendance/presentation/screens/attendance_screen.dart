@@ -50,16 +50,75 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   }
 
   Future<void> _pickDate(DateTime currentDate) async {
+    final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: currentDate,
+      initialDate: currentDate.isAfter(now) ? now : currentDate,
       firstDate: DateTime(2020),
-      lastDate: DateTime.now().add(const Duration(days: 30)),
+      lastDate: now,
       locale: const Locale('ar'),
     );
 
     if (picked != null) {
       ref.read(attendanceProvider.notifier).changeDate(picked);
+    }
+  }
+
+  Future<void> _confirmDeleteAttendance(
+    String studentId,
+    String studentName,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.confirmDeleteAttendanceTitle),
+        content: Text(l10n.confirmDeleteAttendanceMessage(studentName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.deleteAttendance),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      final success = await ref
+          .read(attendanceProvider.notifier)
+          .deleteStudentAttendance(studentId);
+
+      if (mounted) {
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(l10n.attendanceDeletedSuccess),
+                ],
+              ),
+              backgroundColor: AppTheme.primaryGreen,
+            ),
+          );
+        } else {
+          final error = ref.read(attendanceProvider).errorMessage;
+          if (error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(error),
+                backgroundColor: Colors.red.shade700,
+              ),
+            );
+          }
+        }
+      }
     }
   }
 
@@ -612,6 +671,23 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                             _showNoteDialog(student.id, student.fullName, note)
                       : null,
                 ),
+
+                // Delete Attendance Entry (inside edit window)
+                if (state.existingRecordIds.containsKey(student.id))
+                  IconButton(
+                    iconSize: 22,
+                    tooltip: l10n.deleteAttendance,
+                    icon: Icon(
+                      Icons.delete_outline_rounded,
+                      color: Colors.red.shade400,
+                    ),
+                    onPressed: state.isEditable
+                        ? () => _confirmDeleteAttendance(
+                            student.id,
+                            student.fullName,
+                          )
+                        : null,
+                  ),
                 const SizedBox(width: 6),
 
                 // ONE-TAP STATUS TOGGLE BUTTON (>= 48x48 dp)

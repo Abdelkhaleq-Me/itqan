@@ -180,8 +180,7 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
   @override
   Future<RecitationModel> createRecitation(RecitationModel recitation) async {
     try {
-      final currentUserId = _client.auth.currentUser?.id;
-      final payload = recitation.toMap(actorId: currentUserId);
+      final payload = recitation.toMap();
 
       final res = await _client
           .from('recitations')
@@ -201,8 +200,7 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
   @override
   Future<RecitationModel> updateRecitation(RecitationModel recitation) async {
     try {
-      final currentUserId = _client.auth.currentUser?.id;
-      final payload = recitation.toMap(actorId: currentUserId);
+      final payload = recitation.toMap();
 
       final res = await _client
           .from('recitations')

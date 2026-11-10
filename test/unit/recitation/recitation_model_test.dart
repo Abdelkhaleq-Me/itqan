@@ -94,7 +94,7 @@ void main() {
       expect(model.studentName, 'عمر بن الخطاب');
     });
 
-    test('toMap serializes properly for Supabase insertion', () {
+    test('toMap serializes properly for Supabase insertion without class_id and recorded_by', () {
       final model = RecitationModel(
         id: 'rec-123',
         studentId: 'stud-001',
@@ -113,7 +113,6 @@ void main() {
 
       expect(map['id'], 'rec-123');
       expect(map['student_id'], 'stud-001');
-      expect(map['class_id'], 'cls-001');
       expect(map['session_date'], '2026-11-10');
       expect(map['kind'], 'near_review');
       expect(map['from_ayah_id'], 10);
@@ -122,7 +121,9 @@ void main() {
       expect(map['mistakes'], 2);
       expect(map['hesitations'], 0);
       expect(map['note'], 'يحتاج مراجعة');
-      expect(map['recorded_by'], 'usr-1');
+      // Server sets class_id and recorded_by
+      expect(map.containsKey('class_id'), isFalse);
+      expect(map.containsKey('recorded_by'), isFalse);
     });
 
     test('copyWith updates specified fields only', () {

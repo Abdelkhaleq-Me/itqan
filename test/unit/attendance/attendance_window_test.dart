@@ -108,5 +108,42 @@ void main() {
         isFalse,
       );
     });
+
+    test('future dates are strictly blocked for both teachers and admins', () {
+      final tomorrow = DateTime(2026, 11, 11);
+      final nextWeek = DateTime(2026, 11, 17);
+
+      // Teacher blocked
+      expect(
+        isAttendanceEditable(
+          sessionDate: tomorrow,
+          isAdmin: false,
+          editWindowDays: 3,
+          now: now,
+        ),
+        isFalse,
+      );
+
+      // Admin blocked by DB trigger (cannot record future dates)
+      expect(
+        isAttendanceEditable(
+          sessionDate: tomorrow,
+          isAdmin: true,
+          editWindowDays: 3,
+          now: now,
+        ),
+        isFalse,
+      );
+
+      expect(
+        isAttendanceEditable(
+          sessionDate: nextWeek,
+          isAdmin: true,
+          editWindowDays: 3,
+          now: now,
+        ),
+        isFalse,
+      );
+    });
   });
 }

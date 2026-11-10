@@ -36,6 +36,9 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
         ? widget.weeks[_selectedWeekIndex!]
         : widget.weeks.last;
 
+    final selectedHasData =
+        selectedPoint.hasData && selectedPoint.recitationsCount > 0;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -67,7 +70,9 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'تسميعات: ${selectedPoint.recitationsCount} • أخطاء: ${selectedPoint.mistakesCount} • تردد: ${selectedPoint.hesitationsCount}',
+                      selectedHasData
+                          ? 'تسميعات: ${selectedPoint.recitationsCount} • أخطاء: ${selectedPoint.mistakesCount} • تردد: ${selectedPoint.hesitationsCount}'
+                          : 'لا توجد تسميعات مسجلة في هذا الأسبوع',
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.grey.shade700,
@@ -81,11 +86,13 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: _getColorForScore(selectedPoint.avgScore),
+                    color: selectedHasData
+                        ? _getColorForScore(selectedPoint.avgScore)
+                        : Colors.grey.shade400,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    selectedPoint.avgScore > 0
+                    selectedHasData && selectedPoint.avgScore > 0
                         ? '${selectedPoint.avgScore}'
                         : '—',
                     style: const TextStyle(
@@ -205,24 +212,34 @@ class _QualityChartPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(width, y), gridPaint);
     }
 
-    final points = <Offset>[];
+    // Split valid points into contiguous segments (gaps when !hasData or recitationsCount == 0)
+    final segments = <List<Offset>>[];
+    List<Offset> currentSegment = [];
+    final Map<int, Offset> pointPositions = {};
+
     for (var i = 0; i < weeks.length; i++) {
-      final score = weeks[i].avgScore.clamp(0.0, 100.0);
+      final pt = weeks[i];
+      final hasData = pt.hasData && pt.recitationsCount > 0;
       final x = i * stepX;
-      final y = chartHeight - (score / 100.0 * chartHeight);
-      points.add(Offset(x, y));
+
+      if (hasData) {
+        final score = pt.avgScore.clamp(0.0, 100.0);
+        final y = chartHeight - (score / 100.0 * chartHeight);
+        final offset = Offset(x, y);
+        pointPositions[i] = offset;
+        currentSegment.add(offset);
+      } else {
+        if (currentSegment.isNotEmpty) {
+          segments.add(currentSegment);
+          currentSegment = [];
+        }
+      }
+    }
+    if (currentSegment.isNotEmpty) {
+      segments.add(currentSegment);
     }
 
-    // Gradient fill under the line
-    final path = Path();
-    path.moveTo(points.first.dx, chartHeight);
-    path.lineTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length; i++) {
-      path.lineTo(points[i].dx, points[i].dy);
-    }
-    path.lineTo(points.last.dx, chartHeight);
-    path.close();
-
+    // Gradient fill under each contiguous segment (>= 2 points)
     final fillPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -232,47 +249,75 @@ class _QualityChartPainter extends CustomPainter {
           AppTheme.primaryGreen.withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, 0, width, chartHeight));
-    canvas.drawPath(path, fillPaint);
 
-    // Line connecting points
+    for (final seg in segments) {
+      if (seg.length >= 2) {
+        final path = Path();
+        path.moveTo(seg.first.dx, chartHeight);
+        path.lineTo(seg.first.dx, seg.first.dy);
+        for (var i = 1; i < seg.length; i++) {
+          path.lineTo(seg[i].dx, seg[i].dy);
+        }
+        path.lineTo(seg.last.dx, chartHeight);
+        path.close();
+        canvas.drawPath(path, fillPaint);
+      }
+    }
+
+    // Line connecting points in each contiguous segment
     final linePaint = Paint()
       ..color = AppTheme.primaryGreen
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final linePath = Path();
-    linePath.moveTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length; i++) {
-      linePath.lineTo(points[i].dx, points[i].dy);
+    for (final seg in segments) {
+      if (seg.length >= 2) {
+        final linePath = Path();
+        linePath.moveTo(seg.first.dx, seg.first.dy);
+        for (var i = 1; i < seg.length; i++) {
+          linePath.lineTo(seg[i].dx, seg[i].dy);
+        }
+        canvas.drawPath(linePath, linePaint);
+      }
     }
-    canvas.drawPath(linePath, linePaint);
 
     // Dots on points
-    for (var i = 0; i < points.length; i++) {
+    for (var i = 0; i < weeks.length; i++) {
       final isSelected = i == selectedIndex;
-      final score = weeks[i].avgScore;
+      final offset = pointPositions[i];
 
-      Color dotColor;
-      if (score >= 85) {
-        dotColor = AppTheme.primaryGreen;
-      } else if (score >= 60) {
-        dotColor = Colors.amber.shade700;
-      } else if (score > 0) {
-        dotColor = Colors.red.shade700;
-      } else {
-        dotColor = Colors.grey.shade400;
+      if (offset != null) {
+        final score = weeks[i].avgScore;
+        Color dotColor;
+        if (score >= 85) {
+          dotColor = AppTheme.primaryGreen;
+        } else if (score >= 60) {
+          dotColor = Colors.amber.shade700;
+        } else if (score > 0) {
+          dotColor = Colors.red.shade700;
+        } else {
+          dotColor = Colors.grey.shade400;
+        }
+
+        final circlePaint = Paint()..color = dotColor;
+        final strokePaint = Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = isSelected ? 3.0 : 1.5;
+
+        final radius = isSelected ? 6.5 : 4.0;
+        canvas.drawCircle(offset, radius, circlePaint);
+        canvas.drawCircle(offset, radius, strokePaint);
+      } else if (isSelected) {
+        // Draw subtle placeholder ring at chartHeight for selected gap week
+        final x = i * stepX;
+        final placeholderPaint = Paint()
+          ..color = Colors.grey.shade400
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5;
+        canvas.drawCircle(Offset(x, chartHeight), 4.0, placeholderPaint);
       }
-
-      final circlePaint = Paint()..color = dotColor;
-      final strokePaint = Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = isSelected ? 3.0 : 1.5;
-
-      final radius = isSelected ? 6.5 : 4.0;
-      canvas.drawCircle(points[i], radius, circlePaint);
-      canvas.drawCircle(points[i], radius, strokePaint);
     }
   }
 

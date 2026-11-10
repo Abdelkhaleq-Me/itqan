@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/error_helpers.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/attendance/data/attendance_repository.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
@@ -131,7 +132,11 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
   }
 
   Future<void> _save() async {
-    if (!_isEditable || _isSaving) return;
+    if (!_isEditable || _isSaving) {
+      return;
+    }
+
+    final l10n = AppLocalizations.of(context)!;
 
     setState(() {
       _isSaving = true;
@@ -157,7 +162,6 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
             : null,
       );
 
-      final l10n = AppLocalizations.of(context)!;
       if (widget.existingRecitationId != null) {
         await repo.updateRecitation(model);
       } else {
@@ -184,10 +188,73 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
         Navigator.pop(context, true);
       }
     } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+          _errorMessage = ErrorHelpers.mapDatabaseError(e, l10n);
+        });
+      }
+    }
+  }
+
+  Future<void> _deleteRecitation() async {
+    if (widget.existingRecitationId == null || !_isEditable || _isSaving) {
+      return;
+    }
+
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.confirmDeleteRecitationTitle),
+        content: Text(l10n.confirmDeleteRecitationMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.deleteRecitation),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
       setState(() {
-        _isSaving = false;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
+        _isSaving = true;
+        _errorMessage = null;
       });
+
+      try {
+        final repo = ref.read(recitationsRepositoryProvider);
+        await repo.deleteRecitation(widget.existingRecitationId!);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Row(
+                children: [
+                  const Icon(Icons.check_circle_rounded, color: Colors.white),
+                  const SizedBox(width: 8),
+                  Text(l10n.recitationDeletedSuccess),
+                ],
+              ),
+              backgroundColor: AppTheme.primaryGreen,
+            ),
+          );
+          Navigator.pop(context, true);
+        }
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _isSaving = false;
+            _errorMessage = ErrorHelpers.mapDatabaseError(e, l10n);
+          });
+        }
+      }
     }
   }
 
@@ -203,6 +270,15 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
               ? l10n.editRecitationTitle
               : l10n.recitationTitle,
         ),
+        actions: [
+          if (widget.existingRecitationId != null && _isEditable)
+            IconButton(
+              iconSize: 22,
+              tooltip: l10n.deleteRecitation,
+              icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+              onPressed: _isSaving ? null : _deleteRecitation,
+            ),
+        ],
       ),
       body: quranAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

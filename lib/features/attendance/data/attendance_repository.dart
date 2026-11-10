@@ -13,6 +13,8 @@ abstract class AttendanceRepository {
   Future<int> fetchEditWindowDays();
 
   Future<void> batchUpsertAttendance(List<AttendanceModel> records);
+
+  Future<void> deleteAttendance(String id);
 }
 
 class SupabaseAttendanceRepository implements AttendanceRepository {
@@ -85,10 +87,7 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
     if (records.isEmpty) return;
 
     try {
-      final currentUserId = _client.auth.currentUser?.id;
-      final payload = records
-          .map((r) => r.toMap(actorId: currentUserId))
-          .toList();
+      final payload = records.map((r) => r.toMap()).toList();
 
       // One batch upsert on unique(student_id, session_date, session)
       await _client
@@ -101,6 +100,18 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
       throw Exception('فشل حفظ سجل الحضور');
     }
   }
+
+  @override
+  Future<void> deleteAttendance(String id) async {
+    try {
+      await _client.from('attendance').delete().eq('id', id);
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      if (e is Exception) rethrow;
+      throw Exception('فشل حذف سجل الحضور');
+    }
+  }
 }
 
 /// Pure helper function to verify if editing is within the allowed window.
@@ -110,8 +121,6 @@ bool isAttendanceEditable({
   required int editWindowDays,
   DateTime? now,
 }) {
-  if (isAdmin) return true;
-
   final currentDate = now ?? DateTime.now();
   final today = DateTime(currentDate.year, currentDate.month, currentDate.day);
   final targetDate = DateTime(
@@ -119,6 +128,11 @@ bool isAttendanceEditable({
     sessionDate.month,
     sessionDate.day,
   );
+
+  // Future dates are rejected by the database trigger for everyone
+  if (targetDate.isAfter(today)) return false;
+
+  if (isAdmin) return true;
 
   final diffDays = today.difference(targetDate).inDays;
 

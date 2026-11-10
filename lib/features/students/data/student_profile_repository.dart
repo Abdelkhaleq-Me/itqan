@@ -15,6 +15,7 @@ abstract class StudentProfileRepository {
   Future<StudentQualityModel> fetchStudentQuality(
     String studentId, {
     int weeks = 12,
+    int? days,
   });
   Future<List<StudentHistoryModel>> fetchStudentClassHistory(String studentId);
   Future<List<StudentNoteModel>> fetchStudentNotes(String studentId);
@@ -85,12 +86,18 @@ class SupabaseStudentProfileRepository implements StudentProfileRepository {
   Future<StudentQualityModel> fetchStudentQuality(
     String studentId, {
     int weeks = 12,
+    int? days,
   }) async {
     try {
-      final res = await _client.rpc(
-        'student_quality',
-        params: {'p_student_id': studentId, 'p_weeks': weeks},
-      );
+      final params = <String, dynamic>{
+        'p_student_id': studentId,
+        'p_weeks': weeks,
+      };
+      if (days != null) {
+        params['p_days'] = days;
+      }
+
+      final res = await _client.rpc('student_quality', params: params);
 
       return StudentQualityModel.fromJson(res as Map<String, dynamic>);
     } catch (e) {

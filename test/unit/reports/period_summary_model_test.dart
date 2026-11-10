@@ -9,6 +9,7 @@ void main() {
       'class_id': '10000000-0000-0000-0000-000000000001',
       'attendance': {
         'total_sessions': 50,
+        'recorded_sessions': 50,
         'present_count': 45,
         'absent_count': 3,
         'late_count': 2,
@@ -34,6 +35,8 @@ void main() {
           'total_attendance': 5,
           'present_attendance': 5,
           'absent_attendance': 0,
+          'late_attendance': 1,
+          'excused_attendance': 0,
           'attendance_rate': 100.0,
           'recitations_count': 4,
           'new_ayahs': 30,
@@ -44,7 +47,7 @@ void main() {
       ],
     };
 
-    test('parses full period summary JSON correctly', () {
+    test('parses full period summary JSON correctly with recorded_sessions and detailed attendance breakdown', () {
       final model = PeriodSummaryModel.fromJson(sampleJson);
 
       expect(model.fromDate, DateTime(2026, 11, 1));
@@ -53,6 +56,7 @@ void main() {
 
       // Attendance
       expect(model.attendance.totalSessions, 50);
+      expect(model.attendance.recordedSessions, 50);
       expect(model.attendance.presentCount, 45);
       expect(model.attendance.absentCount, 3);
       expect(model.attendance.lateCount, 2);
@@ -77,6 +81,9 @@ void main() {
       expect(st.className, 'حلقة الفرقان');
       expect(st.totalAttendance, 5);
       expect(st.presentAttendance, 5);
+      expect(st.absentAttendance, 0);
+      expect(st.lateAttendance, 1);
+      expect(st.excusedAttendance, 0);
       expect(st.attendanceRate, 100.0);
       expect(st.recitationsCount, 4);
       expect(st.newAyahs, 30);
@@ -87,6 +94,7 @@ void main() {
       final model = PeriodSummaryModel.fromJson({});
 
       expect(model.attendance.totalSessions, 0);
+      expect(model.attendance.recordedSessions, 0);
       expect(model.attendance.attendanceRate, 0.0);
       expect(model.recitations.totalCount, 0);
       expect(model.recitations.avgGradeScore, 0.0);

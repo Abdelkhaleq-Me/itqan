@@ -62,7 +62,7 @@ void main() {
       expect(model.studentNo, 105);
     });
 
-    test('toMap serializes properly for Supabase upsert', () {
+    test('toMap serializes properly for Supabase upsert without class_id and recorded_by', () {
       final model = AttendanceModel(
         id: 'att-123',
         studentId: 'stud-456',
@@ -77,12 +77,13 @@ void main() {
 
       expect(map['id'], 'att-123');
       expect(map['student_id'], 'stud-456');
-      expect(map['class_id'], 'cls-789');
       expect(map['session_date'], '2026-11-10');
       expect(map['session'], 1);
       expect(map['status'], 'late');
       expect(map['note'], 'تأخر 10 دقائق');
-      expect(map['recorded_by'], 'usr-999');
+      // Server trigger trg_record_defaults sets class_id and recorded_by; client must NOT send them
+      expect(map.containsKey('class_id'), isFalse);
+      expect(map.containsKey('recorded_by'), isFalse);
     });
 
     test('copyWith updates specified fields only', () {

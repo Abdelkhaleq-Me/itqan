@@ -218,7 +218,8 @@ class AdminDashboardScreen extends ConsumerWidget {
                                 color: AppTheme.primaryGreenDark,
                               ),
                             ),
-                            if (alerts.isNotEmpty)
+                            if (alerts.isNotEmpty ||
+                                m.classesWithoutAttendance.isNotEmpty)
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -229,7 +230,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Text(
-                                  '${alerts.length}',
+                                  '${alerts.length + m.classesWithoutAttendance.length}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12,
@@ -241,7 +242,115 @@ class AdminDashboardScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 10),
 
-                        if (alerts.isEmpty)
+                        // Classes without attendance alert banner
+                        if (m.classesWithoutAttendance.isNotEmpty) ...[
+                          Card(
+                            elevation: 0,
+                            color: Colors.amber.shade50,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              side: BorderSide(
+                                color: Colors.amber.shade300,
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.warning_amber_rounded,
+                                        color: Colors.amber.shade900,
+                                        size: 22,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          l10n.classesWithoutAttendanceAlertTitle,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                            color: Colors.amber.shade900,
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.amber.shade200,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '${m.classesWithoutAttendance.length}',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12,
+                                            color: Colors.amber.shade900,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    l10n.classesWithoutAttendanceAlertSubtitle,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.amber.shade900.withValues(
+                                        alpha: 0.85,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 6,
+                                    children: m.classesWithoutAttendance.map((
+                                      missingCls,
+                                    ) {
+                                      return ActionChip(
+                                        avatar: const Icon(
+                                          Icons.how_to_reg_rounded,
+                                          size: 16,
+                                          color: AppTheme.primaryGreenDark,
+                                        ),
+                                        label: Text(
+                                          missingCls.className,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppTheme.primaryGreenDark,
+                                          ),
+                                        ),
+                                        backgroundColor: Colors.white,
+                                        side: BorderSide(
+                                          color: Colors.amber.shade400,
+                                        ),
+                                        onPressed: () {
+                                          context.push(
+                                            '${AppRoutes.attendance}?classId=${missingCls.classId}',
+                                          );
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+
+                        if (alerts.isEmpty &&
+                            m.classesWithoutAttendance.isEmpty)
                           Card(
                             elevation: 0,
                             color: Colors.grey.shade50,
@@ -295,7 +404,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                             child: Row(
                               children: m.classes.map((cls) {
                                 return Container(
-                                  width: 170,
+                                  width: 180,
                                   margin: const EdgeInsets.only(left: 10),
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
@@ -319,6 +428,63 @@ class AdminDashboardScreen extends ConsumerWidget {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       const SizedBox(height: 6),
+                                      // Attendance status badge
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: cls.attendanceTaken
+                                              ? AppTheme.primaryGreen
+                                                    .withValues(alpha: 0.1)
+                                              : Colors.amber.shade50,
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                          border: Border.all(
+                                            color: cls.attendanceTaken
+                                                ? AppTheme.primaryGreen
+                                                      .withValues(alpha: 0.3)
+                                                : Colors.amber.shade300,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              cls.attendanceTaken
+                                                  ? Icons.check_circle_rounded
+                                                  : Icons.schedule_rounded,
+                                              size: 13,
+                                              color: cls.attendanceTaken
+                                                  ? AppTheme.primaryGreenDark
+                                                  : Colors.amber.shade900,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Flexible(
+                                              child: Text(
+                                                cls.attendanceTaken
+                                                    ? l10n.attendanceTakenBadge(
+                                                        cls.recordedToday,
+                                                      )
+                                                    : l10n.attendanceNotTakenBadge,
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: cls.attendanceTaken
+                                                      ? AppTheme
+                                                            .primaryGreenDark
+                                                      : Colors.amber.shade900,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
                                       Text(
                                         l10n.presentVsTotal(
                                           cls.presentToday,
@@ -332,7 +498,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                                       const SizedBox(height: 2),
                                       Text(
                                         'سمّعوا: ${cls.recitedToday}',
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           fontSize: 12,
                                           color: AppTheme.primaryGreenDark,
                                         ),

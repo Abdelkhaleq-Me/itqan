@@ -274,10 +274,41 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
 
       return true;
     } catch (e) {
-      state = state.copyWith(
-        isSaving: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+      final raw = e.toString();
+      final msg = raw.contains('لا يمكن تسجيل تاريخ مستقبلي')
+          ? 'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.'
+          : raw.replaceAll('Exception: ', '');
+      state = state.copyWith(isSaving: false, errorMessage: msg);
+      return false;
+    }
+  }
+
+  Future<bool> deleteStudentAttendance(String studentId) async {
+    final recordId = state.existingRecordIds[studentId];
+    if (recordId == null || !state.isEditable || state.isSaving) {
+      return false;
+    }
+
+    state = state.copyWith(isSaving: true, errorMessage: null);
+
+    try {
+      await _attendanceRepo.deleteAttendance(recordId);
+
+      // Refresh to ensure IDs are updated
+      await initialize(
+        classId: state.classId!,
+        date: state.date,
+        session: state.session,
       );
+
+      state = state.copyWith(isSaving: false, isModified: false);
+      return true;
+    } catch (e) {
+      final raw = e.toString();
+      final msg = raw.contains('لا يمكن تسجيل تاريخ مستقبلي')
+          ? 'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.'
+          : raw.replaceAll('Exception: ', '');
+      state = state.copyWith(isSaving: false, errorMessage: msg);
       return false;
     }
   }

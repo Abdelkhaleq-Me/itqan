@@ -1785,6 +1785,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد بيانات متاحة'**
   String get noDataAvailable;
+
+  /// رسالة منع تسجيل بيانات في تاريخ مستقبلي
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.'**
+  String get errorFutureDate;
+
+  /// عنوان حوار تأكيد حذف التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد حذف التسميع'**
+  String get confirmDeleteRecitationTitle;
+
+  /// نص تأكيد حذف سجل التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف سجل التسميع هذا؟ لا يمكن التراجع عن هذا الإجراء.'**
+  String get confirmDeleteRecitationMessage;
+
+  /// زر حذف التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف التسميع'**
+  String get deleteRecitation;
+
+  /// رسالة نجاح حذف التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف سجل التسميع بنجاح'**
+  String get recitationDeletedSuccess;
+
+  /// عنوان حوار تأكيد حذف الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد حذف سجل الحضور'**
+  String get confirmDeleteAttendanceTitle;
+
+  /// نص تأكيد حذف سجل حضور الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف سجل حضور الطالب {studentName}؟'**
+  String confirmDeleteAttendanceMessage(String studentName);
+
+  /// زر حذف الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحضور'**
+  String get deleteAttendance;
+
+  /// رسالة نجاح حذف الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف سجل الحضور بنجاح'**
+  String get attendanceDeletedSuccess;
+
+  /// عنوان تنبيه الحلقات المتأخرة عن الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'حلقات لم تسجل الحضور اليوم'**
+  String get classesWithoutAttendanceAlertTitle;
+
+  /// وصف تنبيه الحلقات المتأخرة عن الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقات التالية لديها دوام اليوم ولم يتم أخذ حضور طلبتها بعد'**
+  String get classesWithoutAttendanceAlertSubtitle;
+
+  /// شارة تدل على تسجيل حضور الحلقة اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'سُجِّل الحضور ({count})'**
+  String attendanceTakenBadge(int count);
+
+  /// شارة تدل على عدم أخذ حضور الحلقة اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسجَّل الحضور'**
+  String get attendanceNotTakenBadge;
 }
 
 class _AppLocalizationsDelegate

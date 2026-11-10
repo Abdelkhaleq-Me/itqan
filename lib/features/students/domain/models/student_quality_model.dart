@@ -3,6 +3,7 @@ class WeekQualityPoint {
   final DateTime startDate;
   final DateTime endDate;
   final int recitationsCount;
+  final bool hasData;
   final double avgScore;
   final int mistakesCount;
   final int hesitationsCount;
@@ -14,6 +15,7 @@ class WeekQualityPoint {
     required this.startDate,
     required this.endDate,
     required this.recitationsCount,
+    this.hasData = true,
     required this.avgScore,
     required this.mistakesCount,
     required this.hesitationsCount,
@@ -22,6 +24,7 @@ class WeekQualityPoint {
   });
 
   factory WeekQualityPoint.fromJson(Map<String, dynamic> json) {
+    final recCount = (json['recitations_count'] as num?)?.toInt() ?? 0;
     return WeekQualityPoint(
       weekNumber: (json['week_number'] as num?)?.toInt() ?? 0,
       startDate:
@@ -30,7 +33,8 @@ class WeekQualityPoint {
       endDate:
           DateTime.tryParse(json['end_date']?.toString() ?? '') ??
           DateTime.now(),
-      recitationsCount: (json['recitations_count'] as num?)?.toInt() ?? 0,
+      recitationsCount: recCount,
+      hasData: (json['has_data'] as bool?) ?? (recCount > 0),
       avgScore: (json['avg_score'] as num?)?.toDouble() ?? 0.0,
       mistakesCount: (json['mistakes_count'] as num?)?.toInt() ?? 0,
       hesitationsCount: (json['hesitations_count'] as num?)?.toInt() ?? 0,
@@ -44,6 +48,9 @@ class StudentQualityModel {
   final String studentId;
   final double overallAvgScore;
   final String qualityTier;
+  final double recentAvgScore;
+  final int recentDays;
+  final int recentRecitations;
   final int totalRecitations;
   final int totalMistakes;
   final int totalHesitations;
@@ -53,6 +60,9 @@ class StudentQualityModel {
     required this.studentId,
     required this.overallAvgScore,
     required this.qualityTier,
+    this.recentAvgScore = 0.0,
+    this.recentDays = 30,
+    this.recentRecitations = 0,
     required this.totalRecitations,
     required this.totalMistakes,
     required this.totalHesitations,
@@ -61,11 +71,19 @@ class StudentQualityModel {
 
   factory StudentQualityModel.fromJson(Map<String, dynamic> json) {
     final rawWeeks = json['weeks'] as List<dynamic>? ?? [];
+    final overallAvg = (json['overall_avg_score'] as num?)?.toDouble() ?? 0.0;
+    final totalRec = (json['total_recitations'] as num?)?.toInt() ?? 0;
+
     return StudentQualityModel(
       studentId: json['student_id']?.toString() ?? '',
-      overallAvgScore: (json['overall_avg_score'] as num?)?.toDouble() ?? 0.0,
+      overallAvgScore: overallAvg,
       qualityTier: json['quality_tier']?.toString() ?? 'جيد',
-      totalRecitations: (json['total_recitations'] as num?)?.toInt() ?? 0,
+      recentAvgScore:
+          (json['recent_avg_score'] as num?)?.toDouble() ?? overallAvg,
+      recentDays: (json['recent_days'] as num?)?.toInt() ?? 30,
+      recentRecitations:
+          (json['recent_recitations'] as num?)?.toInt() ?? totalRec,
+      totalRecitations: totalRec,
       totalMistakes: (json['total_mistakes'] as num?)?.toInt() ?? 0,
       totalHesitations: (json['total_hesitations'] as num?)?.toInt() ?? 0,
       weeks: rawWeeks

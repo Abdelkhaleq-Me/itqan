@@ -936,4 +936,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noDataAvailable => 'لا توجد بيانات متاحة';
+
+  @override
+  String get errorFutureDate =>
+      'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.';
+
+  @override
+  String get confirmDeleteRecitationTitle => 'تأكيد حذف التسميع';
+
+  @override
+  String get confirmDeleteRecitationMessage =>
+      'هل أنت متأكد من حذف سجل التسميع هذا؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteRecitation => 'حذف التسميع';
+
+  @override
+  String get recitationDeletedSuccess => 'تم حذف سجل التسميع بنجاح';
+
+  @override
+  String get confirmDeleteAttendanceTitle => 'تأكيد حذف سجل الحضور';
+
+  @override
+  String confirmDeleteAttendanceMessage(String studentName) {
+    return 'هل أنت متأكد من حذف سجل حضور الطالب $studentName؟';
+  }
+
+  @override
+  String get deleteAttendance => 'حذف الحضور';
+
+  @override
+  String get attendanceDeletedSuccess => 'تم حذف سجل الحضور بنجاح';
+
+  @override
+  String get classesWithoutAttendanceAlertTitle => 'حلقات لم تسجل الحضور اليوم';
+
+  @override
+  String get classesWithoutAttendanceAlertSubtitle =>
+      'الحلقات التالية لديها دوام اليوم ولم يتم أخذ حضور طلبتها بعد';
+
+  @override
+  String attendanceTakenBadge(int count) {
+    return 'سُجِّل الحضور ($count)';
+  }
+
+  @override
+  String get attendanceNotTakenBadge => 'لم يُسجَّل الحضور';
 }

@@ -97,7 +97,6 @@ class AttendanceModel {
 
     final data = <String, dynamic>{
       'student_id': studentId,
-      'class_id': classId,
       'session_date': dateStr,
       'session': session,
       'status': status.code,
@@ -106,9 +105,6 @@ class AttendanceModel {
 
     if (id.isNotEmpty) {
       data['id'] = id;
-    }
-    if (actorId != null && actorId.isNotEmpty) {
-      data['recorded_by'] = actorId;
     }
 
     return data;

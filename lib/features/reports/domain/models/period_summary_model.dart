@@ -1,5 +1,6 @@
 class PeriodAttendanceSummary {
   final int totalSessions;
+  final int recordedSessions;
   final int presentCount;
   final int absentCount;
   final int lateCount;
@@ -8,6 +9,7 @@ class PeriodAttendanceSummary {
 
   const PeriodAttendanceSummary({
     this.totalSessions = 0,
+    this.recordedSessions = 0,
     this.presentCount = 0,
     this.absentCount = 0,
     this.lateCount = 0,
@@ -16,8 +18,10 @@ class PeriodAttendanceSummary {
   });
 
   factory PeriodAttendanceSummary.fromJson(Map<String, dynamic> json) {
+    final total = (json['total_sessions'] as num?)?.toInt() ?? 0;
     return PeriodAttendanceSummary(
-      totalSessions: (json['total_sessions'] as num?)?.toInt() ?? 0,
+      totalSessions: total,
+      recordedSessions: (json['recorded_sessions'] as num?)?.toInt() ?? total,
       presentCount: (json['present_count'] as num?)?.toInt() ?? 0,
       absentCount: (json['absent_count'] as num?)?.toInt() ?? 0,
       lateCount: (json['late_count'] as num?)?.toInt() ?? 0,
@@ -70,6 +74,8 @@ class StudentPeriodPerformance {
   final int totalAttendance;
   final int presentAttendance;
   final int absentAttendance;
+  final int lateAttendance;
+  final int excusedAttendance;
   final double attendanceRate;
   final int recitationsCount;
   final int newAyahs;
@@ -85,6 +91,8 @@ class StudentPeriodPerformance {
     this.totalAttendance = 0,
     this.presentAttendance = 0,
     this.absentAttendance = 0,
+    this.lateAttendance = 0,
+    this.excusedAttendance = 0,
     this.attendanceRate = 0.0,
     this.recitationsCount = 0,
     this.newAyahs = 0,
@@ -102,6 +110,8 @@ class StudentPeriodPerformance {
       totalAttendance: (json['total_attendance'] as num?)?.toInt() ?? 0,
       presentAttendance: (json['present_attendance'] as num?)?.toInt() ?? 0,
       absentAttendance: (json['absent_attendance'] as num?)?.toInt() ?? 0,
+      lateAttendance: (json['late_attendance'] as num?)?.toInt() ?? 0,
+      excusedAttendance: (json['excused_attendance'] as num?)?.toInt() ?? 0,
       attendanceRate: (json['attendance_rate'] as num?)?.toDouble() ?? 0.0,
       recitationsCount: (json['recitations_count'] as num?)?.toInt() ?? 0,
       newAyahs: (json['new_ayahs'] as num?)?.toInt() ?? 0,
