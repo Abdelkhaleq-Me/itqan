@@ -1,0 +1,284 @@
+import 'package:flutter/material.dart';
+import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
+import 'package:itqan/features/students/domain/models/student_quality_model.dart';
+
+class StudentQualityChart extends StatefulWidget {
+  final List<WeekQualityPoint> weeks;
+
+  const StudentQualityChart({super.key, required this.weeks});
+
+  @override
+  State<StudentQualityChart> createState() => _StudentQualityChartState();
+}
+
+class _StudentQualityChartState extends State<StudentQualityChart> {
+  int? _selectedWeekIndex;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.weeks.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'لا توجد بيانات كافية لرسم منحنى الجودة',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ),
+      );
+    }
+
+    final selectedPoint =
+        _selectedWeekIndex != null &&
+            _selectedWeekIndex! >= 0 &&
+            _selectedWeekIndex! < widget.weeks.length
+        ? widget.weeks[_selectedWeekIndex!]
+        : widget.weeks.last;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Title & Active Inspection Card
+        Card(
+          elevation: 0,
+          color: AppTheme.primaryGreen.withValues(alpha: 0.05),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: AppTheme.primaryGreen.withValues(alpha: 0.15),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'الأسبوع ${selectedPoint.weekNumber}: ${DatePeriodHelper.formatDateRange(selectedPoint.startDate, selectedPoint.endDate)}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.primaryGreenDark,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'تسميعات: ${selectedPoint.recitationsCount} • أخطاء: ${selectedPoint.mistakesCount} • تردد: ${selectedPoint.hesitationsCount}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _getColorForScore(selectedPoint.avgScore),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    selectedPoint.avgScore > 0
+                        ? '${selectedPoint.avgScore}'
+                        : '—',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 16),
+
+        // Chart Area
+        SizedBox(
+          height: 180,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return GestureDetector(
+                onTapDown: (details) {
+                  final x = details.localPosition.dx;
+                  final step =
+                      constraints.maxWidth /
+                      (widget.weeks.length - 1).clamp(1, 99);
+                  final idx = (x / step).round().clamp(
+                    0,
+                    widget.weeks.length - 1,
+                  );
+                  setState(() {
+                    _selectedWeekIndex = idx;
+                  });
+                },
+                child: CustomPaint(
+                  size: Size(constraints.maxWidth, 180),
+                  painter: _QualityChartPainter(
+                    weeks: widget.weeks,
+                    selectedIndex:
+                        _selectedWeekIndex ?? (widget.weeks.length - 1),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        // Week Number Indicators (X Axis)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(widget.weeks.length, (idx) {
+            final pt = widget.weeks[idx];
+            final isSelected =
+                (_selectedWeekIndex ?? (widget.weeks.length - 1)) == idx;
+            return InkWell(
+              onTap: () => setState(() => _selectedWeekIndex = idx),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppTheme.primaryGreen
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  '${pt.weekNumber}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: isSelected
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    color: isSelected ? Colors.white : Colors.grey.shade600,
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
+    );
+  }
+
+  Color _getColorForScore(double score) {
+    if (score >= 85) return AppTheme.primaryGreen;
+    if (score >= 60) return Colors.amber.shade700;
+    if (score > 0) return Colors.red.shade700;
+    return Colors.grey.shade500;
+  }
+}
+
+class _QualityChartPainter extends CustomPainter {
+  final List<WeekQualityPoint> weeks;
+  final int selectedIndex;
+
+  _QualityChartPainter({required this.weeks, required this.selectedIndex});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (weeks.isEmpty) return;
+
+    final bottomPadding = 20.0;
+    final chartHeight = size.height - bottomPadding;
+    final width = size.width;
+    final stepX = width / (weeks.length - 1).clamp(1, 99);
+
+    final gridPaint = Paint()
+      ..color = Colors.grey.shade200
+      ..strokeWidth = 1;
+
+    // Draw horizontal guidelines for scores: 100, 80, 60, 40
+    final levels = [100.0, 80.0, 60.0, 40.0];
+    for (final lvl in levels) {
+      final y = chartHeight - (lvl / 100.0 * chartHeight);
+      canvas.drawLine(Offset(0, y), Offset(width, y), gridPaint);
+    }
+
+    final points = <Offset>[];
+    for (var i = 0; i < weeks.length; i++) {
+      final score = weeks[i].avgScore.clamp(0.0, 100.0);
+      final x = i * stepX;
+      final y = chartHeight - (score / 100.0 * chartHeight);
+      points.add(Offset(x, y));
+    }
+
+    // Gradient fill under the line
+    final path = Path();
+    path.moveTo(points.first.dx, chartHeight);
+    path.lineTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      path.lineTo(points[i].dx, points[i].dy);
+    }
+    path.lineTo(points.last.dx, chartHeight);
+    path.close();
+
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppTheme.primaryGreen.withValues(alpha: 0.25),
+          AppTheme.primaryGreen.withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, width, chartHeight));
+    canvas.drawPath(path, fillPaint);
+
+    // Line connecting points
+    final linePaint = Paint()
+      ..color = AppTheme.primaryGreen
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final linePath = Path();
+    linePath.moveTo(points.first.dx, points.first.dy);
+    for (var i = 1; i < points.length; i++) {
+      linePath.lineTo(points[i].dx, points[i].dy);
+    }
+    canvas.drawPath(linePath, linePaint);
+
+    // Dots on points
+    for (var i = 0; i < points.length; i++) {
+      final isSelected = i == selectedIndex;
+      final score = weeks[i].avgScore;
+
+      Color dotColor;
+      if (score >= 85) {
+        dotColor = AppTheme.primaryGreen;
+      } else if (score >= 60) {
+        dotColor = Colors.amber.shade700;
+      } else if (score > 0) {
+        dotColor = Colors.red.shade700;
+      } else {
+        dotColor = Colors.grey.shade400;
+      }
+
+      final circlePaint = Paint()..color = dotColor;
+      final strokePaint = Paint()
+        ..color = Colors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = isSelected ? 3.0 : 1.5;
+
+      final radius = isSelected ? 6.5 : 4.0;
+      canvas.drawCircle(points[i], radius, circlePaint);
+      canvas.drawCircle(points[i], radius, strokePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _QualityChartPainter oldDelegate) {
+    return oldDelegate.weeks != weeks ||
+        oldDelegate.selectedIndex != selectedIndex;
+  }
+}

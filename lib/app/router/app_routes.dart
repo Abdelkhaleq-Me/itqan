@@ -7,6 +7,8 @@ abstract final class AppRoutes {
   static const String adminTeachers = '/admin/teachers';
   static const String adminStudents = '/admin/students';
   static const String adminStudentImport = '/admin/students/import';
+  static const String studentProfile = '/students/:id';
+  static const String reports = '/reports';
   static const String teacher = '/teacher';
   static const String attendance = '/attendance';
   static const String recitationNew = '/recitations/new';

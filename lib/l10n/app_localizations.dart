@@ -784,10 +784,10 @@ abstract class AppLocalizations {
   /// **'غير مسند لطبقة'**
   String get unassignedClass;
 
-  /// تلميح اختيار الطبقة المستهدفة للنقل
+  /// تسمية اختيار الحلقة المستهدفة
   ///
   /// In ar, this message translates to:
-  /// **'اختر الطبقة المستهدفة'**
+  /// **'اختر الحلقة المستهدفة'**
   String get selectTargetClass;
 
   /// تسمية حقل حالة الطالب
@@ -1311,6 +1311,480 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سجل تسميع اليوم'**
   String get todayRecitationsTitle;
+
+  /// عنوان شاشة التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير المدرسة'**
+  String get reportsTitle;
+
+  /// تبويب التقرير اليومي
+  ///
+  /// In ar, this message translates to:
+  /// **'يومي'**
+  String get tabDay;
+
+  /// تبويب التقرير الأسبوعي
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعي'**
+  String get tabWeek;
+
+  /// تبويب التقرير الشهري
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get tabMonth;
+
+  /// تبويب التقرير المخصص
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get tabCustom;
+
+  /// تصفية الحلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة'**
+  String get filterClass;
+
+  /// خيار جميع الحلقات
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الحلقات'**
+  String get filterAllClasses;
+
+  /// تصفية الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب'**
+  String get filterStudent;
+
+  /// خيار جميع الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الطلبة'**
+  String get filterAllStudents;
+
+  /// عرض ملخص الفترة
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص الأداء'**
+  String get periodSummaryView;
+
+  /// عرض مصفوفة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الحضور'**
+  String get attendanceMatrixView;
+
+  /// زر تصدير بي دي اف
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير PDF'**
+  String get exportPdf;
+
+  /// زر تصدير إكسل
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير Excel'**
+  String get exportExcel;
+
+  /// نسبة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الحضور'**
+  String get kpiAttendanceRate;
+
+  /// عدد التسميعات
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد التسميعات'**
+  String get kpiRecitationsCount;
+
+  /// الآيات الجديدة
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات المحفوظة'**
+  String get kpiNewAyahs;
+
+  /// متوسط درجات التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط التقييم'**
+  String get kpiAvgScore;
+
+  /// عمود رقم الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'الرقم'**
+  String get colStudentNo;
+
+  /// عمود اسم الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطالب'**
+  String get colStudentName;
+
+  /// عمود الحلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة'**
+  String get colClass;
+
+  /// عمود الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور'**
+  String get colAttendance;
+
+  /// عمود التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع'**
+  String get colRecitations;
+
+  /// عمود الحفظ الجديد
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الجديد'**
+  String get colMemorized;
+
+  /// عمود المعدل
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل'**
+  String get colAvgGrade;
+
+  /// عمود الأخطاء
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء'**
+  String get colMistakes;
+
+  /// عمود التردد
+  ///
+  /// In ar, this message translates to:
+  /// **'التردد'**
+  String get colHesitations;
+
+  /// عنوان شاشة ملف الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف الطالب'**
+  String get studentProfileTitle;
+
+  /// تبويب نظرة عامة
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get tabOverview;
+
+  /// تبويب خريطة الحفظ
+  ///
+  /// In ar, this message translates to:
+  /// **'خريطة الحفظ'**
+  String get tabMemorizationMap;
+
+  /// تبويب منحنى الجودة
+  ///
+  /// In ar, this message translates to:
+  /// **'منحنى الجودة'**
+  String get tabQualityChart;
+
+  /// تبويب سجل التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل التسميع'**
+  String get tabRecitations;
+
+  /// تبويب سجل الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الحضور'**
+  String get tabAttendance;
+
+  /// تبويب الملاحظات وتاريخ التنقل
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات والتاريخ'**
+  String get tabNotesAndHistory;
+
+  /// بطاقة بيانات الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات الأساسية'**
+  String get studentInfoCard;
+
+  /// عنوان تقدم الحفظ
+  ///
+  /// In ar, this message translates to:
+  /// **'إنجاز الحفظ لورش'**
+  String get memorizationProgress;
+
+  /// الأحزاب المحفوظة
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحزاب المكتملة'**
+  String get memorizedHizbs;
+
+  /// الأرباع المحفوظة
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرباع'**
+  String get memorizedRubs;
+
+  /// الأثمان المحفوظة
+  ///
+  /// In ar, this message translates to:
+  /// **'الأثمان'**
+  String get memorizedThumns;
+
+  /// الآيات المحفوظة
+  ///
+  /// In ar, this message translates to:
+  /// **'الآيات'**
+  String get memorizedAyahs;
+
+  /// عدد الصفحات المقطوعة
+  ///
+  /// In ar, this message translates to:
+  /// **'الصفحات المقطوعة'**
+  String get pagesTouched;
+
+  /// آخر آية سُمّعت
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر آية سُمّعت'**
+  String get lastRecitedAyah;
+
+  /// تاريخ آخر تسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ آخر تسميع'**
+  String get lastRecitedDate;
+
+  /// مستوى الجودة العام
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى الجودة العام'**
+  String get overallQualityTier;
+
+  /// عنوان رسم بياني الجودة
+  ///
+  /// In ar, this message translates to:
+  /// **'منحنى تطور التقييم (12 أسبوعاً)'**
+  String get chartWeeksTitle;
+
+  /// عنوان نافذة إضافة ملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ملاحظة على الطالب'**
+  String get addNoteTitle;
+
+  /// تلميح كتابة الملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب الملاحظة التربوية أو الإدارية هنا...'**
+  String get noteBodyHint;
+
+  /// رسالة نجاح إضافة الملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة الملاحظة بنجاح'**
+  String get noteAddedSuccess;
+
+  /// كاتب الملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'الكاتب'**
+  String get authorLabel;
+
+  /// تاريخ تنقل الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التنقل بين الحلقات'**
+  String get classHistoryTitle;
+
+  /// رسالة نقل الطالب بين الحلقات
+  ///
+  /// In ar, this message translates to:
+  /// **'تم النقل من {fromClass} إلى {toClass}'**
+  String promotedFromTo(String fromClass, String toClass);
+
+  /// إجراء ترقية أو نقل طالب
+  ///
+  /// In ar, this message translates to:
+  /// **'ترقية / نقل الطالب'**
+  String get promoteStudentAction;
+
+  /// عنوان نافذة ترقية الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'ترقية الطلبة إلى حلقة جديدة'**
+  String get promoteStudentsTitle;
+
+  /// زر تأكيد الترقية
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الترقية'**
+  String get confirmPromote;
+
+  /// رسالة نجاح ترقية الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت ترقية {count} طالب بنجاح'**
+  String studentsPromotedSuccess(int count);
+
+  /// عنوان مؤشرات اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤشرات اليوم'**
+  String get todaySummary;
+
+  /// عدد الطلبة النشطين
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبة النشطون'**
+  String get activeStudentsCount;
+
+  /// نسبة حضور اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة حضور اليوم'**
+  String get todayAttendanceRate;
+
+  /// عدد الذين سمّعوا اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعوا اليوم'**
+  String get todayRecitedCount;
+
+  /// متوسط درجات الأسبوع
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط جودة الأسبوع'**
+  String get weekAvgQuality;
+
+  /// عنوان قسم التنبيهات
+  ///
+  /// In ar, this message translates to:
+  /// **'التنبيهات والمتابعة الدورية'**
+  String get alertsSectionTitle;
+
+  /// رسالة عدم وجود تنبيهات
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تنبيهات حالياً، جميع الطلبة في حالة متابعة منتظمة'**
+  String get noAlerts;
+
+  /// زر عرض ملف الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الملف'**
+  String get viewProfile;
+
+  /// زر ترقية
+  ///
+  /// In ar, this message translates to:
+  /// **'ترقية'**
+  String get promoteAction;
+
+  /// عنوان حالة الحلقات
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الحلقات اليوم'**
+  String get classesStatusTitle;
+
+  /// نسبة الحضور كأرقام
+  ///
+  /// In ar, this message translates to:
+  /// **'{present} من {total} حاضر'**
+  String presentVsTotal(int present, int total);
+
+  /// اسم الحزب
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {number}'**
+  String hizbNumber(int number);
+
+  /// اسم الثمن
+  ///
+  /// In ar, this message translates to:
+  /// **'الثمن {number}'**
+  String thumnNumber(int number);
+
+  /// اسم الربع
+  ///
+  /// In ar, this message translates to:
+  /// **'الربع {number}'**
+  String rubNumber(int number);
+
+  /// عنوان نافذة تفاصيل الحزب
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل الحزب {number} لورش'**
+  String hizbDetailsTitle(int number);
+
+  /// شارة تم الحفظ
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظه'**
+  String get thumnMemorized;
+
+  /// شارة متبقي
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقٍّ'**
+  String get thumnRemaining;
+
+  /// إجمالي تقدم الأحزاب
+  ///
+  /// In ar, this message translates to:
+  /// **'المحفوظ: {hizbs} حزباً و{thumns} أثمان من أصل 60 حزباً'**
+  String totalHizbsProgress(int hizbs, int thumns);
+
+  /// رسالة إعداد ملف بي دي اف
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري إعداد ملف PDF...'**
+  String get exportingPdf;
+
+  /// رسالة إنشاء ملف إكسل
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري إنشاء جدول Excel...'**
+  String get exportingExcel;
+
+  /// رسالة نجاح إنشاء الملف
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إنشاء الملف بنجاح'**
+  String get exportSuccess;
+
+  /// رسالة فشل التصدير
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل تصدير الملف'**
+  String get exportFailed;
+
+  /// زر مشاركة التقرير
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة التقرير'**
+  String get shareReport;
+
+  /// زر التحديث
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get refresh;
+
+  /// رسالة عدم وجود بيانات
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات متاحة'**
+  String get noDataAvailable;
 }
 
 class _AppLocalizationsDelegate

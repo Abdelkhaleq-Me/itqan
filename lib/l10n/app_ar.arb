@@ -941,5 +941,374 @@
   "todayRecitationsTitle": "سجل تسميع اليوم",
   "@todayRecitationsTitle": {
     "description": "عنوان قائمة التسميع اليومية"
+  },
+  "reportsTitle": "تقارير المدرسة",
+  "@reportsTitle": {
+    "description": "عنوان شاشة التقارير"
+  },
+  "tabDay": "يومي",
+  "@tabDay": {
+    "description": "تبويب التقرير اليومي"
+  },
+  "tabWeek": "أسبوعي",
+  "@tabWeek": {
+    "description": "تبويب التقرير الأسبوعي"
+  },
+  "tabMonth": "شهري",
+  "@tabMonth": {
+    "description": "تبويب التقرير الشهري"
+  },
+  "tabCustom": "مخصص",
+  "@tabCustom": {
+    "description": "تبويب التقرير المخصص"
+  },
+  "filterClass": "الحلقة",
+  "@filterClass": {
+    "description": "تصفية الحلقة"
+  },
+  "filterAllClasses": "جميع الحلقات",
+  "@filterAllClasses": {
+    "description": "خيار جميع الحلقات"
+  },
+  "filterStudent": "الطالب",
+  "@filterStudent": {
+    "description": "تصفية الطالب"
+  },
+  "filterAllStudents": "جميع الطلبة",
+  "@filterAllStudents": {
+    "description": "خيار جميع الطلبة"
+  },
+  "periodSummaryView": "ملخص الأداء",
+  "@periodSummaryView": {
+    "description": "عرض ملخص الفترة"
+  },
+  "attendanceMatrixView": "جدول الحضور",
+  "@attendanceMatrixView": {
+    "description": "عرض مصفوفة الحضور"
+  },
+  "exportPdf": "تصدير PDF",
+  "@exportPdf": {
+    "description": "زر تصدير بي دي اف"
+  },
+  "exportExcel": "تصدير Excel",
+  "@exportExcel": {
+    "description": "زر تصدير إكسل"
+  },
+  "kpiAttendanceRate": "نسبة الحضور",
+  "@kpiAttendanceRate": {
+    "description": "نسبة الحضور"
+  },
+  "kpiRecitationsCount": "عدد التسميعات",
+  "@kpiRecitationsCount": {
+    "description": "عدد التسميعات"
+  },
+  "kpiNewAyahs": "الآيات المحفوظة",
+  "@kpiNewAyahs": {
+    "description": "الآيات الجديدة"
+  },
+  "kpiAvgScore": "متوسط التقييم",
+  "@kpiAvgScore": {
+    "description": "متوسط درجات التقييم"
+  },
+  "colStudentNo": "الرقم",
+  "@colStudentNo": {
+    "description": "عمود رقم الطالب"
+  },
+  "colStudentName": "اسم الطالب",
+  "@colStudentName": {
+    "description": "عمود اسم الطالب"
+  },
+  "colClass": "الحلقة",
+  "@colClass": {
+    "description": "عمود الحلقة"
+  },
+  "colAttendance": "الحضور",
+  "@colAttendance": {
+    "description": "عمود الحضور"
+  },
+  "colRecitations": "التسميع",
+  "@colRecitations": {
+    "description": "عمود التسميع"
+  },
+  "colMemorized": "الحفظ الجديد",
+  "@colMemorized": {
+    "description": "عمود الحفظ الجديد"
+  },
+  "colAvgGrade": "المعدل",
+  "@colAvgGrade": {
+    "description": "عمود المعدل"
+  },
+  "colMistakes": "الأخطاء",
+  "@colMistakes": {
+    "description": "عمود الأخطاء"
+  },
+  "colHesitations": "التردد",
+  "@colHesitations": {
+    "description": "عمود التردد"
+  },
+  "studentProfileTitle": "ملف الطالب",
+  "@studentProfileTitle": {
+    "description": "عنوان شاشة ملف الطالب"
+  },
+  "tabOverview": "نظرة عامة",
+  "@tabOverview": {
+    "description": "تبويب نظرة عامة"
+  },
+  "tabMemorizationMap": "خريطة الحفظ",
+  "@tabMemorizationMap": {
+    "description": "تبويب خريطة الحفظ"
+  },
+  "tabQualityChart": "منحنى الجودة",
+  "@tabQualityChart": {
+    "description": "تبويب منحنى الجودة"
+  },
+  "tabRecitations": "سجل التسميع",
+  "@tabRecitations": {
+    "description": "تبويب سجل التسميع"
+  },
+  "tabAttendance": "سجل الحضور",
+  "@tabAttendance": {
+    "description": "تبويب سجل الحضور"
+  },
+  "tabNotesAndHistory": "الملاحظات والتاريخ",
+  "@tabNotesAndHistory": {
+    "description": "تبويب الملاحظات وتاريخ التنقل"
+  },
+  "studentInfoCard": "البيانات الأساسية",
+  "@studentInfoCard": {
+    "description": "بطاقة بيانات الطالب"
+  },
+  "memorizationProgress": "إنجاز الحفظ لورش",
+  "@memorizationProgress": {
+    "description": "عنوان تقدم الحفظ"
+  },
+  "memorizedHizbs": "الأحزاب المكتملة",
+  "@memorizedHizbs": {
+    "description": "الأحزاب المحفوظة"
+  },
+  "memorizedRubs": "الأرباع",
+  "@memorizedRubs": {
+    "description": "الأرباع المحفوظة"
+  },
+  "memorizedThumns": "الأثمان",
+  "@memorizedThumns": {
+    "description": "الأثمان المحفوظة"
+  },
+  "memorizedAyahs": "الآيات",
+  "@memorizedAyahs": {
+    "description": "الآيات المحفوظة"
+  },
+  "pagesTouched": "الصفحات المقطوعة",
+  "@pagesTouched": {
+    "description": "عدد الصفحات المقطوعة"
+  },
+  "lastRecitedAyah": "آخر آية سُمّعت",
+  "@lastRecitedAyah": {
+    "description": "آخر آية سُمّعت"
+  },
+  "lastRecitedDate": "تاريخ آخر تسميع",
+  "@lastRecitedDate": {
+    "description": "تاريخ آخر تسميع"
+  },
+  "overallQualityTier": "مستوى الجودة العام",
+  "@overallQualityTier": {
+    "description": "مستوى الجودة العام"
+  },
+  "chartWeeksTitle": "منحنى تطور التقييم (12 أسبوعاً)",
+  "@chartWeeksTitle": {
+    "description": "عنوان رسم بياني الجودة"
+  },
+  "addNoteTitle": "إضافة ملاحظة على الطالب",
+  "@addNoteTitle": {
+    "description": "عنوان نافذة إضافة ملاحظة"
+  },
+  "noteBodyHint": "اكتب الملاحظة التربوية أو الإدارية هنا...",
+  "@noteBodyHint": {
+    "description": "تلميح كتابة الملاحظة"
+  },
+  "noteAddedSuccess": "تمت إضافة الملاحظة بنجاح",
+  "@noteAddedSuccess": {
+    "description": "رسالة نجاح إضافة الملاحظة"
+  },
+  "authorLabel": "الكاتب",
+  "@authorLabel": {
+    "description": "كاتب الملاحظة"
+  },
+  "classHistoryTitle": "تاريخ التنقل بين الحلقات",
+  "@classHistoryTitle": {
+    "description": "تاريخ تنقل الطالب"
+  },
+  "promotedFromTo": "تم النقل من {fromClass} إلى {toClass}",
+  "@promotedFromTo": {
+    "description": "رسالة نقل الطالب بين الحلقات",
+    "placeholders": {
+      "fromClass": {
+        "type": "String"
+      },
+      "toClass": {
+        "type": "String"
+      }
+    }
+  },
+  "promoteStudentAction": "ترقية / نقل الطالب",
+  "@promoteStudentAction": {
+    "description": "إجراء ترقية أو نقل طالب"
+  },
+  "promoteStudentsTitle": "ترقية الطلبة إلى حلقة جديدة",
+  "@promoteStudentsTitle": {
+    "description": "عنوان نافذة ترقية الطلبة"
+  },
+  "selectTargetClass": "اختر الحلقة المستهدفة",
+  "@selectTargetClass": {
+    "description": "تسمية اختيار الحلقة المستهدفة"
+  },
+  "confirmPromote": "تأكيد الترقية",
+  "@confirmPromote": {
+    "description": "زر تأكيد الترقية"
+  },
+  "studentsPromotedSuccess": "تمت ترقية {count} طالب بنجاح",
+  "@studentsPromotedSuccess": {
+    "description": "رسالة نجاح ترقية الطلبة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySummary": "مؤشرات اليوم",
+  "@todaySummary": {
+    "description": "عنوان مؤشرات اليوم"
+  },
+  "activeStudentsCount": "الطلبة النشطون",
+  "@activeStudentsCount": {
+    "description": "عدد الطلبة النشطين"
+  },
+  "todayAttendanceRate": "نسبة حضور اليوم",
+  "@todayAttendanceRate": {
+    "description": "نسبة حضور اليوم"
+  },
+  "todayRecitedCount": "سمّعوا اليوم",
+  "@todayRecitedCount": {
+    "description": "عدد الذين سمّعوا اليوم"
+  },
+  "weekAvgQuality": "متوسط جودة الأسبوع",
+  "@weekAvgQuality": {
+    "description": "متوسط درجات الأسبوع"
+  },
+  "alertsSectionTitle": "التنبيهات والمتابعة الدورية",
+  "@alertsSectionTitle": {
+    "description": "عنوان قسم التنبيهات"
+  },
+  "noAlerts": "لا توجد تنبيهات حالياً، جميع الطلبة في حالة متابعة منتظمة",
+  "@noAlerts": {
+    "description": "رسالة عدم وجود تنبيهات"
+  },
+  "viewProfile": "عرض الملف",
+  "@viewProfile": {
+    "description": "زر عرض ملف الطالب"
+  },
+  "promoteAction": "ترقية",
+  "@promoteAction": {
+    "description": "زر ترقية"
+  },
+  "classesStatusTitle": "حالة الحلقات اليوم",
+  "@classesStatusTitle": {
+    "description": "عنوان حالة الحلقات"
+  },
+  "presentVsTotal": "{present} من {total} حاضر",
+  "@presentVsTotal": {
+    "description": "نسبة الحضور كأرقام",
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "hizbNumber": "الحزب {number}",
+  "@hizbNumber": {
+    "description": "اسم الحزب",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "thumnNumber": "الثمن {number}",
+  "@thumnNumber": {
+    "description": "اسم الثمن",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "rubNumber": "الربع {number}",
+  "@rubNumber": {
+    "description": "اسم الربع",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "hizbDetailsTitle": "تفاصيل الحزب {number} لورش",
+  "@hizbDetailsTitle": {
+    "description": "عنوان نافذة تفاصيل الحزب",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "thumnMemorized": "تم حفظه",
+  "@thumnMemorized": {
+    "description": "شارة تم الحفظ"
+  },
+  "thumnRemaining": "متبقٍّ",
+  "@thumnRemaining": {
+    "description": "شارة متبقي"
+  },
+  "totalHizbsProgress": "المحفوظ: {hizbs} حزباً و{thumns} أثمان من أصل 60 حزباً",
+  "@totalHizbsProgress": {
+    "description": "إجمالي تقدم الأحزاب",
+    "placeholders": {
+      "hizbs": {
+        "type": "int"
+      },
+      "thumns": {
+        "type": "int"
+      }
+    }
+  },
+  "exportingPdf": "جاري إعداد ملف PDF...",
+  "@exportingPdf": {
+    "description": "رسالة إعداد ملف بي دي اف"
+  },
+  "exportingExcel": "جاري إنشاء جدول Excel...",
+  "@exportingExcel": {
+    "description": "رسالة إنشاء ملف إكسل"
+  },
+  "exportSuccess": "تم إنشاء الملف بنجاح",
+  "@exportSuccess": {
+    "description": "رسالة نجاح إنشاء الملف"
+  },
+  "exportFailed": "فشل تصدير الملف",
+  "@exportFailed": {
+    "description": "رسالة فشل التصدير"
+  },
+  "shareReport": "مشاركة التقرير",
+  "@shareReport": {
+    "description": "زر مشاركة التقرير"
+  },
+  "refresh": "تحديث",
+  "@refresh": {
+    "description": "زر التحديث"
+  },
+  "noDataAvailable": "لا توجد بيانات متاحة",
+  "@noDataAvailable": {
+    "description": "رسالة عدم وجود بيانات"
   }
 }

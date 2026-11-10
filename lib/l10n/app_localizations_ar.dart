@@ -372,7 +372,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unassignedClass => 'غير مسند لطبقة';
 
   @override
-  String get selectTargetClass => 'اختر الطبقة المستهدفة';
+  String get selectTargetClass => 'اختر الحلقة المستهدفة';
 
   @override
   String get studentStatus => 'حالة الطالب';
@@ -682,4 +682,258 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get todayRecitationsTitle => 'سجل تسميع اليوم';
+
+  @override
+  String get reportsTitle => 'تقارير المدرسة';
+
+  @override
+  String get tabDay => 'يومي';
+
+  @override
+  String get tabWeek => 'أسبوعي';
+
+  @override
+  String get tabMonth => 'شهري';
+
+  @override
+  String get tabCustom => 'مخصص';
+
+  @override
+  String get filterClass => 'الحلقة';
+
+  @override
+  String get filterAllClasses => 'جميع الحلقات';
+
+  @override
+  String get filterStudent => 'الطالب';
+
+  @override
+  String get filterAllStudents => 'جميع الطلبة';
+
+  @override
+  String get periodSummaryView => 'ملخص الأداء';
+
+  @override
+  String get attendanceMatrixView => 'جدول الحضور';
+
+  @override
+  String get exportPdf => 'تصدير PDF';
+
+  @override
+  String get exportExcel => 'تصدير Excel';
+
+  @override
+  String get kpiAttendanceRate => 'نسبة الحضور';
+
+  @override
+  String get kpiRecitationsCount => 'عدد التسميعات';
+
+  @override
+  String get kpiNewAyahs => 'الآيات المحفوظة';
+
+  @override
+  String get kpiAvgScore => 'متوسط التقييم';
+
+  @override
+  String get colStudentNo => 'الرقم';
+
+  @override
+  String get colStudentName => 'اسم الطالب';
+
+  @override
+  String get colClass => 'الحلقة';
+
+  @override
+  String get colAttendance => 'الحضور';
+
+  @override
+  String get colRecitations => 'التسميع';
+
+  @override
+  String get colMemorized => 'الحفظ الجديد';
+
+  @override
+  String get colAvgGrade => 'المعدل';
+
+  @override
+  String get colMistakes => 'الأخطاء';
+
+  @override
+  String get colHesitations => 'التردد';
+
+  @override
+  String get studentProfileTitle => 'ملف الطالب';
+
+  @override
+  String get tabOverview => 'نظرة عامة';
+
+  @override
+  String get tabMemorizationMap => 'خريطة الحفظ';
+
+  @override
+  String get tabQualityChart => 'منحنى الجودة';
+
+  @override
+  String get tabRecitations => 'سجل التسميع';
+
+  @override
+  String get tabAttendance => 'سجل الحضور';
+
+  @override
+  String get tabNotesAndHistory => 'الملاحظات والتاريخ';
+
+  @override
+  String get studentInfoCard => 'البيانات الأساسية';
+
+  @override
+  String get memorizationProgress => 'إنجاز الحفظ لورش';
+
+  @override
+  String get memorizedHizbs => 'الأحزاب المكتملة';
+
+  @override
+  String get memorizedRubs => 'الأرباع';
+
+  @override
+  String get memorizedThumns => 'الأثمان';
+
+  @override
+  String get memorizedAyahs => 'الآيات';
+
+  @override
+  String get pagesTouched => 'الصفحات المقطوعة';
+
+  @override
+  String get lastRecitedAyah => 'آخر آية سُمّعت';
+
+  @override
+  String get lastRecitedDate => 'تاريخ آخر تسميع';
+
+  @override
+  String get overallQualityTier => 'مستوى الجودة العام';
+
+  @override
+  String get chartWeeksTitle => 'منحنى تطور التقييم (12 أسبوعاً)';
+
+  @override
+  String get addNoteTitle => 'إضافة ملاحظة على الطالب';
+
+  @override
+  String get noteBodyHint => 'اكتب الملاحظة التربوية أو الإدارية هنا...';
+
+  @override
+  String get noteAddedSuccess => 'تمت إضافة الملاحظة بنجاح';
+
+  @override
+  String get authorLabel => 'الكاتب';
+
+  @override
+  String get classHistoryTitle => 'تاريخ التنقل بين الحلقات';
+
+  @override
+  String promotedFromTo(String fromClass, String toClass) {
+    return 'تم النقل من $fromClass إلى $toClass';
+  }
+
+  @override
+  String get promoteStudentAction => 'ترقية / نقل الطالب';
+
+  @override
+  String get promoteStudentsTitle => 'ترقية الطلبة إلى حلقة جديدة';
+
+  @override
+  String get confirmPromote => 'تأكيد الترقية';
+
+  @override
+  String studentsPromotedSuccess(int count) {
+    return 'تمت ترقية $count طالب بنجاح';
+  }
+
+  @override
+  String get todaySummary => 'مؤشرات اليوم';
+
+  @override
+  String get activeStudentsCount => 'الطلبة النشطون';
+
+  @override
+  String get todayAttendanceRate => 'نسبة حضور اليوم';
+
+  @override
+  String get todayRecitedCount => 'سمّعوا اليوم';
+
+  @override
+  String get weekAvgQuality => 'متوسط جودة الأسبوع';
+
+  @override
+  String get alertsSectionTitle => 'التنبيهات والمتابعة الدورية';
+
+  @override
+  String get noAlerts =>
+      'لا توجد تنبيهات حالياً، جميع الطلبة في حالة متابعة منتظمة';
+
+  @override
+  String get viewProfile => 'عرض الملف';
+
+  @override
+  String get promoteAction => 'ترقية';
+
+  @override
+  String get classesStatusTitle => 'حالة الحلقات اليوم';
+
+  @override
+  String presentVsTotal(int present, int total) {
+    return '$present من $total حاضر';
+  }
+
+  @override
+  String hizbNumber(int number) {
+    return 'الحزب $number';
+  }
+
+  @override
+  String thumnNumber(int number) {
+    return 'الثمن $number';
+  }
+
+  @override
+  String rubNumber(int number) {
+    return 'الربع $number';
+  }
+
+  @override
+  String hizbDetailsTitle(int number) {
+    return 'تفاصيل الحزب $number لورش';
+  }
+
+  @override
+  String get thumnMemorized => 'تم حفظه';
+
+  @override
+  String get thumnRemaining => 'متبقٍّ';
+
+  @override
+  String totalHizbsProgress(int hizbs, int thumns) {
+    return 'المحفوظ: $hizbs حزباً و$thumns أثمان من أصل 60 حزباً';
+  }
+
+  @override
+  String get exportingPdf => 'جاري إعداد ملف PDF...';
+
+  @override
+  String get exportingExcel => 'جاري إنشاء جدول Excel...';
+
+  @override
+  String get exportSuccess => 'تم إنشاء الملف بنجاح';
+
+  @override
+  String get exportFailed => 'فشل تصدير الملف';
+
+  @override
+  String get shareReport => 'مشاركة التقرير';
+
+  @override
+  String get refresh => 'تحديث';
+
+  @override
+  String get noDataAvailable => 'لا توجد بيانات متاحة';
 }

@@ -1,0 +1,222 @@
+import 'package:flutter/material.dart';
+import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
+import 'package:itqan/features/reports/domain/models/attendance_matrix_model.dart';
+import 'package:itqan/l10n/app_localizations.dart';
+
+class AttendanceMatrixTable extends StatelessWidget {
+  final AttendanceMatrixModel matrix;
+
+  const AttendanceMatrixTable({super.key, required this.matrix});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    if (matrix.students.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            'لا يوجد طلبة مسجلون في هذه الطبقة',
+            style: TextStyle(color: Colors.grey.shade600),
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      elevation: 1,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SingleChildScrollView(
+          child: DataTable(
+            headingRowColor: WidgetStateProperty.all(
+              AppTheme.primaryGreen.withValues(alpha: 0.08),
+            ),
+            columnSpacing: 14,
+            horizontalMargin: 12,
+            columns: [
+              DataColumn(
+                label: Text(
+                  l10n.colStudentName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              ...matrix.dates.map((d) {
+                final dayShort = DatePeriodHelper.getDayNameShortAr(d);
+                return DataColumn(
+                  label: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          dayShort,
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                        Text(
+                          '${d.day}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              const DataColumn(
+                label: Text(
+                  'حاضر',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              ),
+              const DataColumn(
+                label: Text(
+                  'غائب',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              ),
+              const DataColumn(
+                label: Text(
+                  'النسبة',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                ),
+              ),
+            ],
+            rows: matrix.students.map((student) {
+              return DataRow(
+                cells: [
+                  DataCell(
+                    Text(
+                      student.fullName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  ...matrix.dates.map((d) {
+                    final dateKey = DatePeriodHelper.toIsoDate(d);
+                    final status = student.records[dateKey];
+                    return DataCell(Center(child: _buildStatusCell(status)));
+                  }),
+                  DataCell(
+                    Center(
+                      child: Text(
+                        '${student.presentCount + student.lateCount}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.primaryGreenDark,
+                        ),
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Center(
+                      child: Text(
+                        '${student.absentCount}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: student.absentCount > 0
+                              ? Colors.red.shade700
+                              : Colors.grey.shade600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _getRateColor(student.attendanceRate)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '${student.attendanceRate.toStringAsFixed(0)}%',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: _getRateColor(student.attendanceRate),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusCell(String? status) {
+    if (status == null) {
+      return Text(
+        '—',
+        style: TextStyle(color: Colors.grey.shade400, fontSize: 12),
+      );
+    }
+
+    String letter = '—';
+    Color color = Colors.grey;
+
+    switch (status) {
+      case 'present':
+        letter = 'ح';
+        color = AppTheme.primaryGreen;
+        break;
+      case 'absent':
+        letter = 'غ';
+        color = Colors.red.shade700;
+        break;
+      case 'late':
+        letter = 'م';
+        color = Colors.orange.shade800;
+        break;
+      case 'excused':
+        letter = 'ع';
+        color = Colors.blue.shade700;
+        break;
+    }
+
+    return Container(
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        letter,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Color _getRateColor(double rate) {
+    if (rate >= 85) return AppTheme.primaryGreenDark;
+    if (rate >= 65) return Colors.amber.shade800;
+    return Colors.red.shade700;
+  }
+}

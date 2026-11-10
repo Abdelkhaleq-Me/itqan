@@ -6,6 +6,8 @@ import 'package:itqan/app/router/redirect_guard.dart';
 import 'package:itqan/features/attendance/presentation/screens/attendance_screen.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/recitation/presentation/screens/recitation_form_screen.dart';
+import 'package:itqan/features/reports/presentation/screens/reports_screen.dart';
+import 'package:itqan/features/students/presentation/screens/student_profile_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
 import 'package:itqan/features/classes/presentation/screens/classes_list_screen.dart';
@@ -72,6 +74,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.adminStudentImport,
         builder: (context, state) => const StudentImportScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.studentProfile,
+        builder: (context, state) {
+          final id = state.pathParameters['id'] ?? '';
+          return StudentProfileScreen(studentId: id);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.reports,
+        builder: (context, state) => const ReportsScreen(),
       ),
       GoRoute(
         path: AppRoutes.teacher,

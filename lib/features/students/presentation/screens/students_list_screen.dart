@@ -9,6 +9,7 @@ import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
 import 'package:itqan/features/students/presentation/providers/students_provider.dart';
 import 'package:itqan/features/students/presentation/screens/move_student_dialog.dart';
+import 'package:itqan/features/students/presentation/screens/promote_students_dialog.dart';
 import 'package:itqan/features/students/presentation/screens/student_form_dialog.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
@@ -339,6 +340,40 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                 child: Row(
                   children: [
                     Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () async {
+                          final changed = await showDialog<bool>(
+                            context: context,
+                            builder: (_) => PromoteStudentsDialog(
+                              studentIds: selectedIds.toList(),
+                            ),
+                          );
+                          if (changed == true) {
+                            ref
+                                .read(studentsNotifierProvider.notifier)
+                                .clearSelection();
+                            ref
+                                .read(studentsNotifierProvider.notifier)
+                                .refresh();
+                          }
+                        },
+                        icon: const Icon(Icons.arrow_upward_rounded),
+                        label: Text(
+                          '${l10n.promoteAction} (${selectedIds.length})',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppTheme.primaryGreenDark,
+                          minimumSize: const Size.fromHeight(48),
+                          side: const BorderSide(color: AppTheme.primaryGreen),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () {
                           MoveStudentDialog.showBulk(
@@ -440,7 +475,9 @@ class _StudentCard extends ConsumerWidget {
 
     return InkWell(
       onLongPress: onToggleSelect,
-      onTap: isSelectionMode ? onToggleSelect : null,
+      onTap: isSelectionMode
+          ? onToggleSelect
+          : () => context.push('/students/${student.id}'),
       borderRadius: BorderRadius.circular(12),
       child: Card(
         elevation: isSelected ? 3 : 1,
@@ -526,6 +563,16 @@ class _StudentCard extends ConsumerWidget {
                       tooltip: 'خيارات الطالب',
                       itemBuilder: (ctx) => [
                         PopupMenuItem(
+                          value: 'profile',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.account_box_outlined, size: 20),
+                              const SizedBox(width: 8),
+                              Text(l10n.studentProfileTitle),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
                           value: 'edit',
                           child: Row(
                             children: [
@@ -560,7 +607,9 @@ class _StudentCard extends ConsumerWidget {
                         ),
                       ],
                       onSelected: (val) async {
-                        if (val == 'edit') {
+                        if (val == 'profile') {
+                          context.push('/students/${student.id}');
+                        } else if (val == 'edit') {
                           StudentFormDialog.show(context, student: student);
                         } else if (val == 'move') {
                           MoveStudentDialog.showSingle(
