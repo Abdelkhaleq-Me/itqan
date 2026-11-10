@@ -424,5 +424,144 @@
   "close": "إغلاق",
   "@close": {
     "description": "زر إغلاق"
+  },
+  "studentsManagement": "إدارة الطلبة",
+  "@studentsManagement": {
+    "description": "عنوان شاشة إدارة الطلبة"
+  },
+  "addStudent": "إضافة طالب",
+  "@addStudent": {
+    "description": "زر إضافة طالب جديد"
+  },
+  "editStudent": "تعديل بيانات الطالب",
+  "@editStudent": {
+    "description": "زر تعديل بيانات الطالب"
+  },
+  "moveStudent": "نقل الطالب",
+  "@moveStudent": {
+    "description": "زر نقل الطالب لطبقة أخرى"
+  },
+  "moveStudentsBulk": "نقل المحددين إلى طبقة أخرى",
+  "@moveStudentsBulk": {
+    "description": "زر نقل الطلبة المحددين دفعة واحدة"
+  },
+  "studentFullName": "اسم الطالب الكامل",
+  "@studentFullName": {
+    "description": "تسمية حقل اسم الطالب"
+  },
+  "studentFullNameHint": "مثال: عبد الرحمن محمد",
+  "@studentFullNameHint": {
+    "description": "تلميح اسم الطالب"
+  },
+  "birthDate": "تاريخ الميلاد",
+  "@birthDate": {
+    "description": "تسمية حقل تاريخ الميلاد"
+  },
+  "birthDateHint": "اختر تاريخ الميلاد",
+  "@birthDateHint": {
+    "description": "تلميح تاريخ الميلاد"
+  },
+  "guardianName": "اسم الولي",
+  "@guardianName": {
+    "description": "تسمية حقل اسم الولي"
+  },
+  "guardianNameHint": "مثال: محمد عبد الرحمن",
+  "@guardianNameHint": {
+    "description": "تلميح اسم الولي"
+  },
+  "guardianPhone": "هاتف الولي",
+  "@guardianPhone": {
+    "description": "تسمية حقل هاتف الولي"
+  },
+  "guardianPhoneHint": "مثال: 0666123456",
+  "@guardianPhoneHint": {
+    "description": "تلميح هاتف الولي"
+  },
+  "studentClass": "الطبقة",
+  "@studentClass": {
+    "description": "تسمية حقل الطبقة"
+  },
+  "unassignedClass": "غير مسند لطبقة",
+  "@unassignedClass": {
+    "description": "نص الطالب غير المسند لطبقة"
+  },
+  "selectTargetClass": "اختر الطبقة المستهدفة",
+  "@selectTargetClass": {
+    "description": "تلميح اختيار الطبقة المستهدفة للنقل"
+  },
+  "studentStatus": "حالة الطالب",
+  "@studentStatus": {
+    "description": "تسمية حقل حالة الطالب"
+  },
+  "notes": "ملاحظات",
+  "@notes": {
+    "description": "تسمية حقل الملاحظات"
+  },
+  "notesHint": "أي ملاحظات إضافية حول الطالب",
+  "@notesHint": {
+    "description": "تلميح حقل الملاحظات"
+  },
+  "studentSavedSuccess": "تم حفظ بيانات الطالب بنجاح",
+  "@studentSavedSuccess": {
+    "description": "رسالة نجاح حفظ الطالب"
+  },
+  "studentMovedSuccess": "تم نقل الطالب إلى الطبقة الجديدة بنجاح",
+  "@studentMovedSuccess": {
+    "description": "رسالة نجاح نقل الطالب"
+  },
+  "studentsBulkMovedSuccess": "تم نقل {count} طالباً بنجاح",
+  "@studentsBulkMovedSuccess": {
+    "description": "رسالة نجاح النقل الجماعي للطلبة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusChangedSuccess": "تم تحديث حالة الطالب بنجاح",
+  "@statusChangedSuccess": {
+    "description": "رسالة نجاح تحديث حالة الطالب"
+  },
+  "searchStudentHint": "ابحث باسم الطالب أو رقمه أو ولي أمره...",
+  "@searchStudentHint": {
+    "description": "تلميح البحث في الطلبة"
+  },
+  "emptyStudentsTitle": "لا يوجد طلبة مسجلون",
+  "@emptyStudentsTitle": {
+    "description": "عنوان الحالة الفارغة للطلبة"
+  },
+  "emptyStudentsSubtitle": "لم يتم العثور على أي طلبة مطابقين للبحث أو الفلتر المختار.",
+  "@emptyStudentsSubtitle": {
+    "description": "وصف الحالة الفارغة للطلبة"
+  },
+  "selectedCount": "تم تحديد {count}",
+  "@selectedCount": {
+    "description": "نص عدد العناصر المحددة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectAll": "تحديد الكل",
+  "@selectAll": {
+    "description": "زر تحديد جميع العناصر"
+  },
+  "clearSelection": "إلغاء التحديد",
+  "@clearSelection": {
+    "description": "زر إلغاء التحديد"
+  },
+  "importStudents": "استيراد من Excel/CSV",
+  "@importStudents": {
+    "description": "زر استيراد الطلبة"
+  },
+  "studentNoPrefix": "رقم الطالب #{no}",
+  "@studentNoPrefix": {
+    "description": "رقم الطالب مع الرمز",
+    "placeholders": {
+      "no": {
+        "type": "int"
+      }
+    }
   }
 }

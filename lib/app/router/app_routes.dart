@@ -3,5 +3,9 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String changePassword = '/change-password';
   static const String admin = '/admin';
+  static const String adminClasses = '/admin/classes';
+  static const String adminTeachers = '/admin/teachers';
+  static const String adminStudents = '/admin/students';
+  static const String adminStudentImport = '/admin/students/import';
   static const String teacher = '/teacher';
 }

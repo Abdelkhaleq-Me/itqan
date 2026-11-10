@@ -693,6 +693,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إغلاق'**
   String get close;
+
+  /// عنوان شاشة إدارة الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الطلبة'**
+  String get studentsManagement;
+
+  /// زر إضافة طالب جديد
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طالب'**
+  String get addStudent;
+
+  /// زر تعديل بيانات الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات الطالب'**
+  String get editStudent;
+
+  /// زر نقل الطالب لطبقة أخرى
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل الطالب'**
+  String get moveStudent;
+
+  /// زر نقل الطلبة المحددين دفعة واحدة
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل المحددين إلى طبقة أخرى'**
+  String get moveStudentsBulk;
+
+  /// تسمية حقل اسم الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطالب الكامل'**
+  String get studentFullName;
+
+  /// تلميح اسم الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: عبد الرحمن محمد'**
+  String get studentFullNameHint;
+
+  /// تسمية حقل تاريخ الميلاد
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get birthDate;
+
+  /// تلميح تاريخ الميلاد
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر تاريخ الميلاد'**
+  String get birthDateHint;
+
+  /// تسمية حقل اسم الولي
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الولي'**
+  String get guardianName;
+
+  /// تلميح اسم الولي
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: محمد عبد الرحمن'**
+  String get guardianNameHint;
+
+  /// تسمية حقل هاتف الولي
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف الولي'**
+  String get guardianPhone;
+
+  /// تلميح هاتف الولي
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 0666123456'**
+  String get guardianPhoneHint;
+
+  /// تسمية حقل الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبقة'**
+  String get studentClass;
+
+  /// نص الطالب غير المسند لطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مسند لطبقة'**
+  String get unassignedClass;
+
+  /// تلميح اختيار الطبقة المستهدفة للنقل
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الطبقة المستهدفة'**
+  String get selectTargetClass;
+
+  /// تسمية حقل حالة الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'حالة الطالب'**
+  String get studentStatus;
+
+  /// تسمية حقل الملاحظات
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات'**
+  String get notes;
+
+  /// تلميح حقل الملاحظات
+  ///
+  /// In ar, this message translates to:
+  /// **'أي ملاحظات إضافية حول الطالب'**
+  String get notesHint;
+
+  /// رسالة نجاح حفظ الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ بيانات الطالب بنجاح'**
+  String get studentSavedSuccess;
+
+  /// رسالة نجاح نقل الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نقل الطالب إلى الطبقة الجديدة بنجاح'**
+  String get studentMovedSuccess;
+
+  /// رسالة نجاح النقل الجماعي للطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نقل {count} طالباً بنجاح'**
+  String studentsBulkMovedSuccess(int count);
+
+  /// رسالة نجاح تحديث حالة الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث حالة الطالب بنجاح'**
+  String get statusChangedSuccess;
+
+  /// تلميح البحث في الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الطالب أو رقمه أو ولي أمره...'**
+  String get searchStudentHint;
+
+  /// عنوان الحالة الفارغة للطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبة مسجلون'**
+  String get emptyStudentsTitle;
+
+  /// وصف الحالة الفارغة للطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على أي طلبة مطابقين للبحث أو الفلتر المختار.'**
+  String get emptyStudentsSubtitle;
+
+  /// نص عدد العناصر المحددة
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديد {count}'**
+  String selectedCount(int count);
+
+  /// زر تحديد جميع العناصر
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل'**
+  String get selectAll;
+
+  /// زر إلغاء التحديد
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التحديد'**
+  String get clearSelection;
+
+  /// زر استيراد الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد من Excel/CSV'**
+  String get importStudents;
+
+  /// رقم الطالب مع الرمز
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الطالب #{no}'**
+  String studentNoPrefix(int no);
 }
 
 class _AppLocalizationsDelegate

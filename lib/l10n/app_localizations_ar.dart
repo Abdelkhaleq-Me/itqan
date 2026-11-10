@@ -325,4 +325,104 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get close => 'إغلاق';
+
+  @override
+  String get studentsManagement => 'إدارة الطلبة';
+
+  @override
+  String get addStudent => 'إضافة طالب';
+
+  @override
+  String get editStudent => 'تعديل بيانات الطالب';
+
+  @override
+  String get moveStudent => 'نقل الطالب';
+
+  @override
+  String get moveStudentsBulk => 'نقل المحددين إلى طبقة أخرى';
+
+  @override
+  String get studentFullName => 'اسم الطالب الكامل';
+
+  @override
+  String get studentFullNameHint => 'مثال: عبد الرحمن محمد';
+
+  @override
+  String get birthDate => 'تاريخ الميلاد';
+
+  @override
+  String get birthDateHint => 'اختر تاريخ الميلاد';
+
+  @override
+  String get guardianName => 'اسم الولي';
+
+  @override
+  String get guardianNameHint => 'مثال: محمد عبد الرحمن';
+
+  @override
+  String get guardianPhone => 'هاتف الولي';
+
+  @override
+  String get guardianPhoneHint => 'مثال: 0666123456';
+
+  @override
+  String get studentClass => 'الطبقة';
+
+  @override
+  String get unassignedClass => 'غير مسند لطبقة';
+
+  @override
+  String get selectTargetClass => 'اختر الطبقة المستهدفة';
+
+  @override
+  String get studentStatus => 'حالة الطالب';
+
+  @override
+  String get notes => 'ملاحظات';
+
+  @override
+  String get notesHint => 'أي ملاحظات إضافية حول الطالب';
+
+  @override
+  String get studentSavedSuccess => 'تم حفظ بيانات الطالب بنجاح';
+
+  @override
+  String get studentMovedSuccess => 'تم نقل الطالب إلى الطبقة الجديدة بنجاح';
+
+  @override
+  String studentsBulkMovedSuccess(int count) {
+    return 'تم نقل $count طالباً بنجاح';
+  }
+
+  @override
+  String get statusChangedSuccess => 'تم تحديث حالة الطالب بنجاح';
+
+  @override
+  String get searchStudentHint => 'ابحث باسم الطالب أو رقمه أو ولي أمره...';
+
+  @override
+  String get emptyStudentsTitle => 'لا يوجد طلبة مسجلون';
+
+  @override
+  String get emptyStudentsSubtitle =>
+      'لم يتم العثور على أي طلبة مطابقين للبحث أو الفلتر المختار.';
+
+  @override
+  String selectedCount(int count) {
+    return 'تم تحديد $count';
+  }
+
+  @override
+  String get selectAll => 'تحديد الكل';
+
+  @override
+  String get clearSelection => 'إلغاء التحديد';
+
+  @override
+  String get importStudents => 'استيراد من Excel/CSV';
+
+  @override
+  String studentNoPrefix(int no) {
+    return 'رقم الطالب #$no';
+  }
 }
