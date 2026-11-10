@@ -1,0 +1,595 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/data/quran/quran_repository.dart';
+
+class AyahRangePicker extends StatefulWidget {
+  final QuranRepository quranRepo;
+  final int initialFromAyahId;
+  final int initialToAyahId;
+  final void Function(int fromAyahId, int toAyahId) onRangeChanged;
+  final bool enabled;
+
+  const AyahRangePicker({
+    super.key,
+    required this.quranRepo,
+    required this.initialFromAyahId,
+    required this.initialToAyahId,
+    required this.onRangeChanged,
+    this.enabled = true,
+  });
+
+  @override
+  State<AyahRangePicker> createState() => _AyahRangePickerState();
+}
+
+class _AyahRangePickerState extends State<AyahRangePicker> {
+  late int _fromAyahId;
+  late int _toAyahId;
+  bool _isThumnMode = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fromAyahId = widget.initialFromAyahId.clamp(
+      1,
+      widget.quranRepo.totalAyahs,
+    );
+    _toAyahId = widget.initialToAyahId.clamp(
+      _fromAyahId,
+      widget.quranRepo.totalAyahs,
+    );
+  }
+
+  @override
+  void didUpdateWidget(covariant AyahRangePicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialFromAyahId != widget.initialFromAyahId ||
+        oldWidget.initialToAyahId != widget.initialToAyahId) {
+      _fromAyahId = widget.initialFromAyahId.clamp(
+        1,
+        widget.quranRepo.totalAyahs,
+      );
+      _toAyahId = widget.initialToAyahId.clamp(
+        _fromAyahId,
+        widget.quranRepo.totalAyahs,
+      );
+    }
+  }
+
+  void _updateRange(int newFrom, int newTo) {
+    if (!widget.enabled) return;
+
+    final clampedFrom = newFrom.clamp(1, widget.quranRepo.totalAyahs);
+    final clampedTo = newTo.clamp(clampedFrom, widget.quranRepo.totalAyahs);
+
+    setState(() {
+      _fromAyahId = clampedFrom;
+      _toAyahId = clampedTo;
+    });
+
+    widget.onRangeChanged(_fromAyahId, _toAyahId);
+  }
+
+  void _addAyahs(int count) {
+    HapticFeedback.selectionClick();
+    _updateRange(_fromAyahId, _toAyahId + count);
+  }
+
+  void _addThumn() {
+    HapticFeedback.selectionClick();
+    final toAyah = widget.quranRepo.getAyahById(_toAyahId);
+    final nextThumn = (toAyah.thumn + 1).clamp(1, widget.quranRepo.totalThumns);
+    final range = widget.quranRepo.getThumnRange(nextThumn);
+    _updateRange(_fromAyahId, range.$2);
+  }
+
+  void _addTwoThumns() {
+    HapticFeedback.selectionClick();
+    final toAyah = widget.quranRepo.getAyahById(_toAyahId);
+    final nextThumn = (toAyah.thumn + 2).clamp(1, widget.quranRepo.totalThumns);
+    final range = widget.quranRepo.getThumnRange(nextThumn);
+    _updateRange(_fromAyahId, range.$2);
+  }
+
+  void _selectThumn(int thumn) {
+    HapticFeedback.selectionClick();
+    final range = widget.quranRepo.getThumnRange(thumn);
+    _updateRange(range.$1, range.$2);
+  }
+
+  Future<void> _pickSurahAndAyah({required bool isStart}) async {
+    if (!widget.enabled) return;
+
+    final currentAyahId = isStart ? _fromAyahId : _toAyahId;
+    final currentAyah = widget.quranRepo.getAyahById(currentAyahId);
+
+    int selectedSurahNo = currentAyah.surahNo;
+    int selectedAyahNo = currentAyah.ayahNo;
+
+    final surahs = widget.quranRepo.getAllSurahs();
+
+    final result = await showModalBottomSheet<(int, int)>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final surah = widget.quranRepo.getSurah(selectedSurahNo);
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      isStart ? 'اختيار بداية النطاق' : 'اختيار نهاية النطاق',
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.primaryGreenDark,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Surah Dropdown
+                    DropdownButtonFormField<int>(
+                      initialValue: selectedSurahNo,
+                      decoration: const InputDecoration(
+                        labelText: 'السورة',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: surahs
+                          .map(
+                            (s) => DropdownMenuItem(
+                              value: s.surahNo,
+                              child: Text('${s.surahNo}. ${s.nameAr}'),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setModalState(() {
+                            selectedSurahNo = val;
+                            selectedAyahNo = 1;
+                          });
+                        }
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Ayah Stepper / Selector
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton.filledTonal(
+                          iconSize: 24,
+                          onPressed: selectedAyahNo > 1
+                              ? () {
+                                  setModalState(() {
+                                    selectedAyahNo--;
+                                  });
+                                }
+                              : null,
+                          icon: const Icon(Icons.remove_rounded),
+                        ),
+                        const SizedBox(width: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 24,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWarm,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Text(
+                            'الآية $selectedAyahNo من ${surah.ayahCount}',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        IconButton.filledTonal(
+                          iconSize: 24,
+                          onPressed: selectedAyahNo < surah.ayahCount
+                              ? () {
+                                  setModalState(() {
+                                    selectedAyahNo++;
+                                  });
+                                }
+                              : null,
+                          icon: const Icon(Icons.add_rounded),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primaryGreen,
+                        minimumSize: const Size(double.infinity, 48),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(ctx, (selectedSurahNo, selectedAyahNo));
+                      },
+                      child: const Text('تأكيد الاختيار'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      final newAyahId = widget.quranRepo.getAyahId(result.$1, result.$2);
+      if (isStart) {
+        _updateRange(newAyahId, _toAyahId < newAyahId ? newAyahId : _toAyahId);
+      } else {
+        _updateRange(
+          _fromAyahId > newAyahId ? newAyahId : _fromAyahId,
+          newAyahId,
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fromAyah = widget.quranRepo.getAyahById(_fromAyahId);
+    final toAyah = widget.quranRepo.getAyahById(_toAyahId);
+
+    final fromSurah = widget.quranRepo.getSurah(fromAyah.surahNo);
+    final toSurah = widget.quranRepo.getSurah(toAyah.surahNo);
+
+    final ayahsCount = widget.quranRepo.getAyahsCount(_fromAyahId, _toAyahId);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Mode Switcher Tabs
+        Row(
+          children: [
+            Expanded(
+              child: ChoiceChip(
+                label: const Center(
+                  child: Text(
+                    'بالأثمان (الوحدة الميدانية)',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                selected: _isThumnMode,
+                onSelected: (val) {
+                  setState(() => _isThumnMode = true);
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: ChoiceChip(
+                label: const Center(
+                  child: Text(
+                    'بالسورة والآيات',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                selected: !_isThumnMode,
+                onSelected: (val) {
+                  setState(() => _isThumnMode = false);
+                },
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        // Main Range Summary Card
+        Card(
+          elevation: 1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(
+              color: AppTheme.secondaryGreen.withValues(alpha: 0.3),
+              width: 1.5,
+            ),
+          ),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                // Range Display (From -> To)
+                Row(
+                  children: [
+                    // Start Position
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _pickSurahAndAyah(isStart: true),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWarm,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.play_arrow_rounded,
+                                    size: 16,
+                                    color: AppTheme.primaryGreen,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Text(
+                                    'مِن',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                fromSurah.nameAr,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryGreenDark,
+                                ),
+                              ),
+                              Text(
+                                'آية ${fromAyah.ayahNo}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Icon(
+                        Icons
+                            .arrow_back_rounded, // Arabic RTL arrow points left
+                        color: AppTheme.primaryGreen,
+                        size: 24,
+                      ),
+                    ),
+
+                    // End Position
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _pickSurahAndAyah(isStart: false),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceWarm,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.stop_rounded,
+                                    size: 16,
+                                    color: AppTheme.primaryGreen,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Text(
+                                    'إِلَى',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                toSurah.nameAr,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.primaryGreenDark,
+                                ),
+                              ),
+                              Text(
+                                'آية ${toAyah.ayahNo}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 14),
+
+                // Metrics Badges
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    _Badge(
+                      icon: Icons.format_list_numbered_rounded,
+                      text: '$ayahsCount آية',
+                      color: AppTheme.primaryGreen,
+                    ),
+                    _Badge(
+                      icon: Icons.pie_chart_rounded,
+                      text:
+                          'ثمن ${fromAyah.thumn}${fromAyah.thumn != toAyah.thumn ? ' - ${toAyah.thumn}' : ''}',
+                      color: Colors.teal.shade700,
+                    ),
+                    _Badge(
+                      icon: Icons.menu_book_rounded,
+                      text: 'حزب ${fromAyah.hizb}',
+                      color: Colors.indigo.shade700,
+                    ),
+                    _Badge(
+                      icon: Icons.auto_stories_rounded,
+                      text:
+                          'صفحة ${fromAyah.page}${fromAyah.page != toAyah.page ? ' - ${toAyah.page}' : ''}',
+                      color: Colors.amber.shade900,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        const SizedBox(height: 10),
+
+        // Quick Controls
+        if (_isThumnMode) ...[
+          // Thumn Slider / Stepper
+          Row(
+            children: [
+              IconButton.filledTonal(
+                iconSize: 22,
+                tooltip: 'الثمن السابق',
+                onPressed: widget.enabled && fromAyah.thumn > 1
+                    ? () => _selectThumn(fromAyah.thumn - 1)
+                    : null,
+                icon: const Icon(Icons.arrow_forward_ios_rounded),
+              ),
+              Expanded(
+                child: Text(
+                  'الثمن رقم ${fromAyah.thumn} من 480',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppTheme.primaryGreenDark,
+                  ),
+                ),
+              ),
+              IconButton.filledTonal(
+                iconSize: 22,
+                tooltip: 'الثمن التالي',
+                onPressed: widget.enabled && fromAyah.thumn < 480
+                    ? () => _selectThumn(fromAyah.thumn + 1)
+                    : null,
+                icon: const Icon(Icons.arrow_back_ios_new_rounded),
+              ),
+            ],
+          ),
+        ],
+
+        const SizedBox(height: 8),
+
+        // Fast Preset Range Extenders (>= 48dp)
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: [
+            ActionChip(
+              avatar: const Icon(Icons.add_rounded, size: 18),
+              label: const Text(
+                '+ ثُمُن واحد',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              onPressed: widget.enabled ? _addThumn : null,
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.add_rounded, size: 18),
+              label: const Text(
+                '+ رُبُع (ثمنان)',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              onPressed: widget.enabled ? _addTwoThumns : null,
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('+ 5 آيات'),
+              onPressed: widget.enabled ? () => _addAyahs(5) : null,
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('+ 10 آيات'),
+              onPressed: widget.enabled ? () => _addAyahs(10) : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  const _Badge({required this.icon, required this.text, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

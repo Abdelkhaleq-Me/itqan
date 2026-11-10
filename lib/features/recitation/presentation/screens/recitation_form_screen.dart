@@ -1,0 +1,662 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/data/quran/quran_repository.dart';
+import 'package:itqan/features/attendance/data/attendance_repository.dart';
+import 'package:itqan/features/auth/domain/models/user_role.dart';
+import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
+import 'package:itqan/features/recitation/data/recitations_repository.dart';
+import 'package:itqan/features/recitation/domain/models/grade_scale.dart';
+import 'package:itqan/features/recitation/domain/models/recitation_kind.dart';
+import 'package:itqan/features/recitation/domain/models/recitation_model.dart';
+import 'package:itqan/features/recitation/presentation/widgets/ayah_range_picker.dart';
+import 'package:itqan/l10n/app_localizations.dart';
+
+class RecitationFormScreen extends ConsumerStatefulWidget {
+  final String studentId;
+  final String classId;
+  final String? studentName;
+  final String? existingRecitationId;
+
+  const RecitationFormScreen({
+    super.key,
+    required this.studentId,
+    required this.classId,
+    this.studentName,
+    this.existingRecitationId,
+  });
+
+  @override
+  ConsumerState<RecitationFormScreen> createState() =>
+      _RecitationFormScreenState();
+}
+
+class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
+  bool _isLoading = true;
+  bool _isSaving = false;
+  String? _errorMessage;
+
+  late RecitationKind _kind;
+  late int _fromAyahId;
+  late int _toAyahId;
+  GradeScale _grade = GradeScale.excellent;
+  int _mistakes = 0;
+  int _hesitations = 0;
+  final _noteController = TextEditingController();
+
+  DateTime _sessionDate = DateTime.now();
+  int _session = 1;
+  bool _isEditable = true;
+  int _editWindowDays = 3;
+
+  @override
+  void initState() {
+    super.initState();
+    _kind = RecitationKind.newRecitation;
+    _fromAyahId = 1;
+    _toAyahId = 1;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initFormData();
+    });
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initFormData() async {
+    setState(() => _isLoading = true);
+    final repo = ref.read(recitationsRepositoryProvider);
+    final quranRepo = await ref.read(quranInitProvider.future);
+    final profile = ref.read(authNotifierProvider).profile;
+    final isAdmin = profile?.role == UserRole.admin;
+
+    try {
+      _editWindowDays = await repo.fetchEditWindowDays();
+
+      if (widget.existingRecitationId != null) {
+        // Edit Mode: fetch existing recitation
+        final existing = await repo.fetchRecitationById(
+          widget.existingRecitationId!,
+        );
+        if (existing != null) {
+          _sessionDate = existing.sessionDate;
+          _session = existing.session;
+          _kind = existing.kind;
+          _fromAyahId = existing.fromAyahId;
+          _toAyahId = existing.toAyahId;
+          _grade = existing.grade;
+          _mistakes = existing.mistakes;
+          _hesitations = existing.hesitations;
+          _noteController.text = existing.note ?? '';
+
+          _isEditable = isAttendanceEditable(
+            sessionDate: _sessionDate,
+            isAdmin: isAdmin,
+            editWindowDays: _editWindowDays,
+          );
+        }
+      } else {
+        // Create Mode: auto-suggest starting from student's last position!
+        final lastNewAyah = await repo.fetchStudentLastNewAyahId(
+          widget.studentId,
+        );
+
+        if (lastNewAyah != null && lastNewAyah < quranRepo.totalAyahs) {
+          _fromAyahId = lastNewAyah + 1;
+        } else {
+          _fromAyahId = 1;
+        }
+
+        // Suggest the end of the current thumn
+        final currentThumn = quranRepo.getAyahById(_fromAyahId).thumn;
+        final thumnRange = quranRepo.getThumnRange(currentThumn);
+        _toAyahId = thumnRange.$2;
+
+        _sessionDate = DateTime.now();
+        _isEditable = true;
+      }
+
+      setState(() => _isLoading = false);
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = e.toString().replaceAll('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    if (!_isEditable || _isSaving) return;
+
+    setState(() {
+      _isSaving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final repo = ref.read(recitationsRepositoryProvider);
+      final model = RecitationModel(
+        id: widget.existingRecitationId ?? '',
+        studentId: widget.studentId,
+        classId: widget.classId,
+        sessionDate: _sessionDate,
+        session: _session,
+        kind: _kind,
+        fromAyahId: _fromAyahId,
+        toAyahId: _toAyahId,
+        grade: _grade,
+        mistakes: _mistakes,
+        hesitations: _hesitations,
+        note: _noteController.text.trim().isNotEmpty
+            ? _noteController.text.trim()
+            : null,
+      );
+
+      final l10n = AppLocalizations.of(context)!;
+      if (widget.existingRecitationId != null) {
+        await repo.updateRecitation(model);
+      } else {
+        await repo.createRecitation(model);
+      }
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.check_circle_rounded, color: Colors.white),
+                const SizedBox(width: 8),
+                Text(
+                  widget.existingRecitationId != null
+                      ? l10n.recitationUpdatedSuccess
+                      : l10n.recitationSavedSuccess,
+                ),
+              ],
+            ),
+            backgroundColor: AppTheme.primaryGreen,
+          ),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      setState(() {
+        _isSaving = false;
+        _errorMessage = e.toString().replaceAll('Exception: ', '');
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final quranAsync = ref.watch(quranInitProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.existingRecitationId != null
+              ? l10n.editRecitationTitle
+              : l10n.recitationTitle,
+        ),
+      ),
+      body: quranAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (err, _) =>
+            Center(child: Text('خطأ في تحميل بيانات المصحف: $err')),
+        data: (quranRepo) {
+          if (_isLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          return SafeArea(
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Student Name Banner
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: AppTheme.primaryGreen.withValues(
+                              alpha: 0.08,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppTheme.primaryGreen.withValues(
+                                alpha: 0.2,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const CircleAvatar(
+                                radius: 20,
+                                backgroundColor: AppTheme.primaryGreen,
+                                child: Icon(
+                                  Icons.person_rounded,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  widget.studentName ?? 'الطالب',
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primaryGreenDark,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Edit Window Notice
+                        if (!_isEditable)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.shade50,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.amber.shade400),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.lock_clock_rounded,
+                                  color: Colors.amber.shade900,
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    l10n.recitationEditWindowExpired(
+                                      _editWindowDays,
+                                    ),
+                                    style: TextStyle(
+                                      color: Colors.amber.shade900,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                        // Error Banner
+                        if (_errorMessage != null)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.red.shade300),
+                            ),
+                            child: Text(
+                              _errorMessage!,
+                              style: TextStyle(
+                                color: Colors.red.shade900,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+
+                        // 1. Recitation Kind Chips
+                        Text(
+                          l10n.recitationKindLabel,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryGreenDark,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            _buildKindChip(
+                              RecitationKind.newRecitation,
+                              l10n.recitationKindNew,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildKindChip(
+                              RecitationKind.nearReview,
+                              l10n.recitationKindNearReview,
+                            ),
+                            const SizedBox(width: 8),
+                            _buildKindChip(
+                              RecitationKind.farReview,
+                              l10n.recitationKindFarReview,
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        // 2. Ayah Range Picker
+                        AyahRangePicker(
+                          quranRepo: quranRepo,
+                          initialFromAyahId: _fromAyahId,
+                          initialToAyahId: _toAyahId,
+                          enabled: _isEditable,
+                          onRangeChanged: (newFrom, newTo) {
+                            setState(() {
+                              _fromAyahId = newFrom;
+                              _toAyahId = newTo;
+                            });
+                          },
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        // 3. GRADE SCALE BUTTONS (5 Large Buttons for 1-Tap Grade)
+                        Text(
+                          l10n.gradeLabel,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.primaryGreenDark,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        _buildGradeScaleSelector(),
+
+                        const SizedBox(height: 20),
+
+                        // 4. Mistakes and Hesitations Steppers
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _buildCounterCard(
+                                label: l10n.mistakesLabel,
+                                value: _mistakes,
+                                color: Colors.red.shade700,
+                                onDecrement: _mistakes > 0 && _isEditable
+                                    ? () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _mistakes--);
+                                      }
+                                    : null,
+                                onIncrement: _isEditable
+                                    ? () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _mistakes++);
+                                      }
+                                    : null,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _buildCounterCard(
+                                label: l10n.hesitationsLabel,
+                                value: _hesitations,
+                                color: Colors.orange.shade800,
+                                onDecrement: _hesitations > 0 && _isEditable
+                                    ? () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _hesitations--);
+                                      }
+                                    : null,
+                                onIncrement: _isEditable
+                                    ? () {
+                                        HapticFeedback.selectionClick();
+                                        setState(() => _hesitations++);
+                                      }
+                                    : null,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        // 5. Notes
+                        TextField(
+                          controller: _noteController,
+                          maxLines: 2,
+                          enabled: _isEditable,
+                          decoration: InputDecoration(
+                            labelText: l10n.notesLabel,
+                            hintText:
+                                'ملاحظات حول جودة الحفظ أو أحكام التجويد...',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Sticky Bottom Save Button (Tap 2 in Common Case)
+                if (_isEditable)
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, -2),
+                        ),
+                      ],
+                    ),
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppTheme.primaryGreen,
+                        minimumSize: const Size(double.infinity, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _isSaving ? null : _save,
+                      icon: _isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.check_circle_outline_rounded),
+                      label: Text(
+                        _isSaving ? l10n.savingRecitation : l10n.saveRecitation,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildKindChip(RecitationKind kind, String label) {
+    final isSelected = _kind == kind;
+    return Expanded(
+      child: ChoiceChip(
+        label: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        selected: isSelected,
+        onSelected: _isEditable
+            ? (val) {
+                if (val) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _kind = kind);
+                }
+              }
+            : null,
+      ),
+    );
+  }
+
+  Widget _buildGradeScaleSelector() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            _buildGradeButton(GradeScale.excellent),
+            const SizedBox(width: 8),
+            _buildGradeButton(GradeScale.veryGood),
+            const SizedBox(width: 8),
+            _buildGradeButton(GradeScale.good),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            _buildGradeButton(GradeScale.acceptable),
+            const SizedBox(width: 8),
+            _buildGradeButton(GradeScale.weak),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGradeButton(GradeScale grade) {
+    final isSelected = _grade == grade;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: _isEditable
+            ? () {
+                HapticFeedback.lightImpact();
+                setState(() => _grade = grade);
+              }
+            : null,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          decoration: BoxDecoration(
+            color: isSelected ? grade.color : grade.backgroundColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected
+                  ? grade.color
+                  : grade.color.withValues(alpha: 0.35),
+              width: isSelected ? 2.5 : 1,
+            ),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: grade.color.withValues(alpha: 0.3),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                grade.labelAr,
+                style: TextStyle(
+                  color: isSelected ? Colors.white : grade.color,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${grade.score} د',
+                style: TextStyle(
+                  color: isSelected
+                      ? Colors.white.withValues(alpha: 0.85)
+                      : Colors.grey.shade700,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCounterCard({
+    required String label,
+    required int value,
+    required Color color,
+    required VoidCallback? onDecrement,
+    required VoidCallback? onIncrement,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceWarm,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.primaryGreenDark,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton.filledTonal(
+                iconSize: 20,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: onDecrement,
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              Text(
+                '$value',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+              IconButton.filledTonal(
+                iconSize: 20,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                onPressed: onIncrement,
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

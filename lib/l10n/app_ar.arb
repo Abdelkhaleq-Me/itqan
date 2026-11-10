@@ -851,5 +851,95 @@
   "takeAttendanceCardSubtitle": "تسجيل حضور وغياب طلبة الطبقة بنقرة واحدة",
   "@takeAttendanceCardSubtitle": {
     "description": "وصف بطاقة الحضور في الرئيسية"
+  },
+  "recitationTitle": "تسجيل التسميع",
+  "@recitationTitle": {
+    "description": "عنوان شاشة تسجيل التسميع"
+  },
+  "editRecitationTitle": "تعديل التسميع",
+  "@editRecitationTitle": {
+    "description": "عنوان شاشة تعديل التسميع"
+  },
+  "recitationKindLabel": "نوع التسميع",
+  "@recitationKindLabel": {
+    "description": "نوع التسميع"
+  },
+  "recitationKindNew": "حفظ جديد",
+  "@recitationKindNew": {
+    "description": "حفظ جديد"
+  },
+  "recitationKindNearReview": "مراجعة قريبة",
+  "@recitationKindNearReview": {
+    "description": "مراجعة قريبة"
+  },
+  "recitationKindFarReview": "مراجعة بعيدة",
+  "@recitationKindFarReview": {
+    "description": "مراجعة بعيدة"
+  },
+  "gradeLabel": "درجة التقييم",
+  "@gradeLabel": {
+    "description": "تسمية درجة التقييم"
+  },
+  "mistakesLabel": "الأخطاء",
+  "@mistakesLabel": {
+    "description": "عدد الأخطاء"
+  },
+  "hesitationsLabel": "التردد",
+  "@hesitationsLabel": {
+    "description": "عدد الترددات"
+  },
+  "notesLabel": "ملاحظات إضافية",
+  "@notesLabel": {
+    "description": "تسمية حقل الملاحظات"
+  },
+  "saveRecitation": "حفظ التسميع",
+  "@saveRecitation": {
+    "description": "زر حفظ التسميع"
+  },
+  "savingRecitation": "جاري حفظ التسميع...",
+  "@savingRecitation": {
+    "description": "نص أثناء حفظ التسميع"
+  },
+  "recitationSavedSuccess": "تم تسجيل التسميع بنجاح",
+  "@recitationSavedSuccess": {
+    "description": "رسالة نجاح حفظ التسميع"
+  },
+  "recitationUpdatedSuccess": "تم تحديث التسميع بنجاح",
+  "@recitationUpdatedSuccess": {
+    "description": "رسالة نجاح تحديث التسميع"
+  },
+  "recitationEditWindowExpired": "انتهت مهلة تعديل التسميع لهذا التاريخ ({days} أيام). التعديل متاح للمدير فقط.",
+  "@recitationEditWindowExpired": {
+    "description": "رسالة انتهاء نافذة التعديل للتسميع",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "studentLastPosition": "آخر موضع حفظ: {position}",
+  "@studentLastPosition": {
+    "description": "آخر موضع حفظ للطالب",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      }
+    }
+  },
+  "startRecitation": "تسميع",
+  "@startRecitation": {
+    "description": "زر بدء تسميع طالب"
+  },
+  "recitedToday": "سُمّع اليوم",
+  "@recitedToday": {
+    "description": "شارة تم التسميع اليوم"
+  },
+  "notRecitedToday": "لم يُسمّع اليوم",
+  "@notRecitedToday": {
+    "description": "شارة لم يُسمّع اليوم"
+  },
+  "todayRecitationsTitle": "سجل تسميع اليوم",
+  "@todayRecitationsTitle": {
+    "description": "عنوان قائمة التسميع اليومية"
   }
 }

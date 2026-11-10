@@ -618,4 +618,68 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get takeAttendanceCardSubtitle =>
       'تسجيل حضور وغياب طلبة الطبقة بنقرة واحدة';
+
+  @override
+  String get recitationTitle => 'تسجيل التسميع';
+
+  @override
+  String get editRecitationTitle => 'تعديل التسميع';
+
+  @override
+  String get recitationKindLabel => 'نوع التسميع';
+
+  @override
+  String get recitationKindNew => 'حفظ جديد';
+
+  @override
+  String get recitationKindNearReview => 'مراجعة قريبة';
+
+  @override
+  String get recitationKindFarReview => 'مراجعة بعيدة';
+
+  @override
+  String get gradeLabel => 'درجة التقييم';
+
+  @override
+  String get mistakesLabel => 'الأخطاء';
+
+  @override
+  String get hesitationsLabel => 'التردد';
+
+  @override
+  String get notesLabel => 'ملاحظات إضافية';
+
+  @override
+  String get saveRecitation => 'حفظ التسميع';
+
+  @override
+  String get savingRecitation => 'جاري حفظ التسميع...';
+
+  @override
+  String get recitationSavedSuccess => 'تم تسجيل التسميع بنجاح';
+
+  @override
+  String get recitationUpdatedSuccess => 'تم تحديث التسميع بنجاح';
+
+  @override
+  String recitationEditWindowExpired(int days) {
+    return 'انتهت مهلة تعديل التسميع لهذا التاريخ ($days أيام). التعديل متاح للمدير فقط.';
+  }
+
+  @override
+  String studentLastPosition(String position) {
+    return 'آخر موضع حفظ: $position';
+  }
+
+  @override
+  String get startRecitation => 'تسميع';
+
+  @override
+  String get recitedToday => 'سُمّع اليوم';
+
+  @override
+  String get notRecitedToday => 'لم يُسمّع اليوم';
+
+  @override
+  String get todayRecitationsTitle => 'سجل تسميع اليوم';
 }

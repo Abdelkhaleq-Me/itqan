@@ -1191,6 +1191,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تسجيل حضور وغياب طلبة الطبقة بنقرة واحدة'**
   String get takeAttendanceCardSubtitle;
+
+  /// عنوان شاشة تسجيل التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل التسميع'**
+  String get recitationTitle;
+
+  /// عنوان شاشة تعديل التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل التسميع'**
+  String get editRecitationTitle;
+
+  /// نوع التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع التسميع'**
+  String get recitationKindLabel;
+
+  /// حفظ جديد
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ جديد'**
+  String get recitationKindNew;
+
+  /// مراجعة قريبة
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة قريبة'**
+  String get recitationKindNearReview;
+
+  /// مراجعة بعيدة
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة بعيدة'**
+  String get recitationKindFarReview;
+
+  /// تسمية درجة التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'درجة التقييم'**
+  String get gradeLabel;
+
+  /// عدد الأخطاء
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء'**
+  String get mistakesLabel;
+
+  /// عدد الترددات
+  ///
+  /// In ar, this message translates to:
+  /// **'التردد'**
+  String get hesitationsLabel;
+
+  /// تسمية حقل الملاحظات
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات إضافية'**
+  String get notesLabel;
+
+  /// زر حفظ التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التسميع'**
+  String get saveRecitation;
+
+  /// نص أثناء حفظ التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري حفظ التسميع...'**
+  String get savingRecitation;
+
+  /// رسالة نجاح حفظ التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل التسميع بنجاح'**
+  String get recitationSavedSuccess;
+
+  /// رسالة نجاح تحديث التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث التسميع بنجاح'**
+  String get recitationUpdatedSuccess;
+
+  /// رسالة انتهاء نافذة التعديل للتسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة تعديل التسميع لهذا التاريخ ({days} أيام). التعديل متاح للمدير فقط.'**
+  String recitationEditWindowExpired(int days);
+
+  /// آخر موضع حفظ للطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر موضع حفظ: {position}'**
+  String studentLastPosition(String position);
+
+  /// زر بدء تسميع طالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع'**
+  String get startRecitation;
+
+  /// شارة تم التسميع اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'سُمّع اليوم'**
+  String get recitedToday;
+
+  /// شارة لم يُسمّع اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسمّع اليوم'**
+  String get notRecitedToday;
+
+  /// عنوان قائمة التسميع اليومية
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل تسميع اليوم'**
+  String get todayRecitationsTitle;
 }
 
 class _AppLocalizationsDelegate
