@@ -144,6 +144,15 @@ class AdminDashboardScreen extends ConsumerWidget {
                 color: Colors.amber.shade900,
                 onTap: () => context.push(AppRoutes.adminStudentImport),
               ),
+              const SizedBox(height: 12),
+
+              _AdminNavCard(
+                icon: Icons.how_to_reg_rounded,
+                title: l10n.attendanceTitle,
+                subtitle: 'تسجيل وتعديل حضور وغياب طلبة أي طبقة',
+                color: Colors.blueGrey.shade800,
+                onTap: () => context.push(AppRoutes.attendance),
+              ),
             ],
           ),
         ),

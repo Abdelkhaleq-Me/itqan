@@ -1017,6 +1017,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'السطر {number}'**
   String rowNumberLabel(int number);
+
+  /// عنوان شاشة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الحضور'**
+  String get attendanceTitle;
+
+  /// تسمية تاريخ الحصة
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الحصة'**
+  String get attendanceDate;
+
+  /// رقم الحصة اليومية
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصة {number}'**
+  String attendanceSession(int number);
+
+  /// زر تعيين الكل حاضر
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل حاضر'**
+  String get allPresentButton;
+
+  /// زر حفظ الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الحضور'**
+  String get saveAttendance;
+
+  /// نص أثناء حفظ الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري حفظ الحضور...'**
+  String get savingAttendance;
+
+  /// رسالة نجاح حفظ الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ سجل الحضور بنجاح'**
+  String get attendanceSavedSuccess;
+
+  /// تنبيه انتهاء نافذة التعديل للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت مهلة السماح بتعديل الحضور لهذا التاريخ ({days} أيام). التعديل متاح للمدير فقط.'**
+  String editWindowExpiredNotice(int days);
+
+  /// حالة حاضر
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر'**
+  String get attendanceStatusPresent;
+
+  /// حالة غائب
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب'**
+  String get attendanceStatusAbsent;
+
+  /// حالة متأخر
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get attendanceStatusLate;
+
+  /// حالة بعذر
+  ///
+  /// In ar, this message translates to:
+  /// **'بعذر'**
+  String get attendanceStatusExcused;
+
+  /// إجمالي الطلبة في الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي: {count}'**
+  String attendanceSummaryTotal(int count);
+
+  /// عدد الحاضرين
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر: {count}'**
+  String attendanceSummaryPresent(int count);
+
+  /// عدد الغائبين
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب: {count}'**
+  String attendanceSummaryAbsent(int count);
+
+  /// عدد المتأخرين
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر: {count}'**
+  String attendanceSummaryLate(int count);
+
+  /// عدد المعذورين
+  ///
+  /// In ar, this message translates to:
+  /// **'بعذر: {count}'**
+  String attendanceSummaryExcused(int count);
+
+  /// زر الانتقال لليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get todayButton;
+
+  /// زر الانتقال لليوم السابق
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم السابق'**
+  String get previousDay;
+
+  /// زر الانتقال لليوم التالي
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم التالي'**
+  String get nextDay;
+
+  /// عنوان نافذة إضافة ملاحظة حضور
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الحضور للطالب'**
+  String get attendanceNoteDialogTitle;
+
+  /// تلميح حقل ملاحظة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الغياب أو التأخر (اختياري)...'**
+  String get attendanceNoteHint;
+
+  /// زر إضافة ملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ملاحظة'**
+  String get addNote;
+
+  /// زر تعديل الملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملاحظة'**
+  String get editNote;
+
+  /// رسالة عدم وجود طلبة في الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبة مسجلون في هذه الطبقة'**
+  String get noStudentsInClass;
+
+  /// رسالة خطأ تحميل الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء تحميل سجل الحضور'**
+  String get errorLoadingAttendance;
+
+  /// رسالة خطأ حفظ الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء حفظ سجل الحضور'**
+  String get errorSavingAttendance;
+
+  /// عنوان بطاقة الحضور في الرئيسية
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذ الحضور السريع'**
+  String get takeAttendanceCardTitle;
+
+  /// وصف بطاقة الحضور في الرئيسية
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل حضور وغياب طلبة الطبقة بنقرة واحدة'**
+  String get takeAttendanceCardSubtitle;
 }
 
 class _AppLocalizationsDelegate

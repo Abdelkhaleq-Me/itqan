@@ -700,5 +700,156 @@
         "type": "int"
       }
     }
+  },
+  "attendanceTitle": "تسجيل الحضور",
+  "@attendanceTitle": {
+    "description": "عنوان شاشة الحضور"
+  },
+  "attendanceDate": "تاريخ الحصة",
+  "@attendanceDate": {
+    "description": "تسمية تاريخ الحصة"
+  },
+  "attendanceSession": "الحصة {number}",
+  "@attendanceSession": {
+    "description": "رقم الحصة اليومية",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "allPresentButton": "الكل حاضر",
+  "@allPresentButton": {
+    "description": "زر تعيين الكل حاضر"
+  },
+  "saveAttendance": "حفظ الحضور",
+  "@saveAttendance": {
+    "description": "زر حفظ الحضور"
+  },
+  "savingAttendance": "جاري حفظ الحضور...",
+  "@savingAttendance": {
+    "description": "نص أثناء حفظ الحضور"
+  },
+  "attendanceSavedSuccess": "تم حفظ سجل الحضور بنجاح",
+  "@attendanceSavedSuccess": {
+    "description": "رسالة نجاح حفظ الحضور"
+  },
+  "editWindowExpiredNotice": "انتهت مهلة السماح بتعديل الحضور لهذا التاريخ ({days} أيام). التعديل متاح للمدير فقط.",
+  "@editWindowExpiredNotice": {
+    "description": "تنبيه انتهاء نافذة التعديل للمعلم",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceStatusPresent": "حاضر",
+  "@attendanceStatusPresent": {
+    "description": "حالة حاضر"
+  },
+  "attendanceStatusAbsent": "غائب",
+  "@attendanceStatusAbsent": {
+    "description": "حالة غائب"
+  },
+  "attendanceStatusLate": "متأخر",
+  "@attendanceStatusLate": {
+    "description": "حالة متأخر"
+  },
+  "attendanceStatusExcused": "بعذر",
+  "@attendanceStatusExcused": {
+    "description": "حالة بعذر"
+  },
+  "attendanceSummaryTotal": "الإجمالي: {count}",
+  "@attendanceSummaryTotal": {
+    "description": "إجمالي الطلبة في الحضور",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSummaryPresent": "حاضر: {count}",
+  "@attendanceSummaryPresent": {
+    "description": "عدد الحاضرين",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSummaryAbsent": "غائب: {count}",
+  "@attendanceSummaryAbsent": {
+    "description": "عدد الغائبين",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSummaryLate": "متأخر: {count}",
+  "@attendanceSummaryLate": {
+    "description": "عدد المتأخرين",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceSummaryExcused": "بعذر: {count}",
+  "@attendanceSummaryExcused": {
+    "description": "عدد المعذورين",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todayButton": "اليوم",
+  "@todayButton": {
+    "description": "زر الانتقال لليوم"
+  },
+  "previousDay": "اليوم السابق",
+  "@previousDay": {
+    "description": "زر الانتقال لليوم السابق"
+  },
+  "nextDay": "اليوم التالي",
+  "@nextDay": {
+    "description": "زر الانتقال لليوم التالي"
+  },
+  "attendanceNoteDialogTitle": "ملاحظة الحضور للطالب",
+  "@attendanceNoteDialogTitle": {
+    "description": "عنوان نافذة إضافة ملاحظة حضور"
+  },
+  "attendanceNoteHint": "سبب الغياب أو التأخر (اختياري)...",
+  "@attendanceNoteHint": {
+    "description": "تلميح حقل ملاحظة الحضور"
+  },
+  "addNote": "إضافة ملاحظة",
+  "@addNote": {
+    "description": "زر إضافة ملاحظة"
+  },
+  "editNote": "تعديل الملاحظة",
+  "@editNote": {
+    "description": "زر تعديل الملاحظة"
+  },
+  "noStudentsInClass": "لا يوجد طلبة مسجلون في هذه الطبقة",
+  "@noStudentsInClass": {
+    "description": "رسالة عدم وجود طلبة في الطبقة"
+  },
+  "errorLoadingAttendance": "حدث خطأ أثناء تحميل سجل الحضور",
+  "@errorLoadingAttendance": {
+    "description": "رسالة خطأ تحميل الحضور"
+  },
+  "errorSavingAttendance": "حدث خطأ أثناء حفظ سجل الحضور",
+  "@errorSavingAttendance": {
+    "description": "رسالة خطأ حفظ الحضور"
+  },
+  "takeAttendanceCardTitle": "أخذ الحضور السريع",
+  "@takeAttendanceCardTitle": {
+    "description": "عنوان بطاقة الحضور في الرئيسية"
+  },
+  "takeAttendanceCardSubtitle": "تسجيل حضور وغياب طلبة الطبقة بنقرة واحدة",
+  "@takeAttendanceCardSubtitle": {
+    "description": "وصف بطاقة الحضور في الرئيسية"
   }
 }

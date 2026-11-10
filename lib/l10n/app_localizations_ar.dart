@@ -516,4 +516,106 @@ class AppLocalizationsAr extends AppLocalizations {
   String rowNumberLabel(int number) {
     return 'السطر $number';
   }
+
+  @override
+  String get attendanceTitle => 'تسجيل الحضور';
+
+  @override
+  String get attendanceDate => 'تاريخ الحصة';
+
+  @override
+  String attendanceSession(int number) {
+    return 'الحصة $number';
+  }
+
+  @override
+  String get allPresentButton => 'الكل حاضر';
+
+  @override
+  String get saveAttendance => 'حفظ الحضور';
+
+  @override
+  String get savingAttendance => 'جاري حفظ الحضور...';
+
+  @override
+  String get attendanceSavedSuccess => 'تم حفظ سجل الحضور بنجاح';
+
+  @override
+  String editWindowExpiredNotice(int days) {
+    return 'انتهت مهلة السماح بتعديل الحضور لهذا التاريخ ($days أيام). التعديل متاح للمدير فقط.';
+  }
+
+  @override
+  String get attendanceStatusPresent => 'حاضر';
+
+  @override
+  String get attendanceStatusAbsent => 'غائب';
+
+  @override
+  String get attendanceStatusLate => 'متأخر';
+
+  @override
+  String get attendanceStatusExcused => 'بعذر';
+
+  @override
+  String attendanceSummaryTotal(int count) {
+    return 'الإجمالي: $count';
+  }
+
+  @override
+  String attendanceSummaryPresent(int count) {
+    return 'حاضر: $count';
+  }
+
+  @override
+  String attendanceSummaryAbsent(int count) {
+    return 'غائب: $count';
+  }
+
+  @override
+  String attendanceSummaryLate(int count) {
+    return 'متأخر: $count';
+  }
+
+  @override
+  String attendanceSummaryExcused(int count) {
+    return 'بعذر: $count';
+  }
+
+  @override
+  String get todayButton => 'اليوم';
+
+  @override
+  String get previousDay => 'اليوم السابق';
+
+  @override
+  String get nextDay => 'اليوم التالي';
+
+  @override
+  String get attendanceNoteDialogTitle => 'ملاحظة الحضور للطالب';
+
+  @override
+  String get attendanceNoteHint => 'سبب الغياب أو التأخر (اختياري)...';
+
+  @override
+  String get addNote => 'إضافة ملاحظة';
+
+  @override
+  String get editNote => 'تعديل الملاحظة';
+
+  @override
+  String get noStudentsInClass => 'لا يوجد طلبة مسجلون في هذه الطبقة';
+
+  @override
+  String get errorLoadingAttendance => 'حدث خطأ أثناء تحميل سجل الحضور';
+
+  @override
+  String get errorSavingAttendance => 'حدث خطأ أثناء حفظ سجل الحضور';
+
+  @override
+  String get takeAttendanceCardTitle => 'أخذ الحضور السريع';
+
+  @override
+  String get takeAttendanceCardSubtitle =>
+      'تسجيل حضور وغياب طلبة الطبقة بنقرة واحدة';
 }

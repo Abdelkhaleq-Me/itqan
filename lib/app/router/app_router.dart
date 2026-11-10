@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/app/router/redirect_guard.dart';
+import 'package:itqan/features/attendance/presentation/screens/attendance_screen.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
@@ -74,6 +75,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.teacher,
         builder: (context, state) => const TeacherTodayScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.attendance,
+        builder: (context, state) {
+          final classId = state.uri.queryParameters['classId'];
+          final dateStr = state.uri.queryParameters['date'];
+          final date = dateStr != null ? DateTime.tryParse(dateStr) : null;
+          return AttendanceScreen(initialClassId: classId, initialDate: date);
+        },
       ),
     ],
   );
