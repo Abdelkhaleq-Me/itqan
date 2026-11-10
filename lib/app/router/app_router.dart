@@ -6,8 +6,12 @@ import 'package:itqan/app/router/redirect_guard.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
+import 'package:itqan/features/classes/presentation/screens/classes_list_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/admin_dashboard_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/teacher_today_screen.dart';
+import 'package:itqan/features/students/presentation/screens/student_import_screen.dart';
+import 'package:itqan/features/students/presentation/screens/students_list_screen.dart';
+import 'package:itqan/features/teachers/presentation/screens/teachers_list_screen.dart';
 
 /// Listenable that notifies [GoRouter] whenever [authNotifierProvider] emits a new state.
 class RouterRefreshNotifier extends ChangeNotifier {
@@ -50,6 +54,22 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.admin,
         builder: (context, state) => const AdminDashboardScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminClasses,
+        builder: (context, state) => const ClassesListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminTeachers,
+        builder: (context, state) => const TeachersListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminStudents,
+        builder: (context, state) => const StudentsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminStudentImport,
+        builder: (context, state) => const StudentImportScreen(),
       ),
       GoRoute(
         path: AppRoutes.teacher,
