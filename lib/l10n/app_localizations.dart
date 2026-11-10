@@ -879,6 +879,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'رقم الطالب #{no}'**
   String studentNoPrefix(int no);
+
+  /// عنوان شاشة استيراد الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد الطلبة من ملف'**
+  String get importScreenTitle;
+
+  /// زر اختيار ملف
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار ملف Excel أو CSV'**
+  String get selectFileButton;
+
+  /// زر تغيير الملف المختار
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الملف'**
+  String get changeFile;
+
+  /// عنوان بطاقة تعليمات الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'تعليمات ملف الاستيراد'**
+  String get importInstructionsTitle;
+
+  /// نص تعليمات الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'يدعم التطبيق ملفات Excel (.xlsx, .xls) و CSV (.csv). يجب أن يحتوي السطر الأول على ترويسة الأعمدة التالية:'**
+  String get importInstructionsBody;
+
+  /// وصف عمود الاسم
+  ///
+  /// In ar, this message translates to:
+  /// **'1. الاسم الكامل (إلزامي)'**
+  String get colFullNameDesc;
+
+  /// وصف عمود الميلاد
+  ///
+  /// In ar, this message translates to:
+  /// **'2. تاريخ الميلاد (اختياري، بصيغة: 2015-05-15 أو 15/05/2015)'**
+  String get colBirthDateDesc;
+
+  /// وصف عمود الولي
+  ///
+  /// In ar, this message translates to:
+  /// **'3. اسم الولي (اختياري)'**
+  String get colGuardianNameDesc;
+
+  /// وصف عمود الهاتف
+  ///
+  /// In ar, this message translates to:
+  /// **'4. هاتف الولي (اختياري)'**
+  String get colGuardianPhoneDesc;
+
+  /// وصف عمود الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'5. الطبقة (اختياري، يطابق اسم طبقة مسجلة، أو يُترك فارغاً)'**
+  String get colClassNameDesc;
+
+  /// إجمالي الصفوف
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي: {count}'**
+  String totalRows(int count);
+
+  /// الصفوف الصالحة
+  ///
+  /// In ar, this message translates to:
+  /// **'صالحة: {count}'**
+  String validRows(int count);
+
+  /// الصفوف غير الصالحة
+  ///
+  /// In ar, this message translates to:
+  /// **'تحتوي أخطاء: {count}'**
+  String invalidRows(int count);
+
+  /// فلتر عرض الكل في المعاينة
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل ({count})'**
+  String filterAll(int count);
+
+  /// فلتر عرض الصالح في المعاينة
+  ///
+  /// In ar, this message translates to:
+  /// **'الصالح فقط ({count})'**
+  String filterValid(int count);
+
+  /// فلتر عرض الأخطاء في المعاينة
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء فقط ({count})'**
+  String filterErrors(int count);
+
+  /// زر تأكيد الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد استيراد ({count}) طالباً'**
+  String confirmImportButton(int count);
+
+  /// نص أثناء استيراد الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري استيراد الطلبة...'**
+  String get importingInProgress;
+
+  /// عنوان نجاح الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل الاستيراد بنجاح'**
+  String get importSuccessDialogTitle;
+
+  /// رسالة نجاح الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استيراد {count} طالباً بنجاح وإضافتهم إلى قاعدة بيانات المدرسة.'**
+  String importSuccessDialogMessage(int count);
+
+  /// رسالة عند عدم اختيار ملف
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى اختيار ملف Excel أو CSV للمتابعة'**
+  String get noFileSelected;
+
+  /// رسالة خطأ تحليل الملف
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر قراءة الملف المحدد. يرجى التأكد من سلامة الملف وصيغته.'**
+  String get errorParsingFile;
+
+  /// رقم السطر في المعاينة
+  ///
+  /// In ar, this message translates to:
+  /// **'السطر {number}'**
+  String rowNumberLabel(int number);
 }
 
 class _AppLocalizationsDelegate

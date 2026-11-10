@@ -563,5 +563,142 @@
         "type": "int"
       }
     }
+  },
+  "importScreenTitle": "استيراد الطلبة من ملف",
+  "@importScreenTitle": {
+    "description": "عنوان شاشة استيراد الطلبة"
+  },
+  "selectFileButton": "اختيار ملف Excel أو CSV",
+  "@selectFileButton": {
+    "description": "زر اختيار ملف"
+  },
+  "changeFile": "تغيير الملف",
+  "@changeFile": {
+    "description": "زر تغيير الملف المختار"
+  },
+  "importInstructionsTitle": "تعليمات ملف الاستيراد",
+  "@importInstructionsTitle": {
+    "description": "عنوان بطاقة تعليمات الاستيراد"
+  },
+  "importInstructionsBody": "يدعم التطبيق ملفات Excel (.xlsx, .xls) و CSV (.csv). يجب أن يحتوي السطر الأول على ترويسة الأعمدة التالية:",
+  "@importInstructionsBody": {
+    "description": "نص تعليمات الاستيراد"
+  },
+  "colFullNameDesc": "1. الاسم الكامل (إلزامي)",
+  "@colFullNameDesc": {
+    "description": "وصف عمود الاسم"
+  },
+  "colBirthDateDesc": "2. تاريخ الميلاد (اختياري، بصيغة: 2015-05-15 أو 15/05/2015)",
+  "@colBirthDateDesc": {
+    "description": "وصف عمود الميلاد"
+  },
+  "colGuardianNameDesc": "3. اسم الولي (اختياري)",
+  "@colGuardianNameDesc": {
+    "description": "وصف عمود الولي"
+  },
+  "colGuardianPhoneDesc": "4. هاتف الولي (اختياري)",
+  "@colGuardianPhoneDesc": {
+    "description": "وصف عمود الهاتف"
+  },
+  "colClassNameDesc": "5. الطبقة (اختياري، يطابق اسم طبقة مسجلة، أو يُترك فارغاً)",
+  "@colClassNameDesc": {
+    "description": "وصف عمود الطبقة"
+  },
+  "totalRows": "الإجمالي: {count}",
+  "@totalRows": {
+    "description": "إجمالي الصفوف",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "validRows": "صالحة: {count}",
+  "@validRows": {
+    "description": "الصفوف الصالحة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidRows": "تحتوي أخطاء: {count}",
+  "@invalidRows": {
+    "description": "الصفوف غير الصالحة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAll": "الكل ({count})",
+  "@filterAll": {
+    "description": "فلتر عرض الكل في المعاينة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterValid": "الصالح فقط ({count})",
+  "@filterValid": {
+    "description": "فلتر عرض الصالح في المعاينة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterErrors": "الأخطاء فقط ({count})",
+  "@filterErrors": {
+    "description": "فلتر عرض الأخطاء في المعاينة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmImportButton": "تأكيد استيراد ({count}) طالباً",
+  "@confirmImportButton": {
+    "description": "زر تأكيد الاستيراد",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importingInProgress": "جاري استيراد الطلبة...",
+  "@importingInProgress": {
+    "description": "نص أثناء استيراد الطلبة"
+  },
+  "importSuccessDialogTitle": "اكتمل الاستيراد بنجاح",
+  "@importSuccessDialogTitle": {
+    "description": "عنوان نجاح الاستيراد"
+  },
+  "importSuccessDialogMessage": "تم استيراد {count} طالباً بنجاح وإضافتهم إلى قاعدة بيانات المدرسة.",
+  "@importSuccessDialogMessage": {
+    "description": "رسالة نجاح الاستيراد",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noFileSelected": "يرجى اختيار ملف Excel أو CSV للمتابعة",
+  "@noFileSelected": {
+    "description": "رسالة عند عدم اختيار ملف"
+  },
+  "errorParsingFile": "تعذّر قراءة الملف المحدد. يرجى التأكد من سلامة الملف وصيغته.",
+  "@errorParsingFile": {
+    "description": "رسالة خطأ تحليل الملف"
+  },
+  "rowNumberLabel": "السطر {number}",
+  "@rowNumberLabel": {
+    "description": "رقم السطر في المعاينة",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -425,4 +425,95 @@ class AppLocalizationsAr extends AppLocalizations {
   String studentNoPrefix(int no) {
     return 'رقم الطالب #$no';
   }
+
+  @override
+  String get importScreenTitle => 'استيراد الطلبة من ملف';
+
+  @override
+  String get selectFileButton => 'اختيار ملف Excel أو CSV';
+
+  @override
+  String get changeFile => 'تغيير الملف';
+
+  @override
+  String get importInstructionsTitle => 'تعليمات ملف الاستيراد';
+
+  @override
+  String get importInstructionsBody =>
+      'يدعم التطبيق ملفات Excel (.xlsx, .xls) و CSV (.csv). يجب أن يحتوي السطر الأول على ترويسة الأعمدة التالية:';
+
+  @override
+  String get colFullNameDesc => '1. الاسم الكامل (إلزامي)';
+
+  @override
+  String get colBirthDateDesc =>
+      '2. تاريخ الميلاد (اختياري، بصيغة: 2015-05-15 أو 15/05/2015)';
+
+  @override
+  String get colGuardianNameDesc => '3. اسم الولي (اختياري)';
+
+  @override
+  String get colGuardianPhoneDesc => '4. هاتف الولي (اختياري)';
+
+  @override
+  String get colClassNameDesc =>
+      '5. الطبقة (اختياري، يطابق اسم طبقة مسجلة، أو يُترك فارغاً)';
+
+  @override
+  String totalRows(int count) {
+    return 'الإجمالي: $count';
+  }
+
+  @override
+  String validRows(int count) {
+    return 'صالحة: $count';
+  }
+
+  @override
+  String invalidRows(int count) {
+    return 'تحتوي أخطاء: $count';
+  }
+
+  @override
+  String filterAll(int count) {
+    return 'الكل ($count)';
+  }
+
+  @override
+  String filterValid(int count) {
+    return 'الصالح فقط ($count)';
+  }
+
+  @override
+  String filterErrors(int count) {
+    return 'الأخطاء فقط ($count)';
+  }
+
+  @override
+  String confirmImportButton(int count) {
+    return 'تأكيد استيراد ($count) طالباً';
+  }
+
+  @override
+  String get importingInProgress => 'جاري استيراد الطلبة...';
+
+  @override
+  String get importSuccessDialogTitle => 'اكتمل الاستيراد بنجاح';
+
+  @override
+  String importSuccessDialogMessage(int count) {
+    return 'تم استيراد $count طالباً بنجاح وإضافتهم إلى قاعدة بيانات المدرسة.';
+  }
+
+  @override
+  String get noFileSelected => 'يرجى اختيار ملف Excel أو CSV للمتابعة';
+
+  @override
+  String get errorParsingFile =>
+      'تعذّر قراءة الملف المحدد. يرجى التأكد من سلامة الملف وصيغته.';
+
+  @override
+  String rowNumberLabel(int number) {
+    return 'السطر $number';
+  }
 }
