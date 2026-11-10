@@ -15,8 +15,11 @@
 ## Critical Rules
 - **Arabic & RTL:** Arabic only, RTL default. All user-facing strings must go into `lib/l10n/app_ar.arb`.
 - **Architectural Boundary:** UI never calls Supabase directly: `Widget -> Riverpod Provider -> Repository -> Supabase Client`.
+- **Client Payload Integrity:** The client never sends `class_id` or `recorded_by`. These must be derived or auto-populated server-side.
+- **SQL Functions & RPCs:** Every new SQL function must: `set search_path = public; revoke all from public, anon; grant execute to authenticated explicitly`.
+- **Security Mode of RPCs:** Read RPCs are `SECURITY INVOKER`. Any `SECURITY DEFINER` function must check `auth.uid()` / `is_admin()` and document why.
 - **Security & Secrets:** Never put `service_role` / secret keys in the app code, assets, or repository. Only publishable anon keys via `--dart-define-from-file=env.json`.
-- **Enforce RLS:** Every table must have RLS enabled. Never disable RLS to make a query pass.
+- **Enforce RLS:** Every table must have RLS enabled. Never disable RLS to make a query pass. Every new RLS policy gets a test in `supabase/tests/`.
 - **Pure Logic:** Period calculations, ayah conversions (`ayah_id` <-> `surah`/`ayah`/`thumn`), and quality scores live in standalone pure functions with dedicated unit tests.
 - **UX States:** Every screen must gracefully handle `loading`, `empty`, and `error` states with meaningful Arabic feedback and retry actions.
 - **Data Integrity:** No hard deletes for students, teachers, or classes. Use status / active flags (`is_active`, `status`).

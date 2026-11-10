@@ -18,9 +18,15 @@ Follow this workflow whenever a database schema change or new RPC function is ne
    - Always ensure `ALTER TABLE <table_name> ENABLE ROW LEVEL SECURITY;` is applied.
    - Define exact RLS policies for `admin` vs `teacher`.
    - Never edit existing applied migration files.
+   - **SQL Functions & Permissions**:
+     - Every new function must include `set search_path = public;`.
+     - Explicitly execute: `revoke all on function ... from public, anon;` and `grant execute on function ... to authenticated;`.
+     - Read RPCs must be `SECURITY INVOKER`.
+     - Any `SECURITY DEFINER` function must check `auth.uid()` / `is_admin()` and document why.
+   - **Client Safety**: Ensure `class_id` and `recorded_by` are never accepted from client inputs, but populated via server triggers.
 
 3. **Verify Security & RLS**:
-   - Write corresponding test cases in `supabase/tests/`.
+   - Every new RLS policy MUST have corresponding test cases in `supabase/tests/`.
    - Verify that teachers cannot bypass class boundaries or edit past records beyond `school_settings.edit_window_days`.
 
 4. **Document**:
