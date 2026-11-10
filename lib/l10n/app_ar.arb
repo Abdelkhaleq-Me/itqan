@@ -144,5 +144,140 @@
   "emptyStateMessage": "لا توجد بيانات حالياً",
   "@emptyStateMessage": {
     "description": "رسالة الحالة الفارغة"
+  },
+  "classesManagement": "إدارة الطبقات",
+  "@classesManagement": {
+    "description": "عنوان شاشة إدارة الطبقات"
+  },
+  "addClass": "إضافة طبقة",
+  "@addClass": {
+    "description": "زر إضافة طبقة جديدة"
+  },
+  "editClass": "تعديل الطبقة",
+  "@editClass": {
+    "description": "زر تعديل بيانات الطبقة"
+  },
+  "archiveClass": "أرشفة الطبقة",
+  "@archiveClass": {
+    "description": "زر أرشفة الطبقة"
+  },
+  "restoreClass": "استرجاع الطبقة",
+  "@restoreClass": {
+    "description": "زر استرجاع الطبقة المؤرشفة"
+  },
+  "className": "اسم الطبقة",
+  "@className": {
+    "description": "تسمية حقل اسم الطبقة"
+  },
+  "classNameHint": "مثال: حلقة الإمام نافع",
+  "@classNameHint": {
+    "description": "تلميح اسم الطبقة"
+  },
+  "levelOrder": "ترتيب المستوى",
+  "@levelOrder": {
+    "description": "تسمية حقل ترتيب المستوى"
+  },
+  "levelOrderHint": "1، 2، 3...",
+  "@levelOrderHint": {
+    "description": "تلميح حقل ترتيب المستوى"
+  },
+  "classDescription": "الوصف",
+  "@classDescription": {
+    "description": "تسمية حقل وصف الطبقة"
+  },
+  "classDescriptionHint": "وصف مختصر لنطاق الحفظ أو الفئة العمرية",
+  "@classDescriptionHint": {
+    "description": "تلميح حقل وصف الطبقة"
+  },
+  "assignedTeachers": "المعلمون المشرفون",
+  "@assignedTeachers": {
+    "description": "تسمية المعلمين المشرفين"
+  },
+  "noAssignedTeachers": "لا يوجد معلم معين",
+  "@noAssignedTeachers": {
+    "description": "نص عند عدم تعيين أي معلم"
+  },
+  "studentsCountLabel": "{count} طالب",
+  "@studentsCountLabel": {
+    "description": "عدد الطلبة في الطبقة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activeClasses": "النشطة",
+  "@activeClasses": {
+    "description": "فلتر الطبقات النشطة"
+  },
+  "allClasses": "الكل",
+  "@allClasses": {
+    "description": "فلتر جميع الطبقات"
+  },
+  "archivedClasses": "المؤرشفة",
+  "@archivedClasses": {
+    "description": "فلتر الطبقات المؤرشفة"
+  },
+  "searchClassHint": "ابحث باسم الطبقة...",
+  "@searchClassHint": {
+    "description": "تلميح البحث في الطبقات"
+  },
+  "emptyClassesTitle": "لا توجد طبقات مسجلة",
+  "@emptyClassesTitle": {
+    "description": "عنوان الحالة الفارغة للطبقات"
+  },
+  "emptyClassesSubtitle": "لم يتم العثور على أي طبقات مطابقة للبحث أو الفلتر المختار.",
+  "@emptyClassesSubtitle": {
+    "description": "وصف الحالة الفارغة للطبقات"
+  },
+  "confirmArchiveClassTitle": "أرشفة الطبقة",
+  "@confirmArchiveClassTitle": {
+    "description": "عنوان تأكيد أرشفة الطبقة"
+  },
+  "confirmArchiveClassMessage": "هل أنت متأكد من أرشفة طبقة \"{name}\"؟ لن تظهر للمعلمين في التسميع اليومي.",
+  "@confirmArchiveClassMessage": {
+    "description": "رسالة تأكيد أرشفة الطبقة",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmRestoreClassTitle": "استرجاع الطبقة",
+  "@confirmRestoreClassTitle": {
+    "description": "عنوان تأكيد استرجاع الطبقة"
+  },
+  "confirmRestoreClassMessage": "هل تريد إعادة تفعيل طبقة \"{name}\" لتصبح نشطة مجدداً؟",
+  "@confirmRestoreClassMessage": {
+    "description": "رسالة تأكيد استرجاع الطبقة",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "save": "حفظ",
+  "@save": {
+    "description": "زر حفظ"
+  },
+  "cancel": "إلغاء",
+  "@cancel": {
+    "description": "زر إلغاء"
+  },
+  "confirm": "تأكيد",
+  "@confirm": {
+    "description": "زر تأكيد"
+  },
+  "classSavedSuccess": "تم حفظ بيانات الطبقة بنجاح",
+  "@classSavedSuccess": {
+    "description": "رسالة نجاح حفظ الطبقة"
+  },
+  "classArchivedSuccess": "تمت أرشفة الطبقة بنجاح",
+  "@classArchivedSuccess": {
+    "description": "رسالة نجاح أرشفة الطبقة"
+  },
+  "classRestoredSuccess": "تم استرجاع الطبقة بنجاح",
+  "@classRestoredSuccess": {
+    "description": "رسالة نجاح استرجاع الطبقة"
   }
 }

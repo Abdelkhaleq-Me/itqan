@@ -303,6 +303,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد بيانات حالياً'**
   String get emptyStateMessage;
+
+  /// عنوان شاشة إدارة الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الطبقات'**
+  String get classesManagement;
+
+  /// زر إضافة طبقة جديدة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طبقة'**
+  String get addClass;
+
+  /// زر تعديل بيانات الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطبقة'**
+  String get editClass;
+
+  /// زر أرشفة الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة الطبقة'**
+  String get archiveClass;
+
+  /// زر استرجاع الطبقة المؤرشفة
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع الطبقة'**
+  String get restoreClass;
+
+  /// تسمية حقل اسم الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطبقة'**
+  String get className;
+
+  /// تلميح اسم الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: حلقة الإمام نافع'**
+  String get classNameHint;
+
+  /// تسمية حقل ترتيب المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'ترتيب المستوى'**
+  String get levelOrder;
+
+  /// تلميح حقل ترتيب المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'1، 2، 3...'**
+  String get levelOrderHint;
+
+  /// تسمية حقل وصف الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get classDescription;
+
+  /// تلميح حقل وصف الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'وصف مختصر لنطاق الحفظ أو الفئة العمرية'**
+  String get classDescriptionHint;
+
+  /// تسمية المعلمين المشرفين
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلمون المشرفون'**
+  String get assignedTeachers;
+
+  /// نص عند عدم تعيين أي معلم
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد معلم معين'**
+  String get noAssignedTeachers;
+
+  /// عدد الطلبة في الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طالب'**
+  String studentsCountLabel(int count);
+
+  /// فلتر الطبقات النشطة
+  ///
+  /// In ar, this message translates to:
+  /// **'النشطة'**
+  String get activeClasses;
+
+  /// فلتر جميع الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get allClasses;
+
+  /// فلتر الطبقات المؤرشفة
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤرشفة'**
+  String get archivedClasses;
+
+  /// تلميح البحث في الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث باسم الطبقة...'**
+  String get searchClassHint;
+
+  /// عنوان الحالة الفارغة للطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طبقات مسجلة'**
+  String get emptyClassesTitle;
+
+  /// وصف الحالة الفارغة للطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على أي طبقات مطابقة للبحث أو الفلتر المختار.'**
+  String get emptyClassesSubtitle;
+
+  /// عنوان تأكيد أرشفة الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة الطبقة'**
+  String get confirmArchiveClassTitle;
+
+  /// رسالة تأكيد أرشفة الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من أرشفة طبقة \"{name}\"؟ لن تظهر للمعلمين في التسميع اليومي.'**
+  String confirmArchiveClassMessage(String name);
+
+  /// عنوان تأكيد استرجاع الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'استرجاع الطبقة'**
+  String get confirmRestoreClassTitle;
+
+  /// رسالة تأكيد استرجاع الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إعادة تفعيل طبقة \"{name}\" لتصبح نشطة مجدداً؟'**
+  String confirmRestoreClassMessage(String name);
+
+  /// زر حفظ
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// زر إلغاء
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get cancel;
+
+  /// زر تأكيد
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirm;
+
+  /// رسالة نجاح حفظ الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ بيانات الطبقة بنجاح'**
+  String get classSavedSuccess;
+
+  /// رسالة نجاح أرشفة الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت أرشفة الطبقة بنجاح'**
+  String get classArchivedSuccess;
+
+  /// رسالة نجاح استرجاع الطبقة
+  ///
+  /// In ar, this message translates to:
+  /// **'تم استرجاع الطبقة بنجاح'**
+  String get classRestoredSuccess;
 }
 
 class _AppLocalizationsDelegate

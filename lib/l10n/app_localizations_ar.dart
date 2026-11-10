@@ -118,4 +118,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emptyStateMessage => 'لا توجد بيانات حالياً';
+
+  @override
+  String get classesManagement => 'إدارة الطبقات';
+
+  @override
+  String get addClass => 'إضافة طبقة';
+
+  @override
+  String get editClass => 'تعديل الطبقة';
+
+  @override
+  String get archiveClass => 'أرشفة الطبقة';
+
+  @override
+  String get restoreClass => 'استرجاع الطبقة';
+
+  @override
+  String get className => 'اسم الطبقة';
+
+  @override
+  String get classNameHint => 'مثال: حلقة الإمام نافع';
+
+  @override
+  String get levelOrder => 'ترتيب المستوى';
+
+  @override
+  String get levelOrderHint => '1، 2، 3...';
+
+  @override
+  String get classDescription => 'الوصف';
+
+  @override
+  String get classDescriptionHint => 'وصف مختصر لنطاق الحفظ أو الفئة العمرية';
+
+  @override
+  String get assignedTeachers => 'المعلمون المشرفون';
+
+  @override
+  String get noAssignedTeachers => 'لا يوجد معلم معين';
+
+  @override
+  String studentsCountLabel(int count) {
+    return '$count طالب';
+  }
+
+  @override
+  String get activeClasses => 'النشطة';
+
+  @override
+  String get allClasses => 'الكل';
+
+  @override
+  String get archivedClasses => 'المؤرشفة';
+
+  @override
+  String get searchClassHint => 'ابحث باسم الطبقة...';
+
+  @override
+  String get emptyClassesTitle => 'لا توجد طبقات مسجلة';
+
+  @override
+  String get emptyClassesSubtitle =>
+      'لم يتم العثور على أي طبقات مطابقة للبحث أو الفلتر المختار.';
+
+  @override
+  String get confirmArchiveClassTitle => 'أرشفة الطبقة';
+
+  @override
+  String confirmArchiveClassMessage(String name) {
+    return 'هل أنت متأكد من أرشفة طبقة \"$name\"؟ لن تظهر للمعلمين في التسميع اليومي.';
+  }
+
+  @override
+  String get confirmRestoreClassTitle => 'استرجاع الطبقة';
+
+  @override
+  String confirmRestoreClassMessage(String name) {
+    return 'هل تريد إعادة تفعيل طبقة \"$name\" لتصبح نشطة مجدداً؟';
+  }
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get confirm => 'تأكيد';
+
+  @override
+  String get classSavedSuccess => 'تم حفظ بيانات الطبقة بنجاح';
+
+  @override
+  String get classArchivedSuccess => 'تمت أرشفة الطبقة بنجاح';
+
+  @override
+  String get classRestoredSuccess => 'تم استرجاع الطبقة بنجاح';
 }
