@@ -24,8 +24,11 @@ class ClassesNotifier extends AsyncNotifier<List<ClassModel>> {
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    final previousState = state;
+    state = const AsyncLoading<List<ClassModel>>().copyWithPrevious(
+      previousState,
+    );
+    final result = await AsyncValue.guard(() async {
       final repository = ref.read(classesRepositoryProvider);
       final activeFilter = ref.read(classActiveFilterProvider);
       final searchQuery = ref.read(classSearchQueryProvider);
@@ -34,6 +37,13 @@ class ClassesNotifier extends AsyncNotifier<List<ClassModel>> {
         searchQuery: searchQuery,
       );
     });
+
+    if (result.hasError && previousState.hasValue) {
+      // Retain cached classes in memory if refresh fails due to temporary network glitch
+      state = AsyncData(previousState.requireValue);
+    } else {
+      state = result;
+    }
   }
 
   Future<void> createClass({

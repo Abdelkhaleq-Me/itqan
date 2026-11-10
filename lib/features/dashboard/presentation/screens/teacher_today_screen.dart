@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
@@ -322,29 +323,12 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                 const SliverFillRemaining(
                   child: Center(child: CircularProgressIndicator()),
                 )
-              else if (todayState.errorMessage != null)
+              else if (todayState.errorMessage != null &&
+                  todayState.items.isEmpty)
                 SliverFillRemaining(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.error_outline_rounded,
-                            size: 48,
-                            color: Colors.red.shade400,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(todayState.errorMessage!),
-                          const SizedBox(height: 12),
-                          FilledButton(
-                            onPressed: _refresh,
-                            child: Text(l10n.retry),
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: AppErrorView(
+                    message: todayState.errorMessage,
+                    onRetry: _refresh,
                   ),
                 )
               else if (todayState.items.isEmpty)

@@ -1,0 +1,70 @@
+name: Supabase Keep-Alive & Backup
+
+on:
+  schedule:
+    # Runs at 04:00 UTC every 3 days to guarantee Supabase 7-day inactivity pause never triggers
+    - cron: '0 4 */3 * *'
+  workflow_dispatch: # Allows manual trigger from GitHub Actions UI
+
+jobs:
+  keepalive-and-backup:
+    name: Supabase Activity Ping & Encrypted Backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Step 1 - Activity Ping (Reset 7-Day Inactivity Counter)
+        run: |
+          echo "Sending activity ping to Supabase REST API..."
+          HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/school_settings?select=id" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
+
+          echo "Response code: $HTTP_STATUS"
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "::error::Ping failed with status $HTTP_STATUS"
+            cat response.json
+            exit 1
+          fi
+          echo "Supabase activity ping successful (HTTP 200). Inactivity timer reset."
+
+      - name: Step 2 - Install PostgreSQL Client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Step 3 - Dump PostgreSQL Public Schema
+        run: |
+          TIMESTAMP=$(date +'%Y%m%d_%H%M%S')
+          echo "BACKUP_TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
+          echo "Dumping database public schema..."
+          pg_dump "${{ secrets.SUPABASE_DB_URL }}" \
+            --schema=public \
+            --no-owner \
+            --no-privileges \
+            --format=custom \
+            --file="itqan_backup_${TIMESTAMP}.dump"
+          echo "Database dump completed successfully."
+
+      - name: Step 4 - Encrypt Database Backup with GPG (AES-256)
+        run: |
+          echo "Encrypting dump file with AES-256..."
+          gpg --symmetric \
+            --cipher-algo AES256 \
+            --batch \
+            --yes \
+            --passphrase "${{ secrets.BACKUP_PASSPHRASE }}" \
+            --output "itqan_backup_${BACKUP_TIMESTAMP}.dump.gpg" \
+            "itqan_backup_${BACKUP_TIMESTAMP}.dump"
+
+          # Remove unencrypted dump file immediately
+          rm -f "itqan_backup_${BACKUP_TIMESTAMP}.dump"
+          echo "Encryption complete. Unencrypted file removed."
+
+      - name: Step 5 - Upload Encrypted Backup as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-encrypted-backup-${{ env.BACKUP_TIMESTAMP }}
+          path: itqan_backup_${{ env.BACKUP_TIMESTAMP }}.dump.gpg
+          retention-days: 30

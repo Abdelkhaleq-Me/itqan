@@ -94,6 +94,28 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت وإعادة المحاولة.';
 
   @override
+  String get errorNoInternet =>
+      'لا يوجد اتصال بالإنترنت، يُرجى التحقق من الشبكة';
+
+  @override
+  String get errorServerTimeout =>
+      'استغرق الخادم وقتاً أطول من المعتاد للاستجابة، جارٍ إعادة المحاولة...';
+
+  @override
+  String get errorDatabaseUnavailable =>
+      'تعذر الوصول إلى الخادم، يُرجى المحاولة لاحقاً';
+
+  @override
+  String get offlineBannerMessage =>
+      'لا يوجد اتصال بالإنترنت (وضع عدم الاتصال)';
+
+  @override
+  String get resendAction => 'إعادة الإرسال';
+
+  @override
+  String get dismiss => 'إغلاق';
+
+  @override
   String get errorUnknown => 'حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.';
 
   @override

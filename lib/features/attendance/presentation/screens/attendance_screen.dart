@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
+import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
@@ -46,6 +48,28 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             classId: _selectedClassId!,
             date: widget.initialDate ?? DateTime.now(),
           );
+    }
+  }
+
+  Future<void> _handleSaveAttendance() async {
+    HapticFeedback.mediumImpact();
+    final l10n = AppLocalizations.of(context)!;
+    final success = await ref
+        .read(attendanceProvider.notifier)
+        .saveAttendance();
+
+    if (!mounted) return;
+
+    if (success) {
+      AppSnackBar.showSuccess(context, message: l10n.attendanceSavedSuccess);
+    } else {
+      final latestState = ref.read(attendanceProvider);
+      final errorMsg = latestState.errorMessage ?? l10n.errorUnknown;
+      AppSnackBar.showTopErrorWithRetry(
+        context,
+        message: errorMsg,
+        onRetry: _handleSaveAttendance,
+      );
     }
   }
 
@@ -444,38 +468,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                   ),
                   onPressed: attendanceState.isSaving
                       ? null
-                      : () async {
-                          HapticFeedback.mediumImpact();
-                          final success = await ref
-                              .read(attendanceProvider.notifier)
-                              .saveAttendance();
-                          if (context.mounted) {
-                            if (success) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.check_circle_rounded,
-                                        color: Colors.white,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(l10n.attendanceSavedSuccess),
-                                    ],
-                                  ),
-                                  backgroundColor: AppTheme.primaryGreen,
-                                ),
-                              );
-                            } else if (attendanceState.errorMessage != null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(attendanceState.errorMessage!),
-                                  backgroundColor: Colors.red.shade700,
-                                ),
-                              );
-                            }
-                          }
-                        },
+                      : _handleSaveAttendance,
                   icon: attendanceState.isSaving
                       ? const SizedBox(
                           width: 20,
@@ -512,34 +505,8 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (state.errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.error_outline_rounded,
-                size: 56,
-                color: Colors.red.shade400,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                state.errorMessage!,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: _loadData,
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(l10n.retry),
-              ),
-            ],
-          ),
-        ),
-      );
+    if (state.errorMessage != null && state.students.isEmpty) {
+      return AppErrorView(message: state.errorMessage, onRetry: _loadData);
     }
 
     if (state.students.isEmpty) {

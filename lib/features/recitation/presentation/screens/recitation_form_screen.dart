@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/utils/error_helpers.dart';
+import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/attendance/data/attendance_repository.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
@@ -124,10 +126,15 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
 
       setState(() => _isLoading = false);
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-      });
+      if (mounted) {
+        final l10n = AppLocalizations.of(context);
+        setState(() {
+          _isLoading = false;
+          _errorMessage = l10n != null
+              ? ErrorHelpers.mapDatabaseError(e, l10n)
+              : e.toString().replaceAll('Exception: ', '');
+        });
+      }
     }
   }
 
@@ -169,30 +176,26 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
       }
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Row(
-              children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white),
-                const SizedBox(width: 8),
-                Text(
-                  widget.existingRecitationId != null
-                      ? l10n.recitationUpdatedSuccess
-                      : l10n.recitationSavedSuccess,
-                ),
-              ],
-            ),
-            backgroundColor: AppTheme.primaryGreen,
-          ),
+        AppSnackBar.showSuccess(
+          context,
+          message: widget.existingRecitationId != null
+              ? l10n.recitationUpdatedSuccess
+              : l10n.recitationSavedSuccess,
         );
         Navigator.pop(context, true);
       }
     } catch (e) {
       if (mounted) {
+        final errorMsg = ErrorHelpers.mapDatabaseError(e, l10n);
         setState(() {
           _isSaving = false;
-          _errorMessage = ErrorHelpers.mapDatabaseError(e, l10n);
+          _errorMessage = errorMsg;
         });
+        AppSnackBar.showTopErrorWithRetry(
+          context,
+          message: errorMsg,
+          onRetry: _save,
+        );
       }
     }
   }
@@ -233,26 +236,24 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
         await repo.deleteRecitation(widget.existingRecitationId!);
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.check_circle_rounded, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Text(l10n.recitationDeletedSuccess),
-                ],
-              ),
-              backgroundColor: AppTheme.primaryGreen,
-            ),
+          AppSnackBar.showSuccess(
+            context,
+            message: l10n.recitationDeletedSuccess,
           );
           Navigator.pop(context, true);
         }
       } catch (e) {
         if (mounted) {
+          final errorMsg = ErrorHelpers.mapDatabaseError(e, l10n);
           setState(() {
             _isSaving = false;
-            _errorMessage = ErrorHelpers.mapDatabaseError(e, l10n);
+            _errorMessage = errorMsg;
           });
+          AppSnackBar.showTopErrorWithRetry(
+            context,
+            message: errorMsg,
+            onRetry: _deleteRecitation,
+          );
         }
       }
     }
@@ -282,8 +283,11 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
       ),
       body: quranAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) =>
-            Center(child: Text('خطأ في تحميل بيانات المصحف: $err')),
+        error: (err, _) => AppErrorView(
+          error: err,
+          title: 'خطأ في تحميل بيانات المصحف',
+          onRetry: () => ref.refresh(quranInitProvider),
+        ),
         data: (quranRepo) {
           if (_isLoading) {
             return const Center(child: CircularProgressIndicator());

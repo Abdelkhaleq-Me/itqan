@@ -5,6 +5,7 @@ import 'package:itqan/core/export/export_manager.dart';
 import 'package:itqan/core/export/pdf_export_service.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
+import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/reports/domain/models/period_summary_model.dart';
 import 'package:itqan/features/reports/presentation/providers/reports_provider.dart';
@@ -245,27 +246,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   ) {
     return summaryAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, _) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                color: Colors.red,
-                size: 40,
-              ),
-              const SizedBox(height: 8),
-              Text('خطأ: $err', textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              FilledButton(
-                onPressed: () => ref.invalidate(periodSummaryProvider),
-                child: Text(l10n.retry),
-              ),
-            ],
-          ),
-        ),
+      error: (err, _) => AppErrorView(
+        error: err,
+        onRetry: () => ref.invalidate(periodSummaryProvider),
       ),
       data: (summary) {
         return RefreshIndicator(
@@ -465,11 +448,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     return matrixAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (err, _) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text('فشل جلب جدول الحضور: $err'),
-        ),
+      error: (err, _) => AppErrorView(
+        error: err,
+        title: 'فشل جلب جدول الحضور',
+        onRetry: () => ref.invalidate(attendanceMatrixProvider),
       ),
       data: (matrix) {
         return SingleChildScrollView(

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/features/attendance/data/attendance_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:itqan/features/recitation/data/recitations_repository.dart';
@@ -75,12 +76,18 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
     this._attendanceRepo,
   ) : super(TodayClassState(date: DateTime.now()));
 
-  Future<void> load({required String classId, DateTime? date}) async {
+  Future<void> load({
+    required String classId,
+    DateTime? date,
+    bool silent = false,
+  }) async {
     final effectiveDate = date ?? state.date;
+    final hasExistingData = state.items.isNotEmpty && state.classId == classId;
+
     state = state.copyWith(
       classId: classId,
       date: effectiveDate,
-      isLoading: true,
+      isLoading: !hasExistingData && !silent,
       errorMessage: null,
     );
 
@@ -129,10 +136,8 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
         errorMessage: null,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
-      );
+      final msg = NetworkErrorMapper.toArabicMessage(e);
+      state = state.copyWith(isLoading: false, errorMessage: msg);
     }
   }
 

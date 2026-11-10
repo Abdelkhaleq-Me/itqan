@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/classes/data/classes_repository.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
@@ -226,37 +227,10 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
           Expanded(
             child: studentsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline_rounded,
-                        size: 48,
-                        color: Colors.red.shade400,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        err.toString().replaceAll('Exception: ', ''),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      const SizedBox(height: 16),
-                      ElevatedButton.icon(
-                        onPressed: () => ref
-                            .read(studentsNotifierProvider.notifier)
-                            .refresh(),
-                        icon: const Icon(Icons.refresh_rounded),
-                        label: Text(l10n.retry),
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: const Size(120, 48),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              error: (err, _) => AppErrorView(
+                error: err,
+                onRetry: () =>
+                    ref.read(studentsNotifierProvider.notifier).refresh(),
               ),
               data: (students) {
                 if (students.isEmpty) {

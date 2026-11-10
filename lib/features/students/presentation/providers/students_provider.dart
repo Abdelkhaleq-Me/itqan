@@ -35,8 +35,11 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() async {
+    final previousState = state;
+    state = const AsyncLoading<List<StudentModel>>().copyWithPrevious(
+      previousState,
+    );
+    final result = await AsyncValue.guard(() async {
       final repository = ref.read(studentsRepositoryProvider);
       final classFilter = ref.read(studentClassFilterProvider);
       final statusFilter = ref.read(studentStatusFilterProvider);
@@ -48,6 +51,12 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
         searchQuery: searchQuery,
       );
     });
+
+    if (result.hasError && previousState.hasValue) {
+      state = AsyncData(previousState.requireValue);
+    } else {
+      state = result;
+    }
   }
 
   Future<StudentModel> createStudent(StudentModel student) async {

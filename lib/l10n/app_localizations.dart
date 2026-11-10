@@ -256,6 +256,42 @@ abstract class AppLocalizations {
   /// **'تعذّر الاتصال بالخادم. يرجى التحقق من اتصال الإنترنت وإعادة المحاولة.'**
   String get errorConnection;
 
+  /// رسالة انقطاع الاتصال بالإنترنت
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت، يُرجى التحقق من الشبكة'**
+  String get errorNoInternet;
+
+  /// رسالة انتهاء مهلة الخادم
+  ///
+  /// In ar, this message translates to:
+  /// **'استغرق الخادم وقتاً أطول من المعتاد للاستجابة، جارٍ إعادة المحاولة...'**
+  String get errorServerTimeout;
+
+  /// رسالة تعذر الوصول لقاعدة البيانات أو الخادم
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر الوصول إلى الخادم، يُرجى المحاولة لاحقاً'**
+  String get errorDatabaseUnavailable;
+
+  /// نص الشريط العلوي عند انقطاع الإنترنت
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال بالإنترنت (وضع عدم الاتصال)'**
+  String get offlineBannerMessage;
+
+  /// زر إعادة الإرسال الفوري
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال'**
+  String get resendAction;
+
+  /// زر إغلاق الإشعار
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get dismiss;
+
   /// رسالة خطأ عام
   ///
   /// In ar, this message translates to:

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/features/attendance/data/attendance_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
@@ -163,10 +164,8 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         errorMessage: null,
       );
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
-      );
+      final msg = NetworkErrorMapper.toArabicMessage(e);
+      state = state.copyWith(isLoading: false, errorMessage: msg);
     }
   }
 
@@ -274,10 +273,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
 
       return true;
     } catch (e) {
-      final raw = e.toString();
-      final msg = raw.contains('لا يمكن تسجيل تاريخ مستقبلي')
-          ? 'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.'
-          : raw.replaceAll('Exception: ', '');
+      final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isSaving: false, errorMessage: msg);
       return false;
     }
@@ -304,10 +300,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       state = state.copyWith(isSaving: false, isModified: false);
       return true;
     } catch (e) {
-      final raw = e.toString();
-      final msg = raw.contains('لا يمكن تسجيل تاريخ مستقبلي')
-          ? 'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.'
-          : raw.replaceAll('Exception: ', '');
+      final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isSaving: false, errorMessage: msg);
       return false;
     }

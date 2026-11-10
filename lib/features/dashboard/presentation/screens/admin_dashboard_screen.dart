@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/dashboard/domain/models/student_alert_model.dart';
 import 'package:itqan/features/dashboard/presentation/providers/admin_dashboard_provider.dart';
@@ -121,26 +122,11 @@ class AdminDashboardScreen extends ConsumerWidget {
                       child: CircularProgressIndicator(),
                     ),
                   ),
-                  error: (err, _) => Card(
-                    color: Colors.red.shade50,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          Text(
-                            'فشل تحميل المؤشرات: $err',
-                            style: TextStyle(color: Colors.red.shade800),
-                          ),
-                          const SizedBox(height: 8),
-                          FilledButton.tonal(
-                            onPressed: () => ref
-                                .read(adminDashboardProvider.notifier)
-                                .refresh(),
-                            child: Text(l10n.retry),
-                          ),
-                        ],
-                      ),
-                    ),
+                  error: (err, _) => AppErrorView(
+                    error: err,
+                    isCompact: true,
+                    onRetry: () =>
+                        ref.read(adminDashboardProvider.notifier).refresh(),
                   ),
                   data: (dashState) {
                     final m = dashState.metrics;
