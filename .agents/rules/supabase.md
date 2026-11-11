@@ -7,6 +7,9 @@ globs: supabase/**/*.sql, supabase/**/*.ts, lib/core/supabase/**/*.dart
 
 - **Row Level Security (RLS)**: Must be enabled on every table without exception.
   - Teachers can ONLY read and write data for students in their assigned classes (`class_teachers`).
+  - **Student Self-Registration by Teachers**: Teachers can INSERT new students into their own classes provided `status = 'pending_approval'`. They cannot activate, move, or hard-delete students.
+  - **Profile Self-Service**: Users (teachers and admin) can UPDATE their own record in `profiles` (`full_name`, `username`, `phone`, `avatar_url`, `bio`). Modifying `role` or `is_active` must be strictly forbidden via trigger `guard_profile_update()`.
+  - **Storage (Avatars)**: The `avatars` bucket must enforce RLS ensuring users can only upload and modify avatars within their own user folder (`avatars/{user_id}/*`).
   - Teachers have an edit window (default 3 days) for their own attendance and recitation records.
   - Admins (Director) have unrestricted access.
   - **Testing Requirement**: Every new RLS policy MUST have corresponding automated test scenarios in `supabase/tests/`.

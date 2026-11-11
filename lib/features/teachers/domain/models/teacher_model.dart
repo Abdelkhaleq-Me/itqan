@@ -27,6 +27,9 @@ class TeacherModel {
   final String fullName;
   final String username;
   final String? phone;
+  final String? avatarUrl;
+  final String? bio;
+  final String? whatsapp;
   final bool isActive;
   final bool mustChangePassword;
   final DateTime? createdAt;
@@ -37,6 +40,9 @@ class TeacherModel {
     required this.fullName,
     required this.username,
     this.phone,
+    this.avatarUrl,
+    this.bio,
+    this.whatsapp,
     this.isActive = true,
     this.mustChangePassword = true,
     this.createdAt,
@@ -65,6 +71,9 @@ class TeacherModel {
       fullName: json['full_name']?.toString() ?? '',
       username: json['username']?.toString() ?? '',
       phone: json['phone']?.toString(),
+      avatarUrl: json['avatar_url']?.toString(),
+      bio: json['bio']?.toString(),
+      whatsapp: json['whatsapp']?.toString(),
       isActive: json['is_active'] as bool? ?? true,
       mustChangePassword: json['must_change_password'] as bool? ?? true,
       createdAt: json['created_at'] != null
@@ -79,6 +88,9 @@ class TeacherModel {
     String? fullName,
     String? username,
     String? phone,
+    String? avatarUrl,
+    String? bio,
+    String? whatsapp,
     bool? isActive,
     bool? mustChangePassword,
     DateTime? createdAt,
@@ -89,6 +101,9 @@ class TeacherModel {
       fullName: fullName ?? this.fullName,
       username: username ?? this.username,
       phone: phone ?? this.phone,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      bio: bio ?? this.bio,
+      whatsapp: whatsapp ?? this.whatsapp,
       isActive: isActive ?? this.isActive,
       mustChangePassword: mustChangePassword ?? this.mustChangePassword,
       createdAt: createdAt ?? this.createdAt,

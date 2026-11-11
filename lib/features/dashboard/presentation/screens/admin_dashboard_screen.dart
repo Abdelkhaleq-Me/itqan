@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/avatar.dart';
 import 'package:itqan/core/design_system/widgets/section_header.dart';
@@ -547,6 +548,7 @@ class AdminDashboardScreen extends ConsumerWidget {
           ),
         ),
       ),
+      bottomNavigationBar: const AppBottomNavBar(currentRoute: AppRoutes.admin),
     );
   }
 

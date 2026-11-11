@@ -2,9 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/app/router/app_routes.dart';
+import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
+import 'package:itqan/core/design_system/widgets/app_card.dart';
+import 'package:itqan/core/design_system/widgets/app_top_bar.dart';
+import 'package:itqan/core/design_system/widgets/attendance_chip.dart';
+import 'package:itqan/core/design_system/widgets/empty_state.dart';
+import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
-import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
@@ -104,7 +110,10 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             child: Text(l10n.cancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l10n.deleteAttendance),
           ),
@@ -119,27 +128,14 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
 
       if (mounted) {
         if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Row(
-                children: [
-                  const Icon(Icons.check_circle_rounded, color: Colors.white),
-                  const SizedBox(width: 8),
-                  Text(l10n.attendanceDeletedSuccess),
-                ],
-              ),
-              backgroundColor: AppTheme.primaryGreen,
-            ),
+          AppSnackBar.showSuccess(
+            context,
+            message: l10n.attendanceDeletedSuccess,
           );
         } else {
           final error = ref.read(attendanceProvider).errorMessage;
           if (error != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(error),
-                backgroundColor: Colors.red.shade700,
-              ),
-            );
+            AppSnackBar.showTopError(context, message: error);
           }
         }
       }
@@ -159,7 +155,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(
           '${l10n.attendanceNoteDialogTitle}: $studentName',
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: AppTypography.titleMedium.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
         ),
         content: TextField(
           controller: controller,
@@ -190,6 +188,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final attendanceState = ref.watch(attendanceProvider);
     final classesState = ref.watch(classesNotifierProvider);
@@ -198,19 +199,19 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final dateFormat = DateFormat('EEEE d MMMM yyyy', 'ar');
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.attendanceTitle),
+      appBar: AppTopBar(
+        title: l10n.attendanceTitle,
         actions: [
           // "All Present" Action Button
           if (attendanceState.isEditable && attendanceState.students.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsetsDirectional.only(end: 8),
               child: FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.secondaryGreen.withValues(
-                    alpha: 0.15,
+                  backgroundColor: colorScheme.primary.withValues(
+                    alpha: isDark ? 0.25 : 0.12,
                   ),
-                  foregroundColor: AppTheme.primaryGreenDark,
+                  foregroundColor: colorScheme.primary,
                   minimumSize: const Size(48, 40),
                 ),
                 onPressed: () {
@@ -232,16 +233,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
             // Class Selector & Date Navigation Bar
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
+              color: colorScheme.surfaceContainer,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -310,25 +302,27 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.surfaceWarm,
+                              color: colorScheme.surface,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey.shade300),
+                              border: Border.all(
+                                color: colorScheme.outlineVariant,
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.calendar_today_rounded,
                                   size: 18,
-                                  color: AppTheme.primaryGreen,
+                                  color: colorScheme.primary,
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
                                     dateFormat.format(attendanceState.date),
-                                    style: const TextStyle(
+                                    style: AppTypography.titleMedium.copyWith(
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 14,
+                                      color: colorScheme.onSurface,
                                     ),
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -356,7 +350,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                               .read(attendanceProvider.notifier)
                               .changeDate(DateTime.now());
                         },
-                        child: Text(l10n.todayButton),
+                        child: Text(
+                          l10n.todayButton,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.primary,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -370,16 +370,24 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
+                        color: isDark
+                            ? const Color(0xFF332005)
+                            : Colors.amber.shade50,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.amber.shade400),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFFFFB74D).withValues(alpha: 0.3)
+                              : Colors.amber.shade400,
+                        ),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             Icons.lock_clock_rounded,
                             size: 18,
-                            color: Colors.amber.shade900,
+                            color: isDark
+                                ? const Color(0xFFFFB74D)
+                                : Colors.amber.shade900,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -390,7 +398,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.amber.shade900,
+                                color: isDark
+                                    ? const Color(0xFFFFCC80)
+                                    : Colors.amber.shade900,
                               ),
                             ),
                           ),
@@ -408,40 +418,64 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                   horizontal: 16,
                   vertical: 8,
                 ),
-                color: Colors.grey.shade100,
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.5,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     _SummaryChip(
                       label: l10n.attendanceStatusPresent,
                       count: attendanceState.summary.present,
-                      color: AttendanceStatus.present.color,
-                      backgroundColor: AttendanceStatus.present.backgroundColor,
+                      color: isDark
+                          ? const Color(0xFF81C784)
+                          : AppColors.present,
+                      backgroundColor: isDark
+                          ? AppColors.presentDarkContainer
+                          : AppColors.presentLight,
                     ),
                     _SummaryChip(
                       label: l10n.attendanceStatusAbsent,
                       count: attendanceState.summary.absent,
-                      color: AttendanceStatus.absent.color,
-                      backgroundColor: AttendanceStatus.absent.backgroundColor,
+                      color: isDark
+                          ? const Color(0xFFEF5350)
+                          : AppColors.absent,
+                      backgroundColor: isDark
+                          ? AppColors.absentDarkContainer
+                          : AppColors.absentLight,
                     ),
                     _SummaryChip(
                       label: l10n.attendanceStatusLate,
                       count: attendanceState.summary.late,
-                      color: AttendanceStatus.late.color,
-                      backgroundColor: AttendanceStatus.late.backgroundColor,
+                      color: isDark ? const Color(0xFFFFB74D) : AppColors.late,
+                      backgroundColor: isDark
+                          ? AppColors.lateDarkContainer
+                          : AppColors.lateLight,
                     ),
                     _SummaryChip(
                       label: l10n.attendanceStatusExcused,
                       count: attendanceState.summary.excused,
-                      color: AttendanceStatus.excused.color,
-                      backgroundColor: AttendanceStatus.excused.backgroundColor,
+                      color: isDark
+                          ? const Color(0xFF64B5F6)
+                          : AppColors.excused,
+                      backgroundColor: isDark
+                          ? AppColors.excusedDarkContainer
+                          : AppColors.excusedLight,
                     ),
                   ],
                 ),
               ),
 
             // Content Area
-            Expanded(child: _buildContent(context, l10n, attendanceState)),
+            Expanded(
+              child: _buildContent(
+                context,
+                l10n,
+                attendanceState,
+                colorScheme,
+                isDark,
+              ),
+            ),
 
             // Sticky Bottom Save Bar
             if (attendanceState.isEditable &&
@@ -449,10 +483,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: colorScheme.surface,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.3 : 0.08,
+                      ),
                       blurRadius: 8,
                       offset: const Offset(0, -2),
                     ),
@@ -460,8 +496,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 ),
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryGreen,
-                    minimumSize: const Size(double.infinity, 52),
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    minimumSize: const Size(
+                      double.infinity,
+                      AppTouchTargets.primaryTarget,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -493,6 +533,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           ],
         ),
       ),
+      bottomNavigationBar: const AppBottomNavBar(
+        currentRoute: AppRoutes.attendance,
+      ),
     );
   }
 
@@ -500,35 +543,22 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     BuildContext context,
     AppLocalizations l10n,
     AttendanceState state,
+    ColorScheme colorScheme,
+    bool isDark,
   ) {
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (state.errorMessage != null && state.students.isEmpty) {
-      return AppErrorView(message: state.errorMessage, onRetry: _loadData);
+      return ErrorState(message: state.errorMessage!, onRetry: _loadData);
     }
 
     if (state.students.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.people_outline_rounded,
-                size: 64,
-                color: Colors.grey.shade400,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.noStudentsInClass,
-                style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
-              ),
-            ],
-          ),
-        ),
+      return EmptyState(
+        icon: Icons.people_outline_rounded,
+        title: l10n.noStudentsInClass,
+        subtitle: 'لم يتم تعيين أي طلبة لهذه الحلقة بعد',
       );
     }
 
@@ -541,174 +571,113 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         final status = state.statuses[student.id] ?? AttendanceStatus.present;
         final note = state.notes[student.id];
 
-        return Card(
-          elevation: 0.5,
-          margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(
-              color: status == AttendanceStatus.absent
-                  ? Colors.red.shade200
-                  : Colors.grey.shade200,
-              width: status == AttendanceStatus.absent ? 1.5 : 1,
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                // Student Order / Number
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppTheme.surfaceWarm,
-                    borderRadius: BorderRadius.circular(8),
+        return AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              // Student Order / Number
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: colorScheme.surfaceContainerHighest,
+                child: Text(
+                  '${index + 1}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  child: Text(
-                    '${index + 1}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
-                      color: Colors.grey.shade800,
+                ),
+              ),
+              const SizedBox(width: 12),
+
+              // Student Name & Optional Note
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      student.fullName,
+                      style: AppTypography.titleMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                // Student Name & Optional Note
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        student.fullName,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryGreenDark,
-                        ),
-                      ),
-                      if (note != null && note.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.note_rounded,
-                              size: 14,
-                              color: Colors.grey.shade600,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                note,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey.shade700,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-
-                // Note Action Button (>= 48dp)
-                IconButton(
-                  iconSize: 22,
-                  tooltip: note != null && note.isNotEmpty
-                      ? l10n.editNote
-                      : l10n.addNote,
-                  icon: Icon(
-                    note != null && note.isNotEmpty
-                        ? Icons.edit_note_rounded
-                        : Icons.note_add_outlined,
-                    color: note != null && note.isNotEmpty
-                        ? AppTheme.primaryGreen
-                        : Colors.grey.shade500,
-                  ),
-                  onPressed: state.isEditable
-                      ? () =>
-                            _showNoteDialog(student.id, student.fullName, note)
-                      : null,
-                ),
-
-                // Delete Attendance Entry (inside edit window)
-                if (state.existingRecordIds.containsKey(student.id))
-                  IconButton(
-                    iconSize: 22,
-                    tooltip: l10n.deleteAttendance,
-                    icon: Icon(
-                      Icons.delete_outline_rounded,
-                      color: Colors.red.shade400,
-                    ),
-                    onPressed: state.isEditable
-                        ? () => _confirmDeleteAttendance(
-                            student.id,
-                            student.fullName,
-                          )
-                        : null,
-                  ),
-                const SizedBox(width: 6),
-
-                // ONE-TAP STATUS TOGGLE BUTTON (>= 48x48 dp)
-                Semantics(
-                  button: true,
-                  label: '${student.fullName}: ${status.labelAr}',
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: state.isEditable
-                        ? () {
-                            HapticFeedback.lightImpact();
-                            ref
-                                .read(attendanceProvider.notifier)
-                                .toggleStatus(student.id);
-                          }
-                        : null,
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 104,
-                        minHeight: 48,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: status.backgroundColor,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: status.color.withValues(alpha: 0.5),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                    if (note != null && note.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Row(
                         children: [
-                          Icon(status.icon, size: 20, color: status.color),
-                          const SizedBox(width: 8),
-                          Text(
-                            status.labelAr,
-                            style: TextStyle(
-                              color: status.color,
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
+                          Icon(
+                            Icons.note_rounded,
+                            size: 14,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              note,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                                fontStyle: FontStyle.italic,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
+                    ],
+                  ],
                 ),
-              ],
-            ),
+              ),
+
+              // Note Action Button (>= 48dp)
+              IconButton(
+                iconSize: 22,
+                tooltip: note != null && note.isNotEmpty
+                    ? l10n.editNote
+                    : l10n.addNote,
+                icon: Icon(
+                  note != null && note.isNotEmpty
+                      ? Icons.edit_note_rounded
+                      : Icons.note_add_outlined,
+                  color: note != null && note.isNotEmpty
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
+                onPressed: state.isEditable
+                    ? () => _showNoteDialog(student.id, student.fullName, note)
+                    : null,
+              ),
+
+              // Delete Attendance Entry (inside edit window)
+              if (state.existingRecordIds.containsKey(student.id))
+                IconButton(
+                  iconSize: 22,
+                  tooltip: l10n.deleteAttendance,
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.danger,
+                  ),
+                  onPressed: state.isEditable
+                      ? () => _confirmDeleteAttendance(
+                          student.id,
+                          student.fullName,
+                        )
+                      : null,
+                ),
+              const SizedBox(width: 6),
+
+              // ONE-TAP STATUS TOGGLE BUTTON (AttendanceChip >= 48dp)
+              AttendanceChip(
+                status: status,
+                isEditable: state.isEditable,
+                onStatusChanged: (newStatus) {
+                  ref
+                      .read(attendanceProvider.notifier)
+                      .toggleStatus(student.id);
+                },
+              ),
+            ],
           ),
         );
       },

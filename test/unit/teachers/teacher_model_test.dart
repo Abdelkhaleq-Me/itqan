@@ -9,6 +9,9 @@ void main() {
         'full_name': 'الشيخ عثمان',
         'username': 'othman',
         'phone': '0555123456',
+        'avatar_url': 'https://example.com/avatar.jpg',
+        'bio': 'معلم القرآن الكريم',
+        'whatsapp': '0555112233',
         'is_active': true,
         'must_change_password': false,
         'created_at': '2026-11-10T00:00:00.000Z',
@@ -30,6 +33,9 @@ void main() {
       expect(model.fullName, 'الشيخ عثمان');
       expect(model.username, 'othman');
       expect(model.phone, '0555123456');
+      expect(model.avatarUrl, 'https://example.com/avatar.jpg');
+      expect(model.bio, 'معلم القرآن الكريم');
+      expect(model.whatsapp, '0555112233');
       expect(model.isActive, true);
       expect(model.mustChangePassword, false);
       expect(model.assignedClasses.length, 2);

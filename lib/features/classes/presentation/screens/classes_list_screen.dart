@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/app_search_field.dart';
 import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
@@ -148,6 +150,9 @@ class ClassesListScreen extends ConsumerWidget {
           l10n.addClass,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
+      ),
+      bottomNavigationBar: const AppBottomNavBar(
+        currentRoute: AppRoutes.adminClasses,
       ),
     );
   }

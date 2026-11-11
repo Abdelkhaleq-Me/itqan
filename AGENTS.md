@@ -15,7 +15,8 @@
 ## Critical Rules
 - **Arabic & RTL:** Arabic only, RTL default. All user-facing strings must go into `lib/l10n/app_ar.arb`.
 - **Architectural Boundary:** UI never calls Supabase directly: `Widget -> Riverpod Provider -> Repository -> Supabase Client`.
-- **Client Payload Integrity:** The client never sends `class_id` or `recorded_by`. These must be derived or auto-populated server-side.
+- **Client Payload Integrity:** For attendance and recitations, the client never sends `class_id` or `recorded_by` (derived server-side). When teachers register a new student, `class_id` is validated via `teaches_class(class_id)` and status is forced to `pending_approval`.
+- **Profile & Account Self-Service:** Teachers and admin can update their own profile details (full_name, username, phone, avatar, bio) and change their passwords. Modifying `role` or `is_active` remains strictly prohibited and guarded at DB level.
 - **SQL Functions & RPCs:** Every new SQL function must: `set search_path = public; revoke all from public, anon; grant execute to authenticated explicitly`.
 - **Security Mode of RPCs:** Read RPCs are `SECURITY INVOKER`. Any `SECURITY DEFINER` function must check `auth.uid()` / `is_admin()` and document why.
 - **Security & Secrets:** Never put `service_role` / secret keys in the app code, assets, or repository. Only publishable anon keys via `--dart-define-from-file=env.json`.

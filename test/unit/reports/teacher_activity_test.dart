@@ -1,0 +1,100 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:itqan/features/reports/domain/models/teacher_activity_model.dart';
+import 'package:itqan/features/reports/presentation/providers/teacher_activity_provider.dart';
+
+void main() {
+  group('calculateExpectedSchoolDays', () {
+    test('calculates correct days for standard week (Sun-Thu, 0..4)', () {
+      // 2026-11-08 is Sunday (weekday=7, pgDay=0)
+      // 2026-11-14 is Saturday (weekday=6, pgDay=6)
+      // Days in range: Sun(0), Mon(1), Tue(2), Wed(3), Thu(4), Fri(5), Sat(6) => 5 school days
+      final from = DateTime(2026, 11, 8);
+      final to = DateTime(2026, 11, 14);
+
+      final days = calculateExpectedSchoolDays(
+        fromDate: from,
+        toDate: to,
+        schoolDays: [0, 1, 2, 3, 4],
+      );
+
+      expect(days, 5);
+    });
+
+    test('calculates single day when school day matches', () {
+      final sun = DateTime(2026, 11, 8); // Sunday = 0
+      final days = calculateExpectedSchoolDays(
+        fromDate: sun,
+        toDate: sun,
+        schoolDays: [0, 1, 2, 3, 4],
+      );
+      expect(days, 1);
+
+      final fri = DateTime(2026, 11, 13); // Friday = 5
+      final friDays = calculateExpectedSchoolDays(
+        fromDate: fri,
+        toDate: fri,
+        schoolDays: [0, 1, 2, 3, 4],
+      );
+      expect(friDays, 0);
+    });
+  });
+
+  group('TeacherActivityModel & Status', () {
+    test('parses from valid Map', () {
+      final map = {
+        'teacher_id': '00000000-0000-0000-0000-000000000002',
+        'full_name': 'الأستاذ عبد الرحمن',
+        'assigned_classes': ['حلقة النور', 'حلقة الفرقان'],
+        'days_attendance_recorded': 5,
+        'recitations_recorded': 25,
+        'last_active_date': '2026-11-10',
+      };
+
+      final model = TeacherActivityModel.fromMap(map);
+      expect(model.teacherId, '00000000-0000-0000-0000-000000000002');
+      expect(model.fullName, 'الأستاذ عبد الرحمن');
+      expect(model.assignedClasses, ['حلقة النور', 'حلقة الفرقان']);
+      expect(model.daysAttendanceRecorded, 5);
+      expect(model.recitationsRecorded, 25);
+      expect(model.lastActiveDate, DateTime(2026, 11, 10));
+    });
+
+    test('calculates regular status when ratio >= 0.8', () {
+      const model = TeacherActivityModel(
+        teacherId: 't1',
+        fullName: 'أحمد',
+        assignedClasses: ['حلقة 1'],
+        daysAttendanceRecorded: 4,
+        recitationsRecorded: 15,
+      );
+
+      // 4 out of 5 = 80% => regular
+      expect(model.calculateStatus(5), TeacherActivityStatus.regular);
+    });
+
+    test('calculates delayed status when 0 < days < 80%', () {
+      const model = TeacherActivityModel(
+        teacherId: 't1',
+        fullName: 'أحمد',
+        assignedClasses: ['حلقة 1'],
+        daysAttendanceRecorded: 2,
+        recitationsRecorded: 5,
+      );
+
+      // 2 out of 5 = 40% => delayed
+      expect(model.calculateStatus(5), TeacherActivityStatus.delayed);
+    });
+
+    test('calculates inactive status when days == 0', () {
+      const model = TeacherActivityModel(
+        teacherId: 't1',
+        fullName: 'أحمد',
+        assignedClasses: [],
+        daysAttendanceRecorded: 0,
+        recitationsRecorded: 0,
+      );
+
+      expect(model.calculateStatus(5), TeacherActivityStatus.inactive);
+    });
+  });
+}

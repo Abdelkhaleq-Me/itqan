@@ -19,7 +19,13 @@ final studentSearchQueryProvider = StateProvider<String>((ref) => '');
 /// Set of selected student IDs for bulk operations
 final selectedStudentIdsProvider = StateProvider<Set<String>>((ref) => {});
 
+/// Pagination indicators for students list
+final studentsHasMoreProvider = StateProvider<bool>((ref) => true);
+final studentsLoadingMoreProvider = StateProvider<bool>((ref) => false);
+
 class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
+  static const int pageSize = 25;
+
   @override
   FutureOr<List<StudentModel>> build() async {
     final repository = ref.watch(studentsRepositoryProvider);
@@ -27,11 +33,54 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
     final statusFilter = ref.watch(studentStatusFilterProvider);
     final searchQuery = ref.watch(studentSearchQueryProvider);
 
-    return repository.fetchStudents(
+    final initialList = await repository.fetchStudents(
       classId: classFilter,
       status: statusFilter,
       searchQuery: searchQuery,
+      limit: pageSize,
+      offset: 0,
     );
+
+    Future.microtask(() {
+      ref.read(studentsHasMoreProvider.notifier).state =
+          initialList.length == pageSize;
+      ref.read(studentsLoadingMoreProvider.notifier).state = false;
+    });
+
+    return initialList;
+  }
+
+  Future<void> loadMore() async {
+    final current = state.valueOrNull;
+    final hasMore = ref.read(studentsHasMoreProvider);
+    final isLoadingMore = ref.read(studentsLoadingMoreProvider);
+
+    if (current == null || !hasMore || isLoadingMore) return;
+
+    ref.read(studentsLoadingMoreProvider.notifier).state = true;
+
+    try {
+      final repository = ref.read(studentsRepositoryProvider);
+      final classFilter = ref.read(studentClassFilterProvider);
+      final statusFilter = ref.read(studentStatusFilterProvider);
+      final searchQuery = ref.read(studentSearchQueryProvider);
+
+      final nextList = await repository.fetchStudents(
+        classId: classFilter,
+        status: statusFilter,
+        searchQuery: searchQuery,
+        limit: pageSize,
+        offset: current.length,
+      );
+
+      ref.read(studentsHasMoreProvider.notifier).state =
+          nextList.length == pageSize;
+      state = AsyncData([...current, ...nextList]);
+    } catch (_) {
+      // Ignore error to keep existing data
+    } finally {
+      ref.read(studentsLoadingMoreProvider.notifier).state = false;
+    }
   }
 
   Future<void> refresh() async {
@@ -45,11 +94,18 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
       final statusFilter = ref.read(studentStatusFilterProvider);
       final searchQuery = ref.read(studentSearchQueryProvider);
 
-      return repository.fetchStudents(
+      final list = await repository.fetchStudents(
         classId: classFilter,
         status: statusFilter,
         searchQuery: searchQuery,
+        limit: pageSize,
+        offset: 0,
       );
+
+      ref.read(studentsHasMoreProvider.notifier).state =
+          list.length == pageSize;
+      ref.read(studentsLoadingMoreProvider.notifier).state = false;
+      return list;
     });
 
     if (result.hasError && previousState.hasValue) {
@@ -130,3 +186,41 @@ final studentsNotifierProvider =
     AsyncNotifierProvider<StudentsNotifier, List<StudentModel>>(
       StudentsNotifier.new,
     );
+
+class PendingStudentsNotifier
+    extends AutoDisposeAsyncNotifier<List<StudentModel>> {
+  @override
+  FutureOr<List<StudentModel>> build() async {
+    final repo = ref.watch(studentsRepositoryProvider);
+    return repo.fetchPendingStudents();
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncValue.loading();
+    state = await AsyncValue.guard(
+      () => ref.read(studentsRepositoryProvider).fetchPendingStudents(),
+    );
+  }
+
+  Future<void> approveStudent(String studentId) async {
+    await ref
+        .read(studentsRepositoryProvider)
+        .approveStudentRegistration(studentId: studentId, action: 'approve');
+    await refresh();
+    ref.invalidate(studentsNotifierProvider);
+  }
+
+  Future<void> rejectStudent(String studentId) async {
+    await ref
+        .read(studentsRepositoryProvider)
+        .approveStudentRegistration(studentId: studentId, action: 'reject');
+    await refresh();
+    ref.invalidate(studentsNotifierProvider);
+  }
+}
+
+final pendingStudentsProvider =
+    AutoDisposeAsyncNotifierProvider<
+      PendingStudentsNotifier,
+      List<StudentModel>
+    >(PendingStudentsNotifier.new);

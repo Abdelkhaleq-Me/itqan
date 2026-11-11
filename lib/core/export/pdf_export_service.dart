@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/reports/domain/models/attendance_matrix_model.dart';
 import 'package:itqan/features/reports/domain/models/period_summary_model.dart';
+import 'package:itqan/features/reports/domain/models/teacher_activity_model.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -236,5 +237,86 @@ class PdfExportService {
         ],
       ),
     );
+  }
+
+  /// Generates a styled A4 PDF document for Teacher Activity Report.
+  static Future<Uint8List> generateTeacherActivityPdf({
+    required List<TeacherActivityModel> teachers,
+    required int expectedSchoolDays,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String schoolName = 'المدرسة القرآنية',
+  }) async {
+    await _loadFonts();
+    final doc = pw.Document();
+
+    doc.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4,
+        textDirection: pw.TextDirection.rtl,
+        theme: pw.ThemeData.withFont(base: _fontRegular, bold: _fontBold),
+        header: (context) => _buildHeader(
+          schoolName,
+          'تقرير نشاط وانضباط المعلمين (${DatePeriodHelper.formatDateRange(fromDate, toDate)})',
+        ),
+        build: (context) {
+          return [
+            pw.SizedBox(height: 12),
+            pw.TableHelper.fromTextArray(
+              border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
+              headerStyle: pw.TextStyle(
+                fontWeight: pw.FontWeight.bold,
+                fontSize: 10,
+                color: PdfColors.white,
+              ),
+              headerDecoration: const pw.BoxDecoration(
+                color: PdfColor.fromInt(0xFF1E5631),
+              ),
+              cellAlignment: pw.Alignment.center,
+              cellStyle: const pw.TextStyle(fontSize: 9),
+              headers: [
+                'اسم المعلم',
+                'الطبقات المسندة',
+                'أيام الحضور',
+                'أيام الدوام',
+                'نسبة الانتظام',
+                'التسميعات',
+                'الحالة',
+                'آخر نشاط',
+              ],
+              data: teachers.map((t) {
+                final status = t.calculateStatus(expectedSchoolDays);
+                final statusText = switch (status) {
+                  TeacherActivityStatus.regular => 'منتظم',
+                  TeacherActivityStatus.delayed => 'متأخر',
+                  TeacherActivityStatus.inactive => 'منقطع',
+                };
+
+                final rateText = expectedSchoolDays > 0
+                    ? '${((t.daysAttendanceRecorded / expectedSchoolDays) * 100).toStringAsFixed(0)}%'
+                    : '0%';
+
+                final lastActiveStr = t.lastActiveDate != null
+                    ? DatePeriodHelper.toIsoDate(t.lastActiveDate!)
+                    : '—';
+
+                return [
+                  t.fullName,
+                  t.assignedClasses.join('، '),
+                  t.daysAttendanceRecorded.toString(),
+                  expectedSchoolDays.toString(),
+                  rateText,
+                  t.recitationsRecorded.toString(),
+                  statusText,
+                  lastActiveStr,
+                ];
+              }).toList(),
+            ),
+          ];
+        },
+      ),
+    );
+
+    return doc.save();
   }
 }

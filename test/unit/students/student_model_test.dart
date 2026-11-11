@@ -6,6 +6,10 @@ void main() {
   group('StudentStatus', () {
     test('parses correctly from strings', () {
       expect(StudentStatus.fromString('active'), StudentStatus.active);
+      expect(
+        StudentStatus.fromString('pending_approval'),
+        StudentStatus.pendingApproval,
+      );
       expect(StudentStatus.fromString('paused'), StudentStatus.paused);
       expect(StudentStatus.fromString('graduated'), StudentStatus.graduated);
       expect(StudentStatus.fromString('left'), StudentStatus.left);

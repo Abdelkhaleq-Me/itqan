@@ -1,5 +1,6 @@
 enum StudentStatus {
   active('active', 'نشط'),
+  pendingApproval('pending_approval', 'بانتظار الاعتماد'),
   paused('paused', 'منقطع مؤقتاً'),
   graduated('graduated', 'متخرج'),
   left('left', 'مغادر');

@@ -30,6 +30,13 @@ abstract class StudentsRepository {
   });
 
   Future<int> bulkImportStudents(List<Map<String, dynamic>> studentsData);
+
+  Future<List<StudentModel>> fetchPendingStudents();
+
+  Future<void> approveStudentRegistration({
+    required String studentId,
+    required String action,
+  });
 }
 
 class SupabaseStudentsRepository implements StudentsRepository {
@@ -214,6 +221,45 @@ class SupabaseStudentsRepository implements StudentsRepository {
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل استيراد بيانات الطلبة');
+    }
+  }
+
+  @override
+  Future<List<StudentModel>> fetchPendingStudents() async {
+    try {
+      final response = await _client
+          .from('students')
+          .select(_selectQuery)
+          .eq('status', StudentStatus.pendingApproval.value)
+          .order('created_at', ascending: false);
+
+      final rawList = response as List<dynamic>;
+      return rawList
+          .map((item) => StudentModel.fromJson(item as Map<String, dynamic>))
+          .toList();
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      if (e is Exception) rethrow;
+      throw Exception('فشل جلب طلبات تسجيل الطلبة المعلقة');
+    }
+  }
+
+  @override
+  Future<void> approveStudentRegistration({
+    required String studentId,
+    required String action,
+  }) async {
+    try {
+      await _client.rpc(
+        'approve_student_registration',
+        params: {'p_student_id': studentId, 'p_action': action},
+      );
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      if (e is Exception) rethrow;
+      throw Exception('فشل معالجة طلب تسجيل التلميذ');
     }
   }
 }

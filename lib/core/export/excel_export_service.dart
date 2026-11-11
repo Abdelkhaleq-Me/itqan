@@ -2,6 +2,7 @@ import 'package:excel/excel.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/reports/domain/models/attendance_matrix_model.dart';
 import 'package:itqan/features/reports/domain/models/period_summary_model.dart';
+import 'package:itqan/features/reports/domain/models/teacher_activity_model.dart';
 
 class ExcelExportService {
   /// Exports Period Summary to Excel bytes.
@@ -321,6 +322,137 @@ class ExcelExportService {
           )
           .value = TextCellValue(
         '${s.attendanceRate.toStringAsFixed(0)}%',
+      );
+      rowIndex++;
+    }
+
+    return excel.save() ?? [];
+  }
+
+  /// Exports Teacher Activity report to Excel.
+  static List<int> exportTeacherActivity({
+    required List<TeacherActivityModel> teachers,
+    required int expectedSchoolDays,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String schoolName = 'المدرسة القرآنية',
+  }) {
+    final excel = Excel.createExcel();
+    final defaultSheet = excel.getDefaultSheet();
+    if (defaultSheet != null) {
+      excel.delete(defaultSheet);
+    }
+
+    final sheet = excel['نشاط المعلمين'];
+    sheet.isRTL = true;
+
+    int rowIndex = 0;
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+        .value = TextCellValue(
+      schoolName,
+    );
+    rowIndex++;
+
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
+        .value = TextCellValue(
+      'تقرير نشاط وانضباط المعلمين (${DatePeriodHelper.formatDateRange(fromDate, toDate)})',
+    );
+    rowIndex += 2;
+
+    final headers = [
+      'اسم المعلم',
+      'الطبقات المسندة',
+      'أيام الحضور المسجلة',
+      'إجمالي أيام الدوام',
+      'نسبة الانتظام',
+      'إجمالي التسميعات',
+      'الحالة',
+      'آخر نشاط',
+    ];
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: rowIndex))
+          .value = TextCellValue(
+        headers[i],
+      );
+    }
+    rowIndex++;
+
+    for (final t in teachers) {
+      final status = t.calculateStatus(expectedSchoolDays);
+      final statusText = switch (status) {
+        TeacherActivityStatus.regular => 'منتظم',
+        TeacherActivityStatus.delayed => 'متأخر في الحضور',
+        TeacherActivityStatus.inactive => 'منقطع',
+      };
+
+      final rateText = expectedSchoolDays > 0
+          ? '${((t.daysAttendanceRecorded / expectedSchoolDays) * 100).toStringAsFixed(0)}%'
+          : '0%';
+
+      final lastActiveStr = t.lastActiveDate != null
+          ? DatePeriodHelper.toIsoDate(t.lastActiveDate!)
+          : 'لا يوجد';
+
+      int col = 0;
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = TextCellValue(
+        t.fullName,
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = TextCellValue(
+        t.assignedClasses.join('، '),
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = IntCellValue(
+        t.daysAttendanceRecorded,
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = IntCellValue(
+        expectedSchoolDays,
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = TextCellValue(
+        rateText,
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = IntCellValue(
+        t.recitationsRecorded,
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = TextCellValue(
+        statusText,
+      );
+      sheet
+          .cell(
+            CellIndex.indexByColumnRow(columnIndex: col++, rowIndex: rowIndex),
+          )
+          .value = TextCellValue(
+        lastActiveStr,
       );
       rowIndex++;
     }

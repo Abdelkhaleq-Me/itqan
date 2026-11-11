@@ -62,6 +62,15 @@ class AppSnackBar {
     );
   }
 
+  /// Displays an RTL floating SnackBar positioned at the top of the screen without retry action.
+  static void showTopError(
+    BuildContext context, {
+    required String message,
+    Duration duration = const Duration(seconds: 5),
+  }) {
+    showTopErrorWithRetry(context, message: message, duration: duration);
+  }
+
   /// Displays standard success SnackBar.
   static void showSuccess(
     BuildContext context, {

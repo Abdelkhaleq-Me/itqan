@@ -1,0 +1,373 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/features/classes/domain/models/class_model.dart';
+import 'package:itqan/features/students/domain/models/student_model.dart';
+import 'package:itqan/features/students/domain/models/student_status.dart';
+import 'package:itqan/features/students/presentation/providers/students_provider.dart';
+import 'package:itqan/l10n/app_localizations.dart';
+
+class TeacherStudentRegistrationDialog extends ConsumerStatefulWidget {
+  final ClassModel assignedClass;
+
+  const TeacherStudentRegistrationDialog({
+    super.key,
+    required this.assignedClass,
+  });
+
+  static Future<bool?> show(
+    BuildContext context, {
+    required ClassModel assignedClass,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) =>
+          TeacherStudentRegistrationDialog(assignedClass: assignedClass),
+    );
+  }
+
+  @override
+  ConsumerState<TeacherStudentRegistrationDialog> createState() =>
+      _TeacherStudentRegistrationDialogState();
+}
+
+class _TeacherStudentRegistrationDialogState
+    extends ConsumerState<TeacherStudentRegistrationDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController;
+  late final TextEditingController _guardianNameController;
+  late final TextEditingController _guardianPhoneController;
+  late final TextEditingController _notesController;
+
+  DateTime? _birthDate;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _guardianNameController = TextEditingController();
+    _guardianPhoneController = TextEditingController();
+    _notesController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _guardianNameController.dispose();
+    _guardianPhoneController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 10, 1, 1),
+      firstDate: DateTime(now.year - 90, 1, 1),
+      lastDate: now,
+    );
+    if (picked != null) {
+      setState(() => _birthDate = picked);
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isSubmitting = true);
+    final l10n = AppLocalizations.of(context)!;
+
+    final student = StudentModel(
+      id: '',
+      fullName: _nameController.text.trim(),
+      birthDate: _birthDate,
+      guardianName: _guardianNameController.text.trim().isEmpty
+          ? null
+          : _guardianNameController.text.trim(),
+      guardianPhone: _guardianPhoneController.text.trim().isEmpty
+          ? null
+          : _guardianPhoneController.text.trim(),
+      classId: widget.assignedClass.id,
+      status: StudentStatus.pendingApproval,
+      notes: _notesController.text.trim().isEmpty
+          ? null
+          : _notesController.text.trim(),
+    );
+
+    try {
+      await ref.read(studentsNotifierProvider.notifier).createStudent(student);
+
+      if (mounted) {
+        Navigator.of(context).pop(true);
+        // Show success informative dialog
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                const Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: AppTheme.primaryGreen,
+                  size: 28,
+                ),
+                const SizedBox(width: 10),
+                Text(l10n.registrationSubmittedTitle),
+              ],
+            ),
+            content: Text(
+              l10n.registrationSubmittedMessage,
+              style: const TextStyle(fontSize: 15, height: 1.4),
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryGreen,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(100, 44),
+                ),
+                child: Text(l10n.confirm),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSubmitting = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceAll('Exception: ', '')),
+            backgroundColor: Colors.red.shade700,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final dateFormat = DateFormat('yyyy/MM/dd');
+
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Icon(
+              Icons.person_add_alt_1_rounded,
+              color: AppTheme.primaryGreen,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.registerStudentDialogTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Target class info card (locked)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.grey.shade300),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.class_outlined,
+                      size: 20,
+                      color: AppTheme.primaryGreenDark,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '${l10n.assignedClassLabel}: ',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        widget.assignedClass.name,
+                        style: const TextStyle(
+                          color: AppTheme.primaryGreenDark,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Full Name
+              TextFormField(
+                controller: _nameController,
+                decoration: InputDecoration(
+                  labelText: l10n.studentFullNameLabel,
+                  prefixIcon: const Icon(Icons.person_outline),
+                ),
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return l10n.errorRequiredField;
+                  }
+                  if (val.trim().length < 3) {
+                    return l10n.errorNameTooShort;
+                  }
+                  return null;
+                },
+              ),
+
+              const SizedBox(height: 12),
+
+              // Birth Date
+              InkWell(
+                onTap: _pickBirthDate,
+                borderRadius: BorderRadius.circular(8),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l10n.birthDateLabel,
+                    prefixIcon: const Icon(Icons.cake_outlined),
+                    suffixIcon: _birthDate != null
+                        ? IconButton(
+                            icon: const Icon(Icons.clear, size: 20),
+                            onPressed: () => setState(() => _birthDate = null),
+                          )
+                        : null,
+                  ),
+                  child: Text(
+                    _birthDate != null
+                        ? dateFormat.format(_birthDate!)
+                        : l10n.selectDateHint,
+                    style: TextStyle(
+                      color: _birthDate != null ? Colors.black87 : Colors.grey,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Guardian Name
+              TextFormField(
+                controller: _guardianNameController,
+                decoration: InputDecoration(
+                  labelText: l10n.guardianNameLabel,
+                  prefixIcon: const Icon(Icons.family_restroom_outlined),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Guardian Phone
+              TextFormField(
+                controller: _guardianPhoneController,
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  labelText: l10n.guardianPhoneLabel,
+                  prefixIcon: const Icon(Icons.phone_outlined),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Notes
+              TextFormField(
+                controller: _notesController,
+                maxLines: 2,
+                decoration: InputDecoration(
+                  labelText: l10n.notesLabel,
+                  prefixIcon: const Icon(Icons.notes_outlined),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Info notice about pending approval
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.orange.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.orange.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      size: 20,
+                      color: Colors.orange.shade800,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.pendingApprovalNotice,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.orange.shade900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSubmitting ? null : () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        ElevatedButton(
+          onPressed: _isSubmitting ? null : _submit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppTheme.primaryGreen,
+            foregroundColor: Colors.white,
+          ),
+          child: _isSubmitting
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : Text(l10n.submitRegistrationButton),
+        ),
+      ],
+    );
+  }
+}

@@ -105,6 +105,15 @@ class FakeStudentsRepository implements StudentsRepository {
   Future<int> bulkImportStudents(
     List<Map<String, dynamic>> studentsData,
   ) async => studentsData.length;
+
+  @override
+  Future<List<StudentModel>> fetchPendingStudents() async => [];
+
+  @override
+  Future<void> approveStudentRegistration({
+    required String studentId,
+    required String action,
+  }) async {}
 }
 
 final _refProvider = Provider<Ref>((ref) => ref);

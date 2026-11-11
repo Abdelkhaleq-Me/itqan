@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
-import 'package:itqan/core/theme/app_theme.dart';
-import 'package:itqan/core/widgets/app_error_view.dart';
+import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
+import 'package:itqan/core/design_system/widgets/app_card.dart';
+import 'package:itqan/core/design_system/widgets/app_search_field.dart';
+import 'package:itqan/core/design_system/widgets/empty_state.dart';
+import 'package:itqan/core/design_system/widgets/error_state.dart';
+import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
 import 'package:itqan/features/classes/data/classes_repository.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
@@ -23,11 +28,27 @@ class StudentsListScreen extends ConsumerStatefulWidget {
 
 class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
   List<ClassModel> _classes = [];
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     _loadClasses();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      ref.read(studentsNotifierProvider.notifier).loadMore();
+    }
   }
 
   Future<void> _loadClasses() async {
@@ -39,10 +60,12 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final studentsAsync = ref.watch(studentsNotifierProvider);
     final selectedIds = ref.watch(selectedStudentIdsProvider);
-    final searchQuery = ref.watch(studentSearchQueryProvider);
     final classFilter = ref.watch(studentClassFilterProvider);
     final statusFilter = ref.watch(studentStatusFilterProvider);
 
@@ -75,8 +98,8 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                             (studentsAsync.asData?.value.length ?? 0)
                         ? l10n.clearSelection
                         : l10n.selectAll,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: colorScheme.primary,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -105,167 +128,83 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
         children: [
           // Search & Filter Section
           Container(
-            color: Colors.white,
+            color: colorScheme.surfaceContainer,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Search bar
-                TextField(
+                AppSearchField(
+                  hintText: l10n.searchStudentHint,
                   onChanged: (val) {
                     ref.read(studentSearchQueryProvider.notifier).state = val;
                   },
-                  decoration: InputDecoration(
-                    hintText: l10n.searchStudentHint,
-                    prefixIcon: const Icon(Icons.search_rounded),
-                    suffixIcon: searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear_rounded),
-                            onPressed: () {
-                              ref
-                                      .read(studentSearchQueryProvider.notifier)
-                                      .state =
-                                  '';
-                            },
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: Colors.grey.shade100,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
                 ),
                 const SizedBox(height: 10),
 
                 // Classes Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChip(
-                        label: l10n.allClasses,
-                        isSelected: classFilter == null,
-                        onSelected: () {
-                          ref.read(studentClassFilterProvider.notifier).state =
-                              null;
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      _FilterChip(
-                        label: l10n.unassignedClass,
-                        isSelected: classFilter == 'unassigned',
-                        onSelected: () {
-                          ref.read(studentClassFilterProvider.notifier).state =
-                              'unassigned';
-                        },
-                      ),
-                      ..._classes.map(
-                        (c) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _FilterChip(
-                            label: c.name,
-                            isSelected: classFilter == c.id,
-                            onSelected: () {
-                              ref
-                                      .read(studentClassFilterProvider.notifier)
-                                      .state =
-                                  c.id;
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                FilterChipsBar(
+                  padding: EdgeInsets.zero,
+                  items: [
+                    FilterChipItem(id: 'all', label: l10n.allClasses),
+                    FilterChipItem(
+                      id: 'unassigned',
+                      label: l10n.unassignedClass,
+                    ),
+                    ..._classes.map(
+                      (c) => FilterChipItem(id: c.id, label: c.name),
+                    ),
+                  ],
+                  selectedId: classFilter ?? 'all',
+                  onSelected: (id) {
+                    ref.read(studentClassFilterProvider.notifier).state =
+                        id == 'all' ? null : id;
+                  },
                 ),
                 const SizedBox(height: 8),
 
                 // Status Filter Chips
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _FilterChip(
-                        label: l10n.allClasses,
-                        isSelected: statusFilter == null,
-                        onSelected: () {
-                          ref.read(studentStatusFilterProvider.notifier).state =
-                              null;
-                        },
-                      ),
-                      ...StudentStatus.values.map(
-                        (st) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: _FilterChip(
-                            label: st.label,
-                            isSelected: statusFilter == st,
-                            onSelected: () {
-                              ref
-                                      .read(
-                                        studentStatusFilterProvider.notifier,
-                                      )
-                                      .state =
-                                  st;
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                FilterChipsBar(
+                  padding: EdgeInsets.zero,
+                  items: [
+                    FilterChipItem(id: 'all', label: l10n.allClasses),
+                    ...StudentStatus.values.map(
+                      (st) => FilterChipItem(id: st.name, label: st.label),
+                    ),
+                  ],
+                  selectedId: statusFilter?.name ?? 'all',
+                  onSelected: (id) {
+                    if (id == 'all') {
+                      ref.read(studentStatusFilterProvider.notifier).state =
+                          null;
+                    } else {
+                      ref.read(studentStatusFilterProvider.notifier).state =
+                          StudentStatus.values.firstWhere((s) => s.name == id);
+                    }
+                  },
                 ),
               ],
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: colorScheme.outlineVariant),
 
           // Students List
           Expanded(
             child: studentsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) => AppErrorView(
-                error: err,
+              error: (err, _) => ErrorState(
+                message: err.toString().replaceAll('Exception: ', ''),
                 onRetry: () =>
                     ref.read(studentsNotifierProvider.notifier).refresh(),
               ),
               data: (students) {
                 if (students.isEmpty) {
-                  return Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.school_outlined,
-                            size: 64,
-                            color: Colors.grey.shade400,
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            l10n.emptyStudentsTitle,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryGreenDark,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.emptyStudentsSubtitle,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  return EmptyState(
+                    icon: Icons.person_off_outlined,
+                    title: l10n.emptyStudentsTitle,
+                    subtitle: l10n.emptyStudentsSubtitle,
+                    actionLabel: l10n.addStudent,
+                    onAction: () => StudentFormDialog.show(context),
                   );
                 }
 
@@ -273,6 +212,7 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                   onRefresh: () =>
                       ref.read(studentsNotifierProvider.notifier).refresh(),
                   child: ListView.separated(
+                    controller: _scrollController,
                     padding: const EdgeInsets.all(16),
                     itemCount: students.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -283,6 +223,8 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                         student: item,
                         isSelected: isSelected,
                         isSelectionMode: isSelectionMode,
+                        isDark: isDark,
+                        colorScheme: colorScheme,
                         onToggleSelect: () {
                           ref
                               .read(studentsNotifierProvider.notifier)
@@ -301,10 +243,10 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surface,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
+                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
                     blurRadius: 8,
                     offset: const Offset(0, -2),
                   ),
@@ -337,12 +279,10 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppTheme.primaryGreenDark,
-                          minimumSize: const Size.fromHeight(48),
-                          side: const BorderSide(color: AppTheme.primaryGreen),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                          minimumSize: const Size.fromHeight(
+                            AppTouchTargets.minTarget,
                           ),
+                          side: BorderSide(color: colorScheme.primary),
                         ),
                       ),
                     ),
@@ -361,11 +301,10 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.primaryGreen,
-                          foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                          backgroundColor: colorScheme.primary,
+                          foregroundColor: colorScheme.onPrimary,
+                          minimumSize: const Size.fromHeight(
+                            AppTouchTargets.minTarget,
                           ),
                         ),
                       ),
@@ -380,38 +319,17 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
           ? null
           : FloatingActionButton.extended(
               onPressed: () => StudentFormDialog.show(context),
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
               icon: const Icon(Icons.person_add_rounded),
               label: Text(
                 l10n.addStudent,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onSelected;
-
-  const _FilterChip({
-    required this.label,
-    required this.isSelected,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: isSelected,
-      onSelected: (_) => onSelected(),
-      selectedColor: AppTheme.primaryGreen,
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : Colors.black87,
-        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-      ),
+      bottomNavigationBar: isSelectionMode
+          ? null
+          : const AppBottomNavBar(currentRoute: AppRoutes.adminStudents),
     );
   }
 }
@@ -420,25 +338,31 @@ class _StudentCard extends ConsumerWidget {
   final StudentModel student;
   final bool isSelected;
   final bool isSelectionMode;
+  final bool isDark;
+  final ColorScheme colorScheme;
   final VoidCallback onToggleSelect;
 
   const _StudentCard({
     required this.student,
     required this.isSelected,
     required this.isSelectionMode,
+    required this.isDark,
+    required this.colorScheme,
     required this.onToggleSelect,
   });
 
   Color _getStatusColor(StudentStatus status) {
     switch (status) {
       case StudentStatus.active:
-        return AppTheme.primaryGreen;
+        return isDark ? const Color(0xFF81C784) : AppColors.present;
+      case StudentStatus.pendingApproval:
+        return isDark ? const Color(0xFFFFB74D) : AppColors.warning;
       case StudentStatus.paused:
-        return Colors.orange.shade800;
+        return isDark ? const Color(0xFFFFB74D) : Colors.orange.shade800;
       case StudentStatus.graduated:
-        return Colors.blue.shade700;
+        return isDark ? const Color(0xFF64B5F6) : Colors.blue.shade700;
       case StudentStatus.left:
-        return Colors.grey.shade600;
+        return colorScheme.onSurfaceVariant;
     }
   }
 
@@ -453,266 +377,259 @@ class _StudentCard extends ConsumerWidget {
           ? onToggleSelect
           : () => context.push('/students/${student.id}'),
       borderRadius: BorderRadius.circular(12),
-      child: Card(
-        elevation: isSelected ? 3 : 1,
-        color: isSelected
-            ? AppTheme.primaryGreen.withValues(alpha: 0.05)
-            : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(
-            color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade200,
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Row: Checkbox/Number, Name, Status, Menu
-              Row(
-                children: [
-                  if (isSelectionMode) ...[
-                    Checkbox(
-                      value: isSelected,
-                      activeColor: AppTheme.primaryGreen,
-                      onChanged: (_) => onToggleSelect(),
-                    ),
-                  ] else ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        '#${student.studentNo}',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
-                  Expanded(
-                    child: Text(
-                      student.fullName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryGreenDark,
-                      ),
-                    ),
+      child: AppCard(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top Row: Checkbox/Number, Name, Status, Menu
+            Row(
+              children: [
+                if (isSelectionMode) ...[
+                  Checkbox(
+                    value: isSelected,
+                    activeColor: colorScheme.primary,
+                    onChanged: (_) => onToggleSelect(),
                   ),
+                ] else ...[
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 8,
-                      vertical: 2,
+                      vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
+                      color: colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(
-                        color: statusColor.withValues(alpha: 0.3),
-                      ),
                     ),
                     child: Text(
-                      student.status.label,
+                      '#${student.studentNo}',
                       style: TextStyle(
-                        color: statusColor,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  if (!isSelectionMode)
-                    PopupMenuButton<String>(
-                      icon: const Icon(Icons.more_vert_rounded),
-                      tooltip: 'خيارات الطالب',
-                      itemBuilder: (ctx) => [
-                        PopupMenuItem(
-                          value: 'profile',
-                          child: Row(
-                            children: [
-                              const Icon(Icons.account_box_outlined, size: 20),
-                              const SizedBox(width: 8),
-                              Text(l10n.studentProfileTitle),
-                            ],
-                          ),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    student.fullName,
+                    style: AppTypography.titleMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: isDark ? 0.2 : 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Text(
+                    student.status.label,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                if (!isSelectionMode)
+                  PopupMenuButton<String>(
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    tooltip: 'خيارات الطالب',
+                    itemBuilder: (ctx) => [
+                      PopupMenuItem(
+                        value: 'profile',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.account_box_outlined, size: 20),
+                            const SizedBox(width: 8),
+                            Text(l10n.studentProfileTitle),
+                          ],
                         ),
-                        PopupMenuItem(
-                          value: 'edit',
-                          child: Row(
-                            children: [
-                              const Icon(Icons.edit_outlined, size: 20),
-                              const SizedBox(width: 8),
-                              Text(l10n.editStudent),
-                            ],
-                          ),
+                      ),
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.edit_outlined, size: 20),
+                            const SizedBox(width: 8),
+                            Text(l10n.editStudent),
+                          ],
                         ),
-                        PopupMenuItem(
-                          value: 'move',
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.drive_file_move_outlined,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(l10n.moveStudent),
-                            ],
-                          ),
+                      ),
+                      PopupMenuItem(
+                        value: 'move',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.drive_file_move_outlined,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(l10n.moveStudent),
+                          ],
                         ),
-                        PopupMenuItem(
-                          value: 'status',
-                          child: Row(
-                            children: [
-                              const Icon(Icons.sync_rounded, size: 20),
-                              const SizedBox(width: 8),
-                              Text(l10n.studentStatus),
-                            ],
-                          ),
+                      ),
+                      PopupMenuItem(
+                        value: 'status',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.sync_rounded, size: 20),
+                            const SizedBox(width: 8),
+                            Text(l10n.studentStatus),
+                          ],
                         ),
-                      ],
-                      onSelected: (val) async {
-                        if (val == 'profile') {
-                          context.push('/students/${student.id}');
-                        } else if (val == 'edit') {
-                          StudentFormDialog.show(context, student: student);
-                        } else if (val == 'move') {
-                          MoveStudentDialog.showSingle(
-                            context,
-                            studentId: student.id,
-                            studentName: student.fullName,
-                          );
-                        } else if (val == 'status') {
-                          final selected = await showDialog<StudentStatus>(
-                            context: context,
-                            builder: (ctx) => SimpleDialog(
-                              title: Text(l10n.studentStatus),
-                              children: StudentStatus.values
-                                  .map(
-                                    (st) => SimpleDialogOption(
-                                      onPressed: () => Navigator.pop(ctx, st),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 6,
-                                        ),
-                                        child: Text(
-                                          st.label,
-                                          style: TextStyle(
-                                            fontWeight: st == student.status
-                                                ? FontWeight.bold
-                                                : FontWeight.normal,
-                                            color: st == student.status
-                                                ? AppTheme.primaryGreen
-                                                : Colors.black87,
-                                          ),
+                      ),
+                    ],
+                    onSelected: (val) async {
+                      if (val == 'profile') {
+                        context.push('/students/${student.id}');
+                      } else if (val == 'edit') {
+                        StudentFormDialog.show(context, student: student);
+                      } else if (val == 'move') {
+                        MoveStudentDialog.showSingle(
+                          context,
+                          studentId: student.id,
+                          studentName: student.fullName,
+                        );
+                      } else if (val == 'status') {
+                        final selected = await showDialog<StudentStatus>(
+                          context: context,
+                          builder: (ctx) => SimpleDialog(
+                            title: Text(l10n.studentStatus),
+                            children: StudentStatus.values
+                                .map(
+                                  (st) => SimpleDialogOption(
+                                    onPressed: () => Navigator.pop(ctx, st),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
+                                      child: Text(
+                                        st.label,
+                                        style: TextStyle(
+                                          fontWeight: st == student.status
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                          color: st == student.status
+                                              ? colorScheme.primary
+                                              : colorScheme.onSurface,
                                         ),
                                       ),
                                     ),
-                                  )
-                                  .toList(),
-                            ),
-                          );
-                          if (selected != null &&
-                              selected != student.status &&
-                              context.mounted) {
-                            await ref
-                                .read(studentsNotifierProvider.notifier)
-                                .updateStatus(student.id, selected);
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(l10n.statusChangedSuccess),
-                                  backgroundColor: AppTheme.primaryGreen,
-                                ),
-                              );
-                            }
+                                  ),
+                                )
+                                .toList(),
+                          ),
+                        );
+                        if (selected != null &&
+                            selected != student.status &&
+                            context.mounted) {
+                          await ref
+                              .read(studentsNotifierProvider.notifier)
+                              .updateStatus(student.id, selected);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(l10n.statusChangedSuccess),
+                                backgroundColor: colorScheme.primary,
+                              ),
+                            );
                           }
                         }
-                      },
-                    ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              // Class chip & Guardian Info
-              Row(
-                children: [
-                  Icon(
-                    Icons.school_outlined,
-                    size: 16,
-                    color: Colors.grey.shade600,
+                      }
+                    },
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            // Class chip & Guardian Info
+            Row(
+              children: [
+                Icon(
+                  Icons.school_outlined,
+                  size: 16,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: student.className != null
+                        ? colorScheme.primary.withValues(
+                            alpha: isDark ? 0.2 : 0.1,
+                          )
+                        : (isDark
+                              ? const Color(0xFF332005)
+                              : Colors.orange.shade50),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    student.className ?? l10n.unassignedClass,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
                       color: student.className != null
-                          ? AppTheme.primaryGreen.withValues(alpha: 0.1)
-                          : Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      student.className ?? l10n.unassignedClass,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: student.className != null
-                            ? AppTheme.primaryGreenDark
-                            : Colors.orange.shade900,
-                      ),
+                          ? colorScheme.primary
+                          : (isDark
+                                ? const Color(0xFFFFB74D)
+                                : Colors.orange.shade900),
                     ),
                   ),
-                  const Spacer(),
-                  if (student.guardianName != null &&
-                      student.guardianName!.isNotEmpty) ...[
-                    Icon(
-                      Icons.family_restroom_rounded,
-                      size: 16,
-                      color: Colors.grey.shade500,
+                ),
+                const Spacer(),
+                if (student.guardianName != null &&
+                    student.guardianName!.isNotEmpty) ...[
+                  Icon(
+                    Icons.family_restroom_rounded,
+                    size: 16,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    student.guardianName!,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      student.guardianName!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                  ],
-                  if (student.guardianPhone != null &&
-                      student.guardianPhone!.isNotEmpty) ...[
-                    const SizedBox(width: 10),
-                    Icon(
-                      Icons.phone_outlined,
-                      size: 14,
-                      color: Colors.grey.shade500,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      student.guardianPhone!,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
-              ),
-            ],
-          ),
+                if (student.guardianPhone != null &&
+                    student.guardianPhone!.isNotEmpty) ...[
+                  const SizedBox(width: 10),
+                  Icon(
+                    Icons.phone_outlined,
+                    size: 14,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    student.guardianPhone!,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ),
       ),
     );

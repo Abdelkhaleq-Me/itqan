@@ -3,12 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:itqan/app/router/app_routes.dart';
-import 'package:itqan/core/theme/app_theme.dart';
-import 'package:itqan/core/widgets/app_error_view.dart';
+import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
+import 'package:itqan/core/design_system/widgets/app_card.dart';
+import 'package:itqan/core/design_system/widgets/app_top_bar.dart';
+import 'package:itqan/core/design_system/widgets/avatar.dart';
+import 'package:itqan/core/design_system/widgets/empty_state.dart';
+import 'package:itqan/core/design_system/widgets/error_state.dart';
+import 'package:itqan/core/design_system/widgets/section_header.dart';
+import 'package:itqan/core/design_system/widgets/stat_tile.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/recitation/presentation/providers/today_recitations_provider.dart';
+import 'package:itqan/features/students/presentation/providers/students_provider.dart';
+import 'package:itqan/features/students/presentation/screens/teacher_student_registration_dialog.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class TeacherTodayScreen extends ConsumerStatefulWidget {
@@ -53,12 +62,18 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
   Future<void> _refresh() async {
     if (_selectedClassId != null) {
-      await ref.read(todayRecitationsProvider.notifier).refresh();
+      await Future.wait([
+        ref.read(todayRecitationsProvider.notifier).refresh(),
+        ref.refresh(pendingStudentsProvider.future),
+      ]);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authNotifierProvider);
     final profile = authState.profile;
@@ -70,8 +85,14 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
     final dateFormat = DateFormat('EEEE d MMMM yyyy', 'ar');
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.teacherTodayTitle),
+      appBar: AppTopBar(
+        title: l10n.teacherTodayTitle,
+        leadingProfileSlot: Avatar(
+          name: profile?.fullName ?? l10n.roleTeacher,
+          imageUrl: profile?.avatarUrl,
+          radius: 18,
+          onTap: () => context.push(AppRoutes.profile),
+        ),
         actions: [
           IconButton(
             tooltip: l10n.logout,
@@ -98,52 +119,46 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Welcome & Date Banner
-                      Card(
-                        color: AppTheme.secondaryGreen.withValues(alpha: 0.08),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 24,
-                                backgroundColor: AppTheme.secondaryGreen,
-                                child: Icon(
-                                  Icons.person_rounded,
-                                  color: Colors.white,
-                                  size: 26,
-                                ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.welcomeUser(
-                                        profile?.fullName ?? l10n.roleTeacher,
-                                      ),
-                                      style: const TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppTheme.primaryGreenDark,
-                                      ),
+                      AppCard(
+                        onTap: () => context.push(AppRoutes.profile),
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Avatar(
+                              name: profile?.fullName ?? l10n.roleTeacher,
+                              imageUrl: profile?.avatarUrl,
+                              radius: 24,
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.welcomeUser(
+                                      profile?.fullName ?? l10n.roleTeacher,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      dateFormat.format(DateTime.now()),
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.grey.shade700,
-                                      ),
+                                    style: AppTypography.titleMedium.copyWith(
+                                      color: colorScheme.onSurface,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    dateFormat.format(DateTime.now()),
+                                    style: AppTypography.bodySmall.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
+                            ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 16,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ],
                         ),
                       ),
 
@@ -151,28 +166,37 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
                       // Class Selector (Chips if multiple classes, per SPEC.md: "تبديل بين طبقتيه")
                       if (classes.length > 1) ...[
-                        Row(
-                          children: classes
-                              .map(
-                                (c) => Padding(
-                                  padding: const EdgeInsets.only(left: 8),
-                                  child: ChoiceChip(
-                                    label: Text(
-                                      c.name,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    selected: _selectedClassId == c.id,
-                                    onSelected: (selected) {
-                                      if (selected) {
-                                        _onClassChanged(c.id);
-                                      }
-                                    },
-                                  ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: classes.map((c) {
+                              final isSelected = _selectedClassId == c.id;
+                              return Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 8,
                                 ),
-                              )
-                              .toList(),
+                                child: ChoiceChip(
+                                  label: Text(
+                                    c.name,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: isSelected
+                                          ? colorScheme.onPrimary
+                                          : colorScheme.onSurface,
+                                    ),
+                                  ),
+                                  selected: isSelected,
+                                  selectedColor: colorScheme.primary,
+                                  backgroundColor: colorScheme.surfaceContainer,
+                                  onSelected: (selected) {
+                                    if (selected) {
+                                      _onClassChanged(c.id);
+                                    }
+                                  },
+                                ),
+                              );
+                            }).toList(),
+                          ),
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -181,29 +205,41 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _MetricCard(
-                              title: 'الحاضرون',
+                            child: StatTile(
+                              label: 'الحاضرون',
                               value: '${todayState.presentCount}',
-                              icon: Icons.check_circle_outline_rounded,
-                              color: AppTheme.primaryGreen,
+                              leadingIcon: Icon(
+                                Icons.check_circle_outline_rounded,
+                                color: isDark
+                                    ? const Color(0xFF81C784)
+                                    : AppColors.present,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: _MetricCard(
-                              title: 'سُمّع اليوم',
+                            child: StatTile(
+                              label: 'سُمّع اليوم',
                               value: '${todayState.recitedCount}',
-                              icon: Icons.record_voice_over_rounded,
-                              color: Colors.teal.shade700,
+                              leadingIcon: Icon(
+                                Icons.record_voice_over_rounded,
+                                color: isDark
+                                    ? const Color(0xFFFFD54F)
+                                    : AppColors.gold,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: _MetricCard(
-                              title: 'المتبقون',
+                            child: StatTile(
+                              label: 'المتبقون',
                               value: '${todayState.remainingCount}',
-                              icon: Icons.pending_actions_rounded,
-                              color: Colors.orange.shade800,
+                              leadingIcon: Icon(
+                                Icons.pending_actions_rounded,
+                                color: isDark
+                                    ? const Color(0xFFFFB74D)
+                                    : AppColors.warning,
+                              ),
                             ),
                           ),
                         ],
@@ -211,106 +247,192 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
                       const SizedBox(height: 12),
 
-                      // Quick Take Attendance Card
-                      Card(
-                        elevation: 0.5,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(color: Colors.grey.shade200),
+                      // Quick Take Attendance Card (Touch target >= 56dp)
+                      AppCard(
+                        onTap: () async {
+                          final classId =
+                              _selectedClassId ??
+                              (classes.isNotEmpty ? classes.first.id : null);
+                          await context.push(
+                            classId != null
+                                ? '${AppRoutes.attendance}?classId=$classId'
+                                : AppRoutes.attendance,
+                          );
+                          _refresh();
+                        },
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
                         ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () async {
-                            final classId =
-                                _selectedClassId ??
-                                (classes.isNotEmpty ? classes.first.id : null);
-                            await context.push(
-                              classId != null
-                                  ? '${AppRoutes.attendance}?classId=$classId'
-                                  : AppRoutes.attendance,
-                            );
-                            _refresh();
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                color: colorScheme.primary.withValues(
+                                  alpha: isDark ? 0.2 : 0.1,
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.how_to_reg_rounded,
+                                color: colorScheme.primary,
+                                size: 26,
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 44,
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: AppTheme.primaryGreen.withValues(
-                                      alpha: 0.1,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.takeAttendanceCardTitle,
+                                    style: AppTypography.titleMedium.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.onSurface,
                                     ),
-                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(
-                                    Icons.how_to_reg_rounded,
-                                    color: AppTheme.primaryGreen,
-                                    size: 26,
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.takeAttendanceCardSubtitle,
+                                    style: AppTypography.bodySmall.copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.takeAttendanceCardTitle,
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppTheme.primaryGreenDark,
-                                        ),
-                                      ),
-                                      Text(
-                                        l10n.takeAttendanceCardSubtitle,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey.shade600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  size: 16,
-                                  color: Colors.grey,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
+                            Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 16,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ],
                         ),
                       ),
 
                       const SizedBox(height: 16),
 
+                      // Pending Students in This Class (Teacher View)
+                      Builder(
+                        builder: (context) {
+                          final pendingList =
+                              ref
+                                  .watch(pendingStudentsProvider)
+                                  .asData
+                                  ?.value ??
+                              [];
+                          final classPending = pendingList
+                              .where((s) => s.classId == _selectedClassId)
+                              .toList();
+                          if (classPending.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? const Color(0xFF332005)
+                                  : Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isDark
+                                    ? const Color(0xFFFFB74D)
+                                          .withValues(alpha: 0.3)
+                                    : Colors.orange.shade200,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.pending_actions_rounded,
+                                      size: 18,
+                                      color: isDark
+                                          ? const Color(0xFFFFB74D)
+                                          : Colors.orange.shade800,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      l10n.pendingApprovalStudentsCount(
+                                        classPending.length,
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark
+                                            ? const Color(0xFFFFCC80)
+                                            : Colors.orange.shade900,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: classPending.map((s) {
+                                    return Chip(
+                                      backgroundColor: colorScheme.surface,
+                                      side: BorderSide(
+                                        color: isDark
+                                            ? const Color(0xFFFFB74D)
+                                                  .withValues(alpha: 0.4)
+                                            : Colors.orange.shade300,
+                                      ),
+                                      avatar: CircleAvatar(
+                                        backgroundColor: isDark
+                                            ? const Color(0xFFFFB74D)
+                                            : Colors.orange,
+                                        child: const Icon(
+                                          Icons.hourglass_empty_rounded,
+                                          size: 12,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      label: Text(
+                                        s.fullName,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isDark
+                                              ? const Color(0xFFFFCC80)
+                                              : Colors.orange.shade900,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+
                       // Section Header: Today's Recitations Roster
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.todayRecitationsTitle,
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryGreenDark,
-                            ),
+                      SectionHeader(
+                        title: l10n.todayRecitationsTitle,
+                        trailing: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
                           ),
-                          Text(
+                          decoration: BoxDecoration(
+                            color: colorScheme.surfaceContainerHighest,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
                             '${todayState.recitedCount} / ${todayState.totalStudents}',
-                            style: TextStyle(
+                            style: AppTypography.labelMedium.copyWith(
+                              color: colorScheme.onSurface,
                               fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: Colors.grey.shade700,
                             ),
                           ),
-                        ],
+                        ),
                       ),
                       const SizedBox(height: 8),
                     ],
@@ -326,21 +448,16 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
               else if (todayState.errorMessage != null &&
                   todayState.items.isEmpty)
                 SliverFillRemaining(
-                  child: AppErrorView(
-                    message: todayState.errorMessage,
+                  child: ErrorState(
+                    message: todayState.errorMessage ?? l10n.errorUnknown,
                     onRetry: _refresh,
                   ),
                 )
               else if (todayState.items.isEmpty)
                 SliverFillRemaining(
-                  child: Center(
-                    child: Text(
-                      l10n.noStudentsInClass,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
+                  child: EmptyState(
+                    title: l10n.noStudentsInClass,
+                    icon: Icons.people_outline_rounded,
                   ),
                 )
               else
@@ -366,43 +483,33 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                         } catch (_) {}
                       }
 
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        elevation: 0.5,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          side: BorderSide(
-                            color: hasRecited
-                                ? Colors.green.shade100
-                                : Colors.grey.shade200,
-                          ),
-                        ),
-                        child: Padding(
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: AppCard(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 10,
+                            vertical: 12,
                           ),
                           child: Row(
                             children: [
-                              // Student Order
-                              Container(
-                                width: 32,
-                                height: 32,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: hasRecited
-                                      ? Colors.green.shade50
-                                      : AppTheme.surfaceWarm,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
+                              // Student Order / Avatar
+                              CircleAvatar(
+                                radius: 18,
+                                backgroundColor: hasRecited
+                                    ? (isDark
+                                          ? AppColors.presentDarkContainer
+                                          : AppColors.presentLight)
+                                    : colorScheme.surfaceContainerHighest,
                                 child: Text(
                                   '${index + 1}',
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
                                     color: hasRecited
-                                        ? AppTheme.primaryGreen
-                                        : Colors.grey.shade800,
+                                        ? (isDark
+                                              ? const Color(0xFF81C784)
+                                              : AppColors.present)
+                                        : colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -415,10 +522,9 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   children: [
                                     Text(
                                       student.fullName,
-                                      style: const TextStyle(
-                                        fontSize: 15,
+                                      style: AppTypography.titleMedium.copyWith(
                                         fontWeight: FontWeight.bold,
-                                        color: AppTheme.primaryGreenDark,
+                                        color: colorScheme.onSurface,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -427,8 +533,8 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                         children: [
                                           Container(
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 1,
+                                              horizontal: 8,
+                                              vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
                                               color: recitation!
@@ -451,10 +557,11 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                             Expanded(
                                               child: Text(
                                                 rangeText,
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.grey.shade700,
-                                                ),
+                                                style: AppTypography.bodySmall
+                                                    .copyWith(
+                                                      color: colorScheme
+                                                          .onSurfaceVariant,
+                                                    ),
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
@@ -464,9 +571,8 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                     ] else ...[
                                       Text(
                                         l10n.notRecitedToday,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey.shade600,
+                                        style: AppTypography.bodySmall.copyWith(
+                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -476,12 +582,16 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
                               const SizedBox(width: 8),
 
-                              // Action: Recite or Edit Button (>= 48dp)
+                              // Action: Recite or Edit Button (Touch target >= 48dp)
                               if (!hasRecited)
                                 FilledButton.icon(
                                   style: FilledButton.styleFrom(
-                                    backgroundColor: AppTheme.primaryGreen,
-                                    minimumSize: const Size(96, 44),
+                                    backgroundColor: colorScheme.primary,
+                                    foregroundColor: colorScheme.onPrimary,
+                                    minimumSize: const Size(
+                                      100,
+                                      AppTouchTargets.minTarget,
+                                    ),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                     ),
@@ -512,10 +622,10 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                               else
                                 IconButton(
                                   tooltip: l10n.editRecitationTitle,
-                                  iconSize: 22,
-                                  icon: const Icon(
+                                  iconSize: 24,
+                                  icon: Icon(
                                     Icons.edit_note_rounded,
-                                    color: AppTheme.primaryGreen,
+                                    color: colorScheme.primary,
                                   ),
                                   onPressed: () async {
                                     final classId =
@@ -541,50 +651,33 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _MetricCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final IconData icon;
-  final Color color;
-
-  const _MetricCard({
-    required this.title,
-    required this.value,
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.2)),
+      bottomNavigationBar: const AppBottomNavBar(
+        currentRoute: AppRoutes.teacher,
       ),
-      child: Column(
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
-          ),
-          Text(
-            title,
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-          ),
-        ],
-      ),
+      floatingActionButton: classes.isNotEmpty
+          ? FloatingActionButton.extended(
+              onPressed: () async {
+                final selectedClass = classes.firstWhere(
+                  (c) => c.id == _selectedClassId,
+                  orElse: () => classes.first,
+                );
+                final res = await TeacherStudentRegistrationDialog.show(
+                  context,
+                  assignedClass: selectedClass,
+                );
+                if (res == true) {
+                  _refresh();
+                }
+              },
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              icon: const Icon(Icons.person_add_alt_1_rounded),
+              label: Text(
+                l10n.registerStudentButton,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            )
+          : null,
     );
   }
 }

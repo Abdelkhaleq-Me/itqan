@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_card.dart';
+import 'package:itqan/core/design_system/widgets/empty_state.dart';
+import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
@@ -39,6 +42,9 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final profileAsync = ref.watch(studentProfileProvider(widget.studentId));
 
@@ -59,33 +65,13 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
       ),
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline_rounded,
-                color: Colors.red,
-                size: 48,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'حدث خطأ: $err',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(l10n.retry),
-                onPressed: () {
-                  ref
-                      .read(studentProfileProvider(widget.studentId).notifier)
-                      .refresh();
-                },
-              ),
-            ],
-          ),
+        error: (err, _) => ErrorState(
+          message: err.toString().replaceAll('Exception: ', ''),
+          onRetry: () {
+            ref
+                .read(studentProfileProvider(widget.studentId).notifier)
+                .refresh();
+          },
         ),
         data: (state) {
           final s = state.student;
@@ -102,120 +88,114 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // Profile Banner Card
-                        Card(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            side: BorderSide(color: Colors.grey.shade200),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                        AppCard(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                radius: 28,
+                                backgroundColor: colorScheme.primary.withValues(
+                                  alpha: isDark ? 0.2 : 0.12,
+                                ),
+                                foregroundColor: colorScheme.primary,
+                                child: Text(
+                                  s.studentNo > 0 ? '#${s.studentNo}' : 'ط',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    CircleAvatar(
-                                      radius: 28,
-                                      backgroundColor: AppTheme.primaryGreen
-                                          .withValues(alpha: 0.12),
-                                      foregroundColor:
-                                          AppTheme.primaryGreenDark,
-                                      child: Text(
-                                        s.studentNo > 0
-                                            ? '#${s.studentNo}'
-                                            : 'ط',
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 16,
-                                        ),
+                                    Text(
+                                      s.fullName,
+                                      style: AppTypography.titleMedium.copyWith(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: colorScheme.onSurface,
                                       ),
                                     ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            s.fullName,
-                                            style: const TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: colorScheme.primary
+                                                .withValues(
+                                                  alpha: isDark ? 0.2 : 0.1,
+                                                ),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
                                             ),
                                           ),
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            children: [
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 2,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  color: AppTheme.primaryGreen
-                                                      .withValues(alpha: 0.1),
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                                child: Text(
-                                                  s.className ??
-                                                      'غير معین في حلقة',
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppTheme
-                                                        .primaryGreenDark,
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              _buildStatusBadge(s.status.label),
-                                            ],
+                                          child: Text(
+                                            s.className ?? 'غير معين في حلقة',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: colorScheme.primary,
+                                            ),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    // Action: Promote button
-                                    FilledButton.tonalIcon(
-                                      style: FilledButton.styleFrom(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 8,
                                         ),
-                                      ),
-                                      icon: const Icon(
-                                        Icons.arrow_upward_rounded,
-                                        size: 16,
-                                      ),
-                                      label: Text(
-                                        l10n.promoteAction,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      onPressed: () async {
-                                        final changed = await showDialog<bool>(
-                                          context: context,
-                                          builder: (_) => PromoteStudentsDialog(
-                                            studentIds: [s.id],
-                                            studentName: s.fullName,
-                                            currentClassId: s.classId,
-                                          ),
-                                        );
-                                        if (changed == true) {
-                                          ref
-                                              .read(
-                                                studentProfileProvider(
-                                                  widget.studentId,
-                                                ).notifier,
-                                              )
-                                              .refresh();
-                                        }
-                                      },
+                                        const SizedBox(width: 8),
+                                        _buildStatusBadge(
+                                          s.status.label,
+                                          colorScheme,
+                                          isDark,
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              // Action: Promote button
+                              FilledButton.tonalIcon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: colorScheme.primary
+                                      .withValues(alpha: isDark ? 0.25 : 0.12),
+                                  foregroundColor: colorScheme.primary,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.arrow_upward_rounded,
+                                  size: 16,
+                                ),
+                                label: Text(
+                                  l10n.promoteAction,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                onPressed: () async {
+                                  final changed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (_) => PromoteStudentsDialog(
+                                      studentIds: [s.id],
+                                      studentName: s.fullName,
+                                      currentClassId: s.classId,
+                                    ),
+                                  );
+                                  if (changed == true) {
+                                    ref
+                                        .read(
+                                          studentProfileProvider(
+                                            widget.studentId,
+                                          ).notifier,
+                                        )
+                                        .refresh();
+                                  }
+                                },
+                              ),
+                            ],
                           ),
                         ),
                       ],
@@ -229,9 +209,9 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                       controller: _tabController,
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
-                      labelColor: AppTheme.primaryGreenDark,
-                      unselectedLabelColor: Colors.grey.shade600,
-                      indicatorColor: AppTheme.primaryGreen,
+                      labelColor: colorScheme.primary,
+                      unselectedLabelColor: colorScheme.onSurfaceVariant,
+                      indicatorColor: colorScheme.primary,
                       indicatorWeight: 3,
                       tabs: [
                         Tab(text: l10n.tabOverview),
@@ -249,11 +229,23 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
             body: TabBarView(
               controller: _tabController,
               children: [
-                _buildOverviewTab(context, s, p, q, l10n),
+                _buildOverviewTab(context, s, p, q, l10n, colorScheme, isDark),
                 _buildMapTab(context, state.memorizedRanges),
                 _buildQualityTab(context, q, l10n),
-                _buildRecitationsTab(context, state.recitations, l10n),
-                _buildAttendanceTab(context, state.attendance, l10n),
+                _buildRecitationsTab(
+                  context,
+                  state.recitations,
+                  l10n,
+                  colorScheme,
+                  isDark,
+                ),
+                _buildAttendanceTab(
+                  context,
+                  state.attendance,
+                  l10n,
+                  colorScheme,
+                  isDark,
+                ),
                 _buildNotesAndHistoryTab(
                   context,
                   state.notes,
@@ -274,6 +266,8 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     dynamic p,
     dynamic q,
     AppLocalizations l10n,
+    ColorScheme colorScheme,
+    bool isDark,
   ) {
     final repo = ref.watch(quranRepositoryProvider);
     String lastPositionStr = '—';
@@ -287,141 +281,149 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Warsh Memorization Progress Card
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.bookmark_added_rounded,
-                        color: AppTheme.primaryGreen,
+          AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.bookmark_added_rounded,
+                      color: colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      l10n.memorizationProgress,
+                      style: AppTypography.titleMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        l10n.memorizationProgress,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildMetricTile(
+                        '${p?.memorizedHizbs ?? 0}',
+                        l10n.memorizedHizbs,
+                        isDark ? const Color(0xFF80CBC4) : Colors.teal.shade800,
+                        colorScheme,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildMetricTile(
-                          '${p?.memorizedHizbs ?? 0}',
-                          l10n.memorizedHizbs,
-                          Colors.teal.shade800,
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildMetricTile(
+                        '${p?.memorizedThumns ?? 0}',
+                        l10n.memorizedThumns,
+                        isDark
+                            ? const Color(0xFF9FA8DA)
+                            : Colors.indigo.shade800,
+                        colorScheme,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildMetricTile(
-                          '${p?.memorizedThumns ?? 0}',
-                          l10n.memorizedThumns,
-                          Colors.indigo.shade800,
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _buildMetricTile(
+                        '${p?.memorizedAyahs ?? 0}',
+                        l10n.memorizedAyahs,
+                        isDark
+                            ? const Color(0xFFB0BEC5)
+                            : Colors.blueGrey.shade800,
+                        colorScheme,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _buildMetricTile(
-                          '${p?.memorizedAyahs ?? 0}',
-                          l10n.memorizedAyahs,
-                          Colors.blueGrey.shade800,
-                        ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${l10n.pagesTouched}: ${p?.pagesTouched ?? 0} صفحة',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: colorScheme.onSurfaceVariant,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '${l10n.pagesTouched}: ${p?.pagesTouched ?? 0} صفحة',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey.shade700,
-                        ),
+                    ),
+                    Text(
+                      '${l10n.overallQualityTier}: ${q?.qualityTier ?? '—'}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.primary,
                       ),
-                      Text(
-                        '${l10n.overallQualityTier}: ${q?.qualityTier ?? '—'}',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryGreenDark,
-                        ),
+                    ),
+                  ],
+                ),
+                Divider(height: 24, color: colorScheme.outlineVariant),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.my_location_rounded,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${l10n.lastRecitedAyah}: $lastPositionStr',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
                       ),
-                    ],
-                  ),
-                  const Divider(height: 24),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.my_location_rounded,
-                        size: 18,
-                        color: Colors.grey,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        '${l10n.lastRecitedAyah}: $lastPositionStr',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
 
           const SizedBox(height: 16),
 
           // Guardian & Personal Details Card
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.studentInfoCard,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+          AppCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.studentInfoCard,
+                  style: AppTypography.titleMedium.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
                   ),
-                  const SizedBox(height: 12),
-                  _buildDetailRow('ولي الأمر', s.guardianName ?? '—'),
-                  _buildDetailRow('هاتف الولي', s.guardianPhone ?? '—'),
-                  _buildDetailRow(
-                    'تاريخ التسجيل',
-                    s.enrolledOn != null
-                        ? DatePeriodHelper.formatArabic(s.enrolledOn!)
-                        : '—',
-                  ),
-                  _buildDetailRow(
-                    'تاريخ الميلاد',
-                    s.birthDate != null
-                        ? DatePeriodHelper.formatArabic(s.birthDate!)
-                        : '—',
-                  ),
-                  if (s.notes != null && s.notes!.isNotEmpty)
-                    _buildDetailRow('ملاحظات', s.notes!),
-                ],
-              ),
+                ),
+                const SizedBox(height: 12),
+                _buildDetailRow(
+                  'ولي الأمر',
+                  s.guardianName ?? '—',
+                  colorScheme,
+                ),
+                _buildDetailRow(
+                  'هاتف الولي',
+                  s.guardianPhone ?? '—',
+                  colorScheme,
+                ),
+                _buildDetailRow(
+                  'تاريخ التسجيل',
+                  s.enrolledOn != null
+                      ? DatePeriodHelper.formatArabic(s.enrolledOn!)
+                      : '—',
+                  colorScheme,
+                ),
+                _buildDetailRow(
+                  'تاريخ الميلاد',
+                  s.birthDate != null
+                      ? DatePeriodHelper.formatArabic(s.birthDate!)
+                      : '—',
+                  colorScheme,
+                ),
+                if (s.notes != null && s.notes!.isNotEmpty)
+                  _buildDetailRow('ملاحظات', s.notes!, colorScheme),
+              ],
             ),
           ),
         ],
@@ -470,11 +472,17 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     BuildContext context,
     List<RecitationModel> recitations,
     AppLocalizations l10n,
+    ColorScheme colorScheme,
+    bool isDark,
   ) {
     final repo = ref.watch(quranRepositoryProvider);
 
     if (recitations.isEmpty) {
-      return const Center(child: Text('لا توجد تسميعات مسجلة بعد'));
+      return EmptyState(
+        icon: Icons.record_voice_over_outlined,
+        title: l10n.emptyRecitationHistory,
+        subtitle: l10n.emptyRecitationHistorySubtitle,
+      );
     }
 
     return ListView.separated(
@@ -488,70 +496,69 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
           rangeStr = repo.formatAyahRange(r.fromAyahId, r.toAyahId);
         }
 
-        return Card(
-          elevation: 1,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      DatePeriodHelper.formatArabic(r.sessionDate),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    _buildGradeBadge(r.grade.labelAr, r.grade.score),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  rangeStr,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    Text(
-                      r.kind.labelAr,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'أخطاء: ${r.mistakes} • تردد: ${r.hesitations}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                  ],
-                ),
-                if (r.note != null && r.note!.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+        return AppCard(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   Text(
-                    'ملاحظة: ${r.note}',
+                    DatePeriodHelper.formatArabic(r.sessionDate),
+                    style: AppTypography.titleMedium.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
+                  ),
+                  _buildGradeBadge(
+                    r.grade.labelAr,
+                    r.grade.score,
+                    colorScheme,
+                    isDark,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                rangeStr,
+                style: AppTypography.bodyLarge.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Text(
+                    r.kind.labelAr,
                     style: TextStyle(
                       fontSize: 12,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.grey.shade700,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    'أخطاء: ${r.mistakes} • تردد: ${r.hesitations}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
+              ),
+              if (r.note != null && r.note!.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'ملاحظة: ${r.note}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontStyle: FontStyle.italic,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
               ],
-            ),
+            ],
           ),
         );
       },
@@ -562,9 +569,15 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     BuildContext context,
     List<AttendanceModel> attendance,
     AppLocalizations l10n,
+    ColorScheme colorScheme,
+    bool isDark,
   ) {
     if (attendance.isEmpty) {
-      return const Center(child: Text('لا توجد سجلات حضور'));
+      return EmptyState(
+        icon: Icons.how_to_reg_outlined,
+        title: l10n.emptyAttendanceHistory,
+        subtitle: l10n.emptyAttendanceHistorySubtitle,
+      );
     }
 
     return ListView.separated(
@@ -573,23 +586,40 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (ctx, idx) {
         final a = attendance[idx];
-        return Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: ListTile(
-            dense: true,
-            title: Text(
-              DatePeriodHelper.formatArabic(a.sessionDate),
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: a.note != null && a.note!.isNotEmpty
-                ? Text(a.note!)
-                : null,
-            trailing: _buildAttendanceStatusChip(
-              a.status.labelAr,
-              a.status.code,
-            ),
+        return AppCard(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      DatePeriodHelper.formatArabic(a.sessionDate),
+                      style: AppTypography.titleMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    if (a.note != null && a.note!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        a.note!,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              _buildAttendanceStatusChip(
+                a.status.labelAr,
+                a.status.code,
+                colorScheme,
+                isDark,
+              ),
+            ],
           ),
         );
       },
@@ -602,6 +632,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     List<dynamic> history,
     AppLocalizations l10n,
   ) {
+    final colorScheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -701,9 +732,9 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
                   dense: true,
-                  leading: const Icon(
+                  leading: Icon(
                     Icons.swap_horiz_rounded,
-                    color: AppTheme.primaryGreen,
+                    color: colorScheme.primary,
                   ),
                   title: Text(
                     l10n.promotedFromTo(
@@ -717,7 +748,10 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                   ),
                   subtitle: Text(
                     'بتاريخ ${DatePeriodHelper.formatArabic(h.movedAt)} ${h.movedByName != null ? '• بواسطة ${h.movedByName}' : ''}',
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               );
@@ -729,6 +763,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
 
   void _showAddNoteDialog(BuildContext context, AppLocalizations l10n) {
     final textController = TextEditingController();
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (ctx) {
@@ -751,7 +786,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
             ),
             FilledButton(
               style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryGreen,
+                backgroundColor: theme.colorScheme.primary,
               ),
               onPressed: () async {
                 final text = textController.text.trim();
@@ -764,7 +799,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(l10n.noteAddedSuccess),
-                        backgroundColor: AppTheme.primaryGreen,
+                        backgroundColor: theme.colorScheme.primary,
                       ),
                     );
                   }
@@ -778,11 +813,16 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     );
   }
 
-  Widget _buildMetricTile(String value, String label, Color color) {
+  Widget _buildMetricTile(
+    String value,
+    String label,
+    Color color,
+    ColorScheme colorScheme,
+  ) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -798,14 +838,14 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+            style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildDetailRow(String label, String value) {
+  Widget _buildDetailRow(String label, String value, ColorScheme colorScheme) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -813,22 +853,26 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
         children: [
           Text(
             label,
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+            style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
           ),
           Text(
             value,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+              color: colorScheme.onSurface,
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatusBadge(String label) {
+  Widget _buildStatusBadge(String label, ColorScheme colorScheme, bool isDark) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
+        color: colorScheme.primary.withValues(alpha: isDark ? 0.2 : 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -836,24 +880,29 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Colors.blue.shade800,
+          color: colorScheme.primary,
         ),
       ),
     );
   }
 
-  Widget _buildGradeBadge(String label, int score) {
-    Color color = AppTheme.primaryGreen;
+  Widget _buildGradeBadge(
+    String label,
+    int score,
+    ColorScheme colorScheme,
+    bool isDark,
+  ) {
+    Color color = isDark ? const Color(0xFF81C784) : AppColors.present;
     if (score < 60) {
-      color = Colors.red.shade700;
+      color = isDark ? const Color(0xFFEF5350) : AppColors.absent;
     } else if (score < 80) {
-      color = Colors.amber.shade800;
+      color = isDark ? const Color(0xFFFFB74D) : AppColors.late;
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: isDark ? 0.2 : 0.12),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -867,16 +916,25 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     );
   }
 
-  Widget _buildAttendanceStatusChip(String label, String status) {
-    Color color = AppTheme.primaryGreen;
-    if (status == 'absent') color = Colors.red.shade700;
-    if (status == 'late') color = Colors.orange.shade800;
-    if (status == 'excused') color = Colors.blue.shade700;
+  Widget _buildAttendanceStatusChip(
+    String label,
+    String status,
+    ColorScheme colorScheme,
+    bool isDark,
+  ) {
+    Color color = isDark ? const Color(0xFF81C784) : AppColors.present;
+    if (status == 'absent') {
+      color = isDark ? const Color(0xFFEF5350) : AppColors.absent;
+    } else if (status == 'late') {
+      color = isDark ? const Color(0xFFFFB74D) : AppColors.late;
+    } else if (status == 'excused') {
+      color = isDark ? const Color(0xFF64B5F6) : AppColors.excused;
+    }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: isDark ? 0.2 : 0.12),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
