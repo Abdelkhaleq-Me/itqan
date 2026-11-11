@@ -2,7 +2,7 @@
 do $$
 declare
   v_admin_id uuid := gen_random_uuid();
-  v_encrypted_pw text := extensions.crypt('ItqanAdmin2026!', extensions.gen_salt('bf'));
+  v_encrypted_pw text := extensions.crypt('admin123', extensions.gen_salt('bf'));
 begin
   -- 1. Create auth user if not exists (username: admin -> admin@school.local)
   if not exists (select 1 from auth.users where email = 'admin@school.local') then
@@ -27,7 +27,7 @@ begin
       v_encrypted_pw,
       now(),
       '{"provider":"email","providers":["email"]}',
-      '{"full_name":"الشيخ المدير","username":"admin"}',
+      '{"full_name":"الشيخ","username":"admin"}',
       now(),
       now(),
       'authenticated',
@@ -47,10 +47,10 @@ begin
       must_change_password
     ) values (
       v_admin_id,
-      'الشيخ المدير',
+      'الشيخ',
       'admin',
       'admin',
-      '0550000000',
+      null,
       true,
       false -- Can log in directly without forced password change
     ) on conflict (id) do update set
