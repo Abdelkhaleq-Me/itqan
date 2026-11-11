@@ -11,6 +11,7 @@ import 'package:itqan/features/reports/presentation/screens/reports_screen.dart'
 import 'package:itqan/features/students/presentation/screens/student_profile_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
+import 'package:itqan/features/auth/presentation/screens/welcome_screen.dart';
 import 'package:itqan/features/classes/presentation/screens/classes_list_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/admin_dashboard_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/teacher_today_screen.dart';
@@ -43,7 +44,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = ref.watch(routerRefreshNotifierProvider);
 
   return GoRouter(
-    initialLocation: AppRoutes.login,
+    initialLocation: AppRoutes.welcome,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final authState = ref.read(authNotifierProvider);
@@ -55,8 +56,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(
+        path: AppRoutes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.login,
-        builder: (context, state) => const LoginScreen(),
+        builder: (context, state) {
+          final role = state.uri.queryParameters['role'];
+          return LoginScreen(initialRole: role);
+        },
       ),
       GoRoute(
         path: AppRoutes.changePassword,

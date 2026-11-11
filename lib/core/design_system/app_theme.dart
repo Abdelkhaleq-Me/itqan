@@ -113,6 +113,9 @@ abstract final class AppTheme {
       labelMedium: AppTypography.labelMedium.copyWith(
         color: colorScheme.onSurfaceVariant,
       ),
+      labelSmall: AppTypography.labelSmall.copyWith(
+        color: colorScheme.onSurfaceVariant,
+      ),
     );
 
     return ThemeData(

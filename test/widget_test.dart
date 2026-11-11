@@ -30,7 +30,7 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 void main() {
-  testWidgets('ItqanApp renders LoginScreen with branding', (
+  testWidgets('ItqanApp renders WelcomeScreen and navigates to LoginScreen', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
@@ -44,7 +44,16 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    // Verify WelcomeScreen branding and role choices
     expect(find.textContaining('إِتْقَان'), findsWidgets);
+    expect(find.textContaining('الدخول كمدير'), findsWidgets);
+    expect(find.textContaining('الدخول كمعلم'), findsWidgets);
+
+    // Tap on "الدخول كمعلم"
+    await tester.tap(find.textContaining('الدخول كمعلم').first);
+    await tester.pumpAndSettle();
+
+    // Verify LoginScreen is displayed
     expect(find.textContaining('تسجيل الدخول'), findsWidgets);
   });
 }

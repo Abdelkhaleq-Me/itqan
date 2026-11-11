@@ -11,6 +11,9 @@ void main() {
         'username': 'abdelrahman',
         'role': 'admin',
         'phone': '0555123456',
+        'avatar_url': 'https://example.com/avatar.jpg',
+        'bio': 'نبذة تعريفية',
+        'whatsapp': '0555998877',
         'is_active': true,
         'must_change_password': true,
         'created_at': '2026-11-10T00:00:00.000Z',
@@ -23,6 +26,9 @@ void main() {
       expect(profile.username, 'abdelrahman');
       expect(profile.role, UserRole.admin);
       expect(profile.phone, '0555123456');
+      expect(profile.avatarUrl, 'https://example.com/avatar.jpg');
+      expect(profile.bio, 'نبذة تعريفية');
+      expect(profile.whatsapp, '0555998877');
       expect(profile.isActive, isTrue);
       expect(profile.mustChangePassword, isTrue);
       expect(profile.createdAt, DateTime.parse('2026-11-10T00:00:00.000Z'));

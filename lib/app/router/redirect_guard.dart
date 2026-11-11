@@ -23,12 +23,12 @@ String? calculateAuthRedirect({
     return null;
   }
 
-  // 2. Unauthenticated: must be on login screen
+  // 2. Unauthenticated: allow welcome and login screens
   if (status == AuthStatus.unauthenticated) {
-    if (currentPath == AppRoutes.login) {
+    if (currentPath == AppRoutes.welcome || currentPath == AppRoutes.login) {
       return null;
     }
-    return AppRoutes.login;
+    return AppRoutes.welcome;
   }
 
   // 3. Authenticated: validate account activity and password requirements
@@ -47,8 +47,9 @@ String? calculateAuthRedirect({
     }
 
     // If password change is NOT required:
-    // When accessing login, change password, or root, redirect to role home
-    if (currentPath == AppRoutes.login ||
+    // When accessing welcome, login, change password, or root, redirect to role home
+    if (currentPath == AppRoutes.welcome ||
+        currentPath == AppRoutes.login ||
         currentPath == AppRoutes.changePassword ||
         currentPath == AppRoutes.root) {
       return profile.role == UserRole.admin

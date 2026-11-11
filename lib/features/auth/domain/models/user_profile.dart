@@ -9,6 +9,9 @@ class UserProfile {
   final String username;
   final UserRole role;
   final String? phone;
+  final String? avatarUrl;
+  final String? bio;
+  final String? whatsapp;
   final bool isActive;
   final bool mustChangePassword;
   final DateTime createdAt;
@@ -19,6 +22,9 @@ class UserProfile {
     required this.username,
     required this.role,
     this.phone,
+    this.avatarUrl,
+    this.bio,
+    this.whatsapp,
     required this.isActive,
     required this.mustChangePassword,
     required this.createdAt,
@@ -31,6 +37,9 @@ class UserProfile {
       username: json['username'] as String? ?? '',
       role: UserRole.fromString(json['role'] as String?),
       phone: json['phone'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      bio: json['bio'] as String?,
+      whatsapp: json['whatsapp'] as String?,
       isActive: json['is_active'] as bool? ?? true,
       mustChangePassword: json['must_change_password'] as bool? ?? false,
       createdAt: json['created_at'] != null
@@ -45,7 +54,10 @@ class UserProfile {
       'full_name': fullName,
       'username': username,
       'role': role.toJson(),
-      'phone': phone,
+      if (phone != null) 'phone': phone,
+      if (avatarUrl != null) 'avatar_url': avatarUrl,
+      if (bio != null) 'bio': bio,
+      if (whatsapp != null) 'whatsapp': whatsapp,
       'is_active': isActive,
       'must_change_password': mustChangePassword,
       'created_at': createdAt.toIso8601String(),
@@ -58,6 +70,9 @@ class UserProfile {
     String? username,
     UserRole? role,
     String? phone,
+    String? avatarUrl,
+    String? bio,
+    String? whatsapp,
     bool? isActive,
     bool? mustChangePassword,
     DateTime? createdAt,
@@ -68,6 +83,9 @@ class UserProfile {
       username: username ?? this.username,
       role: role ?? this.role,
       phone: phone ?? this.phone,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      bio: bio ?? this.bio,
+      whatsapp: whatsapp ?? this.whatsapp,
       isActive: isActive ?? this.isActive,
       mustChangePassword: mustChangePassword ?? this.mustChangePassword,
       createdAt: createdAt ?? this.createdAt,
@@ -84,6 +102,9 @@ class UserProfile {
           username == other.username &&
           role == other.role &&
           phone == other.phone &&
+          avatarUrl == other.avatarUrl &&
+          bio == other.bio &&
+          whatsapp == other.whatsapp &&
           isActive == other.isActive &&
           mustChangePassword == other.mustChangePassword;
 
@@ -94,6 +115,9 @@ class UserProfile {
     username,
     role,
     phone,
+    avatarUrl,
+    bio,
+    whatsapp,
     isActive,
     mustChangePassword,
   );

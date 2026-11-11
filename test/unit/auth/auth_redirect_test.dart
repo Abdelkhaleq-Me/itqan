@@ -64,7 +64,15 @@ void main() {
         expect(redirect, isNull);
       });
 
-      test('redirects to /login from any protected route', () {
+      test('allows staying on welcome route', () {
+        final redirect = calculateAuthRedirect(
+          currentPath: AppRoutes.welcome,
+          status: AuthStatus.unauthenticated,
+        );
+        expect(redirect, isNull);
+      });
+
+      test('redirects to /welcome from any protected route', () {
         for (final path in [
           AppRoutes.root,
           AppRoutes.admin,
@@ -76,7 +84,7 @@ void main() {
             currentPath: path,
             status: AuthStatus.unauthenticated,
           );
-          expect(redirect, AppRoutes.login, reason: 'Failed for path: $path');
+          expect(redirect, AppRoutes.welcome, reason: 'Failed for path: $path');
         }
       });
     });
@@ -136,20 +144,24 @@ void main() {
     });
 
     group('Authenticated status - Admin role', () {
-      test('redirects to /admin from /login, /change-password, or root', () {
-        for (final path in [
-          AppRoutes.root,
-          AppRoutes.login,
-          AppRoutes.changePassword,
-        ]) {
-          final redirect = calculateAuthRedirect(
-            currentPath: path,
-            status: AuthStatus.authenticated,
-            profile: testAdminProfile,
-          );
-          expect(redirect, AppRoutes.admin, reason: 'Failed for path: $path');
-        }
-      });
+      test(
+        'redirects to /admin from /welcome, /login, /change-password, or root',
+        () {
+          for (final path in [
+            AppRoutes.root,
+            AppRoutes.welcome,
+            AppRoutes.login,
+            AppRoutes.changePassword,
+          ]) {
+            final redirect = calculateAuthRedirect(
+              currentPath: path,
+              status: AuthStatus.authenticated,
+              profile: testAdminProfile,
+            );
+            expect(redirect, AppRoutes.admin, reason: 'Failed for path: $path');
+          }
+        },
+      );
 
       test('allows admin to access /admin and subroutes', () {
         expect(
@@ -173,9 +185,10 @@ void main() {
     });
 
     group('Authenticated status - Teacher role', () {
-      test('redirects to /teacher from /login, /change-password, or root', () {
+      test('redirects to /teacher from /welcome, /login, /change-password, or root', () {
         for (final path in [
           AppRoutes.root,
+          AppRoutes.welcome,
           AppRoutes.login,
           AppRoutes.changePassword,
         ]) {

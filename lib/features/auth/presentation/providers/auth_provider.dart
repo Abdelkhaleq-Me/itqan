@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
 import 'package:itqan/features/auth/domain/models/auth_state.dart' as domain;
+import 'package:itqan/features/auth/domain/models/user_profile.dart';
 
 class AuthNotifier extends Notifier<domain.AuthState> {
   late final AuthRepository _repository;
@@ -74,6 +75,12 @@ class AuthNotifier extends Notifier<domain.AuthState> {
     state = state.copyWith(isLoading: true);
     await _repository.signOut();
     state = domain.AuthState.unauthenticated();
+  }
+
+  void updateCurrentProfile(UserProfile newProfile) {
+    if (state.status == domain.AuthStatus.authenticated) {
+      state = domain.AuthState.authenticated(newProfile);
+    }
   }
 
   void clearError() {

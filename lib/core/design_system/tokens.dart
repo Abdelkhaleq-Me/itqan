@@ -195,6 +195,13 @@ abstract final class AppTypography {
     height: 1.35,
   );
 
+  static const TextStyle labelSmall = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 11.0,
+    fontWeight: FontWeight.w600,
+    height: 1.3,
+  );
+
   static const TextStyle statNumberLarge = TextStyle(
     fontFamily: fontFamily,
     fontSize: 30.0,
