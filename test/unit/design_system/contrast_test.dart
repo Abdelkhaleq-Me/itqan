@@ -71,5 +71,21 @@ void main() {
       final ratio = calculateContrastRatio(AppColors.danger, Colors.white);
       expect(ratio, greaterThanOrEqualTo(4.5), reason: 'Ratio was $ratio');
     });
+
+    test('Primary text on dark card surface meets >= 4.5:1', () {
+      final ratio = calculateContrastRatio(
+        AppColors.textPrimaryDark,
+        AppColors.surfaceCardDark,
+      );
+      expect(ratio, greaterThanOrEqualTo(4.5), reason: 'Ratio was $ratio');
+    });
+
+    test('Secondary text on dark card surface meets >= 4.5:1', () {
+      final ratio = calculateContrastRatio(
+        AppColors.textSecondaryDark,
+        AppColors.surfaceCardDark,
+      );
+      expect(ratio, greaterThanOrEqualTo(4.5), reason: 'Ratio was $ratio');
+    });
   });
 }

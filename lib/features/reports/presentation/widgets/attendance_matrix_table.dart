@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/reports/domain/models/attendance_matrix_model.dart';
@@ -113,9 +114,11 @@ class AttendanceMatrixTable extends StatelessWidget {
                     Center(
                       child: Text(
                         '${student.presentCount + student.lateCount}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryGreenDark,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF81C784)
+                              : AppTheme.primaryGreen,
                         ),
                       ),
                     ),
@@ -141,8 +144,10 @@ class AttendanceMatrixTable extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: _getRateColor(student.attendanceRate)
-                              .withValues(alpha: 0.12),
+                          color: _getRateColor(
+                            student.attendanceRate,
+                            context,
+                          ).withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
@@ -150,7 +155,10 @@ class AttendanceMatrixTable extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
-                            color: _getRateColor(student.attendanceRate),
+                            color: _getRateColor(
+                              student.attendanceRate,
+                              context,
+                            ),
                           ),
                         ),
                       ),
@@ -214,9 +222,10 @@ class AttendanceMatrixTable extends StatelessWidget {
     );
   }
 
-  Color _getRateColor(double rate) {
-    if (rate >= 85) return AppTheme.primaryGreenDark;
-    if (rate >= 65) return Colors.amber.shade800;
-    return Colors.red.shade700;
+  Color _getRateColor(double rate, BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (rate >= 85) return isDark ? const Color(0xFF81C784) : AppColors.present;
+    if (rate >= 65) return AppColors.late;
+    return AppColors.absent;
   }
 }

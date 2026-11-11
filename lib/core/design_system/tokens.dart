@@ -36,9 +36,9 @@ abstract final class AppColors {
   static const Color surfaceContainerHighestDark = Color(0xFF273E31);
   static const Color backgroundDark = Color(0xFF0A110D);
   static const Color outlineDark = Color(0xFF26392F);
-  static const Color textPrimaryDark = Color(0xFFEDEFEA);
-  static const Color textSecondaryDark = Color(0xFFA6B3A9);
-  static const Color textMutedDark = Color(0xFF708074);
+  static const Color textPrimaryDark = Color(0xFFF1F5F2);
+  static const Color textSecondaryDark = Color(0xFFC2CDC5);
+  static const Color textMutedDark = Color(0xFF94A399);
 
   // Semantic Attendance Colors (Paired with icons in UI)
   static const Color present = Color(0xFF2E7D32);

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:itqan/app/router/app_routes.dart';
+import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/core/design_system/widgets/app_card.dart';
+import 'package:itqan/core/design_system/widgets/section_header.dart';
 import 'package:itqan/core/export/excel_export_service.dart';
 import 'package:itqan/core/export/export_manager.dart';
 import 'package:itqan/core/export/pdf_export_service.dart';
-import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
@@ -24,6 +28,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final filterState = ref.watch(reportsFilterProvider);
     final filterNotifier = ref.read(reportsFilterProvider.notifier);
@@ -37,6 +44,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(
         title: Text(l10n.reportsTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.teacherActivityTitle,
+            icon: const Icon(Icons.manage_accounts_rounded),
+            onPressed: () => context.push(AppRoutes.teacherActivityReport),
+          ),
           PopupMenuButton<String>(
             tooltip: 'تصدير التقرير',
             icon: const Icon(Icons.share_rounded),
@@ -77,11 +89,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         children: [
           // Period Selector Bar (Day / Week / Month)
           Container(
-            color: Theme.of(context).cardColor,
+            color: colorScheme.surfaceContainer,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Row(
               children: [
                 _buildPeriodSegment(
+                  context: context,
                   label: l10n.tabDay,
                   isSelected: filterState.periodType == ReportPeriodType.day,
                   onTap: () =>
@@ -89,6 +102,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodSegment(
+                  context: context,
                   label: l10n.tabWeek,
                   isSelected: filterState.periodType == ReportPeriodType.week,
                   onTap: () =>
@@ -96,6 +110,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodSegment(
+                  context: context,
                   label: l10n.tabMonth,
                   isSelected: filterState.periodType == ReportPeriodType.month,
                   onTap: () =>
@@ -130,7 +145,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           // Date Navigator Row
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: AppTheme.primaryGreen.withValues(alpha: 0.05),
+            color: isDark
+                ? colorScheme.surfaceContainerHigh
+                : colorScheme.primary.withValues(alpha: 0.05),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -155,18 +172,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.date_range_rounded,
                           size: 18,
-                          color: AppTheme.primaryGreen,
+                          color: isDark
+                              ? const Color(0xFF81C784)
+                              : colorScheme.primary,
                         ),
                         const SizedBox(width: 6),
                         Text(
                           dateRangeStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryGreenDark,
+                            color: colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -232,7 +251,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     toDate,
                     l10n,
                   )
-                : _buildSummaryContent(context, summaryAsync, l10n),
+                : _buildSummaryContent(
+                    context,
+                    summaryAsync,
+                    l10n,
+                    isDark,
+                    colorScheme,
+                  ),
           ),
         ],
       ),
@@ -243,6 +268,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     BuildContext context,
     AsyncValue<PeriodSummaryModel> summaryAsync,
     AppLocalizations l10n,
+    bool isDark,
+    ColorScheme colorScheme,
   ) {
     return summaryAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -264,19 +291,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   children: [
                     Expanded(
                       child: _buildKpiCard(
+                        context,
                         '${summary.attendance.attendanceRate}%',
                         l10n.kpiAttendanceRate,
                         Icons.how_to_reg_rounded,
-                        AppTheme.primaryGreen,
+                        isDark ? const Color(0xFF81C784) : AppColors.present,
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildKpiCard(
+                        context,
                         summary.recitations.totalCount.toString(),
                         l10n.kpiRecitationsCount,
                         Icons.record_voice_over_rounded,
-                        Colors.teal.shade700,
+                        isDark
+                            ? const Color(0xFF4DD0E1)
+                            : const Color(0xFF00838F),
                       ),
                     ),
                   ],
@@ -286,19 +317,23 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   children: [
                     Expanded(
                       child: _buildKpiCard(
+                        context,
                         summary.recitations.newAyahsCount.toString(),
                         l10n.kpiNewAyahs,
                         Icons.auto_stories_rounded,
-                        Colors.indigo.shade700,
+                        isDark
+                            ? const Color(0xFF90CAF9)
+                            : const Color(0xFF1565C0),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: _buildKpiCard(
+                        context,
                         summary.recitations.avgGradeScore.toString(),
                         l10n.kpiAvgScore,
                         Icons.stars_rounded,
-                        Colors.amber.shade900,
+                        isDark ? const Color(0xFFFFD54F) : AppColors.gold,
                       ),
                     ),
                   ],
@@ -307,14 +342,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 const SizedBox(height: 20),
 
                 // Breakdown section
-                Text(
-                  'تفاصيل أداء الطلبة (${summary.students.length} طالب)',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                SectionHeader(
+                  title: 'تفاصيل أداء الطلبة (${summary.students.length} طالب)',
+                  padding: const EdgeInsets.only(bottom: 12),
                 ),
-                const SizedBox(height: 10),
 
                 if (summary.students.isEmpty)
                   Padding(
@@ -322,18 +353,22 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     child: Center(
                       child: Text(
                         'لا توجد سجلات أداء مسجلة في هذه الفترة',
-                        style: TextStyle(color: Colors.grey.shade600),
+                        style: TextStyle(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
                   )
                 else
                   ...summary.students.map((st) {
-                    return Card(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      margin: const EdgeInsets.only(bottom: 8),
-                      child: Padding(
+                    final badgeBgColor = isDark
+                        ? AppColors.presentDarkContainer
+                        : AppColors.presentLight;
+                    final badgeTextColor = isDark
+                        ? const Color(0xFF81C784)
+                        : AppColors.present;
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: AppCard(
                         padding: const EdgeInsets.all(14),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,9 +378,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               children: [
                                 Text(
                                   st.fullName,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 15,
                                     fontWeight: FontWeight.bold,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 Container(
@@ -354,17 +390,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primaryGreen.withValues(
-                                      alpha: 0.1,
-                                    ),
+                                    color: badgeBgColor,
                                     borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: badgeTextColor.withValues(
+                                        alpha: 0.3,
+                                      ),
+                                    ),
                                   ),
                                   child: Text(
                                     'معدل: ${st.avgScore}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
-                                      color: AppTheme.primaryGreenDark,
+                                      color: badgeTextColor,
                                     ),
                                   ),
                                 ),
@@ -375,7 +414,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               st.className,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade600,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -386,14 +425,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                   'حضور: ${st.presentAttendance}/${st.totalAttendance} (${st.attendanceRate.toStringAsFixed(0)}%)',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey.shade700,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                                 Text(
                                   'تسميع: ${st.recitationsCount} (${st.newAyahs} آية جديدة)',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey.shade700,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -463,70 +502,91 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   Widget _buildPeriodSegment({
+    required BuildContext context,
     required String label,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
+    final unselectedBg = isDark
+        ? colorScheme.surfaceContainerHigh
+        : Colors.white;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryGreen : Colors.grey.shade100,
+          color: isSelected ? colorScheme.primary : unselectedBg,
           borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected
+                ? colorScheme.primary
+                : colorScheme.outlineVariant,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.white : Colors.black87,
+            color: isSelected
+                ? colorScheme.onPrimary
+                : colorScheme.onSurfaceVariant,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildKpiCard(String value, String label, IconData icon, Color color) {
-    return Card(
-      elevation: 0.5,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: color.withValues(alpha: 0.2)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: color.withValues(alpha: 0.12),
-              foregroundColor: color,
-              child: Icon(icon, size: 20),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: color,
-                    ),
+  Widget _buildKpiCard(
+    BuildContext context,
+    String value,
+    String label,
+    IconData icon,
+    Color color,
+  ) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    return AppCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: color.withValues(alpha: 0.15),
+            foregroundColor: color,
+            child: Icon(icon, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: color,
                   ),
-                  Text(
-                    label,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

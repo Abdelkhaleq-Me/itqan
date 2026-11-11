@@ -144,7 +144,7 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          minimumSize: const Size(double.infinity, AppTouchTargets.minTarget),
+          minimumSize: const Size(64, AppTouchTargets.minTarget),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
@@ -157,7 +157,7 @@ abstract final class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(double.infinity, AppTouchTargets.minTarget),
+          minimumSize: const Size(64, AppTouchTargets.minTarget),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
@@ -170,7 +170,7 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(double.infinity, AppTouchTargets.minTarget),
+          minimumSize: const Size(64, AppTouchTargets.minTarget),
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xl,
             vertical: AppSpacing.md,
@@ -290,7 +290,13 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         shape: const RoundedRectangleBorder(borderRadius: AppRadii.sm),
         side: BorderSide(color: colorScheme.outline),
-        labelStyle: AppTypography.labelMedium,
+        backgroundColor: isDark
+            ? colorScheme.surfaceContainerHigh
+            : Colors.white,
+        selectedColor: colorScheme.primaryContainer,
+        labelStyle: AppTypography.labelMedium.copyWith(
+          color: colorScheme.onSurface,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
       ),
     );
