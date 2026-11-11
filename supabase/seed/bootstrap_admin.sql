@@ -19,7 +19,11 @@ begin
       role,
       aud,
       is_sso_user,
-      is_anonymous
+      is_anonymous,
+      confirmation_token,
+      recovery_token,
+      email_change_token_new,
+      email_change
     ) values (
       v_admin_id,
       '00000000-0000-0000-0000-000000000000',
@@ -33,7 +37,11 @@ begin
       'authenticated',
       'authenticated',
       false,
-      false
+      false,
+      '',
+      '',
+      '',
+      ''
     );
 
     -- 2. Insert into public.profiles
