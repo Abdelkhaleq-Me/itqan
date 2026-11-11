@@ -13,6 +13,11 @@ String? calculateAuthRedirect({
   required AuthStatus status,
   UserProfile? profile,
 }) {
+  // Allow debug design gallery access
+  if (currentPath == AppRoutes.debugDesign) {
+    return null;
+  }
+
   // 1. Initial boot / loading state: do not redirect prematurely
   if (status == AuthStatus.initial) {
     return null;

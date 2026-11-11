@@ -1396,5 +1396,797 @@
   "attendanceNotTakenBadge": "لم يُسجَّل الحضور",
   "@attendanceNotTakenBadge": {
     "description": "شارة تدل على عدم أخذ حضور الحلقة اليوم"
+  },
+  "settingsTitle": "الإعدادات",
+  "@settingsTitle": {
+    "description": "عنوان شاشة الإعدادات"
+  },
+  "schoolSettingsTitle": "إعدادات المدرسة",
+  "@schoolSettingsTitle": {
+    "description": "عنوان إعدادات المدرسة"
+  },
+  "schoolSettingsSubtitle": "ضبط اسم المدرسة، أيام الدوام، فترات التعديل والتنبيهات",
+  "@schoolSettingsSubtitle": {
+    "description": "وصف إعدادات المدرسة"
+  },
+  "schoolNameLabel": "اسم المدرسة القرآنية",
+  "@schoolNameLabel": {
+    "description": "حقل اسم المدرسة القرآنية"
+  },
+  "schoolNameHint": "مثال: مدرسة الإتقان القرآنية",
+  "@schoolNameHint": {
+    "description": "تلميح حقل اسم المدرسة"
+  },
+  "schoolDaysLabel": "أيام الدوام الأسبوعي",
+  "@schoolDaysLabel": {
+    "description": "تسمية أيام الدوام الأسبوعي"
+  },
+  "weekStartLabel": "بداية الأسبوع الدراسي",
+  "@weekStartLabel": {
+    "description": "تسمية بداية الأسبوع"
+  },
+  "editWindowDaysLabel": "مدة سماح تعديل المعلم لسجلاته (أيام)",
+  "@editWindowDaysLabel": {
+    "description": "تسمية مدة سماح التعديل"
+  },
+  "absenceAlertStreakLabel": "عتبة تنبيه الغياب المتتابع (أيام)",
+  "@absenceAlertStreakLabel": {
+    "description": "عتبة تنبيه الغياب المتتابع"
+  },
+  "noRecitationAlertDaysLabel": "عتبة تنبيه الانقطاع عن التسميع (أيام)",
+  "@noRecitationAlertDaysLabel": {
+    "description": "عتبة تنبيه الانقطاع عن التسميع"
+  },
+  "excusedCountsAsAbsentLabel": "احتساب الغياب بعذر كغياب في الإحصائيات",
+  "@excusedCountsAsAbsentLabel": {
+    "description": "خيار احتساب الغياب بعذر"
+  },
+  "settingsSavedSuccess": "تم حفظ الإعدادات بنجاح",
+  "@settingsSavedSuccess": {
+    "description": "رسالة نجاح حفظ الإعدادات"
+  },
+  "saveSettings": "حفظ الإعدادات",
+  "@saveSettings": {
+    "description": "زر حفظ الإعدادات"
+  },
+  "savingSettings": "جاري حفظ الإعدادات...",
+  "@savingSettings": {
+    "description": "نص أثناء حفظ الإعدادات"
+  },
+  "holidaysTitle": "العطل والإجازات",
+  "@holidaysTitle": {
+    "description": "عنوان شاشة العطل والإجازات"
+  },
+  "holidaysSubtitle": "إدارة قائمة الإجازات الرسمية والعطل المدرسية",
+  "@holidaysSubtitle": {
+    "description": "وصف شاشة العطل"
+  },
+  "addHoliday": "إضافة عطلة",
+  "@addHoliday": {
+    "description": "زر إضافة عطلة"
+  },
+  "holidayDateLabel": "تاريخ العطلة",
+  "@holidayDateLabel": {
+    "description": "تسمية تاريخ العطلة"
+  },
+  "holidayLabel": "اسم أو مناسبة العطلة",
+  "@holidayLabel": {
+    "description": "تسمية اسم العطلة"
+  },
+  "holidayLabelHint": "مثال: عيد الفطر المبارك",
+  "@holidayLabelHint": {
+    "description": "تلميح اسم العطلة"
+  },
+  "confirmDeleteHolidayTitle": "تأكيد حذف العطلة",
+  "@confirmDeleteHolidayTitle": {
+    "description": "عنوان حوار تأكيد حذف العطلة"
+  },
+  "confirmDeleteHolidayMessage": "هل أنت متأكد من حذف عطلة «{label}» بتاريخ {date}؟",
+  "@confirmDeleteHolidayMessage": {
+    "description": "رسالة تأكيد حذف العطلة",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "holidayDeletedSuccess": "تم حذف العطلة بنجاح",
+  "@holidayDeletedSuccess": {
+    "description": "رسالة نجاح حذف العطلة"
+  },
+  "holidayAddedSuccess": "تمت إضافة العطلة بنجاح",
+  "@holidayAddedSuccess": {
+    "description": "رسالة نجاح إضافة العطلة"
+  },
+  "noHolidaysFound": "لا توجد عطل مسجلة",
+  "@noHolidaysFound": {
+    "description": "عنوان خلو قائمة العطل"
+  },
+  "noHolidaysFoundSubtitle": "يمكنك إضافة أيام الإجازات لتستثنى من حسابات الدوام والحضور",
+  "@noHolidaysFoundSubtitle": {
+    "description": "وصف خلو قائمة العطل"
+  },
+  "gradeScaleTitle": "سلّم التقييم",
+  "@gradeScaleTitle": {
+    "description": "عنوان شاشة سلم التقييم"
+  },
+  "gradeScaleSubtitle": "ضبط الدرجات المعيارية وعتبات النجاح لمستويات التسميع",
+  "@gradeScaleSubtitle": {
+    "description": "وصف سلم التقييم"
+  },
+  "minScoreLabel": "الدرجة المستحقة (من 100)",
+  "@minScoreLabel": {
+    "description": "تسمية الدرجة المستحقة"
+  },
+  "isPassingLabel": "مستوى ناجح (يحتسب في تقدم الحفظ)",
+  "@isPassingLabel": {
+    "description": "تسمية خيار النجاح"
+  },
+  "gradeScaleSavedSuccess": "تم تحديث مستوى التقييم بنجاح",
+  "@gradeScaleSavedSuccess": {
+    "description": "رسالة نجاح حفظ سلم التقييم"
+  },
+  "auditLogTitle": "سجل التدقيق والعمليات",
+  "@auditLogTitle": {
+    "description": "عنوان شاشة سجل التدقيق"
+  },
+  "auditLogSubtitle": "تتبع كافة التعديلات وعمليات الحذف التي تمت على النظام",
+  "@auditLogSubtitle": {
+    "description": "وصف سجل التدقيق"
+  },
+  "filterByTable": "تصفية حسب السجل",
+  "@filterByTable": {
+    "description": "تسمية تصفية الجداول"
+  },
+  "allTables": "جميع الجداول",
+  "@allTables": {
+    "description": "خيار كل الجداول"
+  },
+  "tableAttendance": "سجل الحضور",
+  "@tableAttendance": {
+    "description": "جدول الحضور"
+  },
+  "tableRecitations": "سجل التسميع",
+  "@tableRecitations": {
+    "description": "جدول التسميع"
+  },
+  "tableStudents": "الطلبة",
+  "@tableStudents": {
+    "description": "جدول الطلبة"
+  },
+  "tableClasses": "الطبقات",
+  "@tableClasses": {
+    "description": "جدول الطبقات"
+  },
+  "actionUpdate": "تعديل",
+  "@actionUpdate": {
+    "description": "إجراء التعديل"
+  },
+  "actionDelete": "حذف",
+  "@actionDelete": {
+    "description": "إجراء الحذف"
+  },
+  "actionInsert": "إضافة",
+  "@actionInsert": {
+    "description": "إجراء الإضافة"
+  },
+  "actorLabel": "القائم بالعملية: {name}",
+  "@actorLabel": {
+    "description": "تسمية القائم بالعملية",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "auditTimeLabel": "التوقيت: {time}",
+  "@auditTimeLabel": {
+    "description": "تسمية توقيت العملية",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "auditDetailsTitle": "تفاصيل العملية والمقارنة",
+  "@auditDetailsTitle": {
+    "description": "عنوان نافذة تفاصيل التدقيق"
+  },
+  "changedField": "الحقل المعدّل",
+  "@changedField": {
+    "description": "تسمية الحقل المتغير"
+  },
+  "oldValue": "القيمة السابقة",
+  "@oldValue": {
+    "description": "تسمية القيمة السابقة"
+  },
+  "newValue": "القيمة الجديدة",
+  "@newValue": {
+    "description": "تسمية القيمة الجديدة"
+  },
+  "noChangesDetected": "لا توجد حقول متغيرة مسجلة",
+  "@noChangesDetected": {
+    "description": "تنبيه عدم وجود فروق"
+  },
+  "noAuditRecords": "لا توجد عمليات مسجلة",
+  "@noAuditRecords": {
+    "description": "عنوان خلو سجل التدقيق"
+  },
+  "noAuditRecordsSubtitle": "لم يتم العثور على سجلات تدقيق تطابق معايير التصفية المحددة",
+  "@noAuditRecordsSubtitle": {
+    "description": "وصف خلو سجل التدقيق"
+  },
+  "filterByDateRange": "الفترة الزمنية",
+  "@filterByDateRange": {
+    "description": "زر تصفية الفترة الزمنية"
+  },
+  "updateAvailableTitle": "تحديث جديد متوفر",
+  "@updateAvailableTitle": {
+    "description": "عنوان تنبيه التحديث الاختياري"
+  },
+  "updateRequiredTitle": "تحديث إلزامي مطلوب",
+  "@updateRequiredTitle": {
+    "description": "عنوان تنبيه التحديث الإجباري"
+  },
+  "updateNowButton": "تحديث الآن",
+  "@updateNowButton": {
+    "description": "زر التحديث الآن"
+  },
+  "updateLaterButton": "لاحقاً",
+  "@updateLaterButton": {
+    "description": "زر تأجيل التحديث"
+  },
+  "whatsNewInUpdate": "ما الجديد في هذا التحديث:",
+  "@whatsNewInUpdate": {
+    "description": "عنوان ملاحظات الإصدار"
+  },
+  "currentVersionLabel": "الإصدار الحالي: {version}",
+  "@currentVersionLabel": {
+    "description": "تسمية الإصدار الحالي",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "newVersionLabel": "الإصدار الجديد: {version}",
+  "@newVersionLabel": {
+    "description": "تسمية الإصدار الجديد",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateMandatoryNotice": "هذا التحديث ضروري لمواصلة استخدام التطبيق بأمان واستقرار.",
+  "@updateMandatoryNotice": {
+    "description": "تنبيه التحديث الإجباري"
+  },
+  "teacherActivityTitle": "نشاط وانضباط المعلمين",
+  "@teacherActivityTitle": {
+    "description": "عنوان تقرير نشاط المعلمين"
+  },
+  "teacherActivitySubtitle": "متابعة انتظام أخذ الحضور وعمليات التسميع المسجلة لكل معلم",
+  "@teacherActivitySubtitle": {
+    "description": "وصف تقرير نشاط المعلمين"
+  },
+  "attendanceRegularity": "انتظام الحضور: {recorded} من {expected} يوم دوام",
+  "@attendanceRegularity": {
+    "description": "نسبة انتظام الحضور",
+    "placeholders": {
+      "recorded": {
+        "type": "int"
+      },
+      "expected": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationsTotalCount": "عمليات التسميع: {count}",
+  "@recitationsTotalCount": {
+    "description": "عدد عمليات التسميع",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statusRegular": "منتظم",
+  "@statusRegular": {
+    "description": "حالة منتظم للمعلم"
+  },
+  "statusDelayed": "متأخر في الحضور",
+  "@statusDelayed": {
+    "description": "حالة متأخر للمعلم"
+  },
+  "statusInactive": "منقطع",
+  "@statusInactive": {
+    "description": "حالة منقطع للمعلم"
+  },
+  "lastActiveDate": "آخر نشاط: {date}",
+  "@lastActiveDate": {
+    "description": "تاريخ آخر نشاط للمعلم",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noTeacherActivity": "لا توجد بيانات نشاط",
+  "@noTeacherActivity": {
+    "description": "عنوان خلو نشاط المعلمين"
+  },
+  "noTeacherActivitySubtitle": "لم يتم تسجيل أي حضور أو تسميع من قِبل المعلمين في الفترة المحددة",
+  "@noTeacherActivitySubtitle": {
+    "description": "وصف خلو نشاط المعلمين"
+  },
+  "emptyStateGenericTitle": "لا توجد بيانات",
+  "@emptyStateGenericTitle": {
+    "description": "عنوان عام للحالة الفارغة"
+  },
+  "emptyStateGenericSubtitle": "لم يتم العثور على أية عناصر لعرضها حالياً",
+  "@emptyStateGenericSubtitle": {
+    "description": "وصف عام للحالة الفارغة"
+  },
+  "emptyStudentsList": "لا يوجد طلبة مسجلون",
+  "@emptyStudentsList": {
+    "description": "عنوان خلو قائمة الطلبة"
+  },
+  "emptyStudentsListSubtitle": "أضف طلبة جدد أو قم باستيرادهم من ملف إكسل للبدء",
+  "@emptyStudentsListSubtitle": {
+    "description": "وصف خلو قائمة الطلبة"
+  },
+  "emptySearchTitle": "لا توجد نتائج مطابقة",
+  "@emptySearchTitle": {
+    "description": "عنوان خلو البحث"
+  },
+  "emptySearchSubtitle": "تأكد من صحة كلمات البحث أو قم بإعادة ضبط الفلاتر",
+  "@emptySearchSubtitle": {
+    "description": "وصف خلو البحث"
+  },
+  "emptyAttendanceHistory": "لا توجد سجلات حضور سابقة",
+  "@emptyAttendanceHistory": {
+    "description": "عنوان خلو سجل حضور الطالب"
+  },
+  "emptyAttendanceHistorySubtitle": "لم تسجل أية جلسات حضور سابقة لهذا الطالب حتى الآن",
+  "@emptyAttendanceHistorySubtitle": {
+    "description": "وصف خلو سجل حضور الطالب"
+  },
+  "emptyRecitationHistory": "لا توجد سجلات تسميع سابقة",
+  "@emptyRecitationHistory": {
+    "description": "عنوان خلو سجل تسميع الطالب"
+  },
+  "emptyRecitationHistorySubtitle": "لم يتم تسجيل أية مقاطع تسميع سابقة لهذا الطالب",
+  "@emptyRecitationHistorySubtitle": {
+    "description": "وصف خلو سجل تسميع الطالب"
+  },
+  "loadMore": "تحميل المزيد...",
+  "@loadMore": {
+    "description": "زر أو مؤشر تحميل المزيد"
+  },
+  "allLoaded": "تم عرض جميع السجلات",
+  "@allLoaded": {
+    "description": "إشعار اكتمال تحميل القائمة"
+  },
+  "profileTitle": "الملف الشخصي",
+  "@profileTitle": {
+    "description": "عنوان شاشة الملف الشخصي"
+  },
+  "avatarUpdatedSuccess": "تم تحديث الصورة الشخصية بنجاح",
+  "@avatarUpdatedSuccess": {
+    "description": "رسالة نجاح تحديث الصورة الرمزية"
+  },
+  "takePhotoAction": "التقاط صورة بالكاميرا",
+  "@takePhotoAction": {
+    "description": "خيار التقاط صورة"
+  },
+  "chooseFromGalleryAction": "اختيار من المعرض",
+  "@chooseFromGalleryAction": {
+    "description": "خيار اختيار صورة من المعرض"
+  },
+  "profileSavedSuccess": "تم حفظ تعديلات الملف الشخصي بنجاح",
+  "@profileSavedSuccess": {
+    "description": "رسالة نجاح حفظ الملف الشخصي"
+  },
+  "saveProfileChangesButton": "حفظ التغييرات",
+  "@saveProfileChangesButton": {
+    "description": "زر حفظ تعديلات الملف الشخصي"
+  },
+  "personalInfoSection": "البيانات الشخصية",
+  "@personalInfoSection": {
+    "description": "عنوان قسم البيانات الشخصية"
+  },
+  "securitySectionTitle": "الأمان وكلمة السر",
+  "@securitySectionTitle": {
+    "description": "عنوان قسم الأمان"
+  },
+  "whatsappLabel": "رقم الواتساب",
+  "@whatsappLabel": {
+    "description": "تسمية حقل الواتساب"
+  },
+  "bioLabel": "النبذة التعريفية",
+  "@bioLabel": {
+    "description": "تسمية حقل النبذة"
+  },
+  "bioHint": "اكتب نبذة مختصرة عنك...",
+  "@bioHint": {
+    "description": "تلميح حقل النبذة"
+  },
+  "errorInvalidUsernameFormat": "اسم المستخدم يجب أن يتكون من 3-30 حرفاً إنجليزياً أو أرقاماً أو _",
+  "@errorInvalidUsernameFormat": {
+    "description": "رسالة خطأ تنسيق اسم المستخدم"
+  },
+  "assignedClassesTitle": "الحلقات المسندة",
+  "@assignedClassesTitle": {
+    "description": "عنوان قائمة الحلقات المسندة"
+  },
+  "assignedClassLabel": "الحلقة المسندة",
+  "@assignedClassLabel": {
+    "description": "تسمية الحلقة المسندة"
+  },
+  "registerStudentDialogTitle": "تسجيل تلميذ جديد في الحلقة",
+  "@registerStudentDialogTitle": {
+    "description": "عنوان حوار تسجيل تلميذ جديد"
+  },
+  "registerStudentButton": "إضافة تلميذ للحلقة",
+  "@registerStudentButton": {
+    "description": "زر إضافة تلميذ للحلقة"
+  },
+  "studentFullNameLabel": "اسم التلميذ الكامل",
+  "@studentFullNameLabel": {
+    "description": "تسمية اسم التلميذ الكامل"
+  },
+  "errorNameTooShort": "الاسم يجب ألا يقل عن 3 أحرف",
+  "@errorNameTooShort": {
+    "description": "رسالة قصر الاسم"
+  },
+  "birthDateLabel": "تاريخ الميلاد",
+  "@birthDateLabel": {
+    "description": "تسمية تاريخ الميلاد"
+  },
+  "selectDateHint": "اختر التاريخ",
+  "@selectDateHint": {
+    "description": "تلميح اختيار التاريخ"
+  },
+  "guardianNameLabel": "اسم ولي الأمر",
+  "@guardianNameLabel": {
+    "description": "تسمية اسم ولي الأمر"
+  },
+  "guardianPhoneLabel": "هاتف ولي الأمر",
+  "@guardianPhoneLabel": {
+    "description": "تسمية هاتف ولي الأمر"
+  },
+  "notesLabel": "ملاحظات",
+  "@notesLabel": {
+    "description": "تسمية الملاحظات"
+  },
+  "pendingApprovalNotice": "سيتم إرسال طلب تسجيل التلميذ إلى الشيخ المدير للاعتماد قبل تفعيله في الحلقة.",
+  "@pendingApprovalNotice": {
+    "description": "تنبيه تسجيل الطالب المعلق"
+  },
+  "submitRegistrationButton": "إرسال طلب التسجيل",
+  "@submitRegistrationButton": {
+    "description": "زر إرسال طلب التسجيل"
+  },
+  "registrationSubmittedTitle": "تم إرسال الطلب",
+  "@registrationSubmittedTitle": {
+    "description": "عنوان نجاح إرسال طلب التسجيل"
+  },
+  "registrationSubmittedMessage": "تم إرسال طلب تسجيل التلميذ بنجاح. سيتم تفعيله فور اعتماد الشيخ المدير.",
+  "@registrationSubmittedMessage": {
+    "description": "نص رسالة نجاح إرسال طلب التسجيل"
+  },
+  "pendingApprovalsSheetTitle": "طلبات التسجيل المعلقة",
+  "@pendingApprovalsSheetTitle": {
+    "description": "عنوان شاشة مراجعة طلبات التسجيل المعلقة"
+  },
+  "pendingApprovalsSheetSubtitle": "مراجعة واعتماد طلبات تسجيل الطلبة المرفوعة من المعلمين",
+  "@pendingApprovalsSheetSubtitle": {
+    "description": "وصف شاشة طلبات التسجيل المعلقة"
+  },
+  "noPendingApprovalsTitle": "لا توجد طلبات معلقة",
+  "@noPendingApprovalsTitle": {
+    "description": "عنوان خلو طلبات التسجيل المعلقة"
+  },
+  "noPendingApprovalsSubtitle": "تمت معالجة كافة طلبات تسجيل الطلبة بنجاح",
+  "@noPendingApprovalsSubtitle": {
+    "description": "وصف خلو طلبات التسجيل المعلقة"
+  },
+  "studentApprovedSuccess": "تم اعتماد تسجيل الطالب {name} بنجاح",
+  "@studentApprovedSuccess": {
+    "description": "رسالة نجاح اعتماد الطالب",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentRejectedNotice": "تم رفض طلب تسجيل الطالب {name}",
+  "@studentRejectedNotice": {
+    "description": "إشعار رفض تسجيل الطالب",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectRegistrationDialogTitle": "رفض طلب التسجيل",
+  "@rejectRegistrationDialogTitle": {
+    "description": "عنوان حوار رفض طلب التسجيل"
+  },
+  "rejectRegistrationDialogMessage": "هل أنت متأكد من رفض تسجيل التلميذ {name}؟",
+  "@rejectRegistrationDialogMessage": {
+    "description": "رسالة تأكيد رفض تسجيل التلميذ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectButton": "رفض",
+  "@rejectButton": {
+    "description": "زر الرفض"
+  },
+  "approveButton": "قبول واعتماد",
+  "@approveButton": {
+    "description": "زر القبول"
+  },
+  "pendingApprovalBadge": "بانتظار الاعتماد",
+  "@pendingApprovalBadge": {
+    "description": "شارة بانتظار الاعتماد"
+  },
+  "callPhone": "اتصال",
+  "@callPhone": {
+    "description": "تلميح زر الاتصال"
+  },
+  "registrationDateLabel": "تاريخ تقديم الطلب",
+  "@registrationDateLabel": {
+    "description": "تسمية تاريخ تقديم الطلب"
+  },
+  "pendingRegistrationsAlertTitle": "طلبات تسجيل معلقة ({count})",
+  "@pendingRegistrationsAlertTitle": {
+    "description": "عنوان تنبيه الطلبات المعلقة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingRegistrationsAlertSubtitle": "يوجد طلبات تسجيل جديدة بحاجة إلى مراجعتك واعتمادها",
+  "@pendingRegistrationsAlertSubtitle": {
+    "description": "وصف تنبيه الطلبات المعلقة"
+  },
+  "reviewRequestsButton": "مراجعة الطلبات",
+  "@reviewRequestsButton": {
+    "description": "زر مراجعة الطلبات"
+  },
+  "pendingApprovalStudentsCount": "طلبة بانتظار الاعتماد ({count})",
+  "@pendingApprovalStudentsCount": {
+    "description": "عدد الطلبة بانتظار الاعتماد",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "callTeacherButton": "اتصال هاتفياً",
+  "@callTeacherButton": {
+    "description": "زر الاتصال بالمعلم"
+  },
+  "whatsappButton": "مراسلة واتساب",
+  "@whatsappButton": {
+    "description": "زر مراسلة المعلم على الواتساب"
+  },
+  "viewTeacherContact": "بيانات التواصل",
+  "@viewTeacherContact": {
+    "description": "خيار عرض بيانات تواصل المعلم"
+  },
+  "fullName": "الاسم الكامل",
+  "@fullName": {
+    "description": "تسمية حقل الاسم الكامل"
+  },
+  "phone": "رقم الهاتف",
+  "@phone": {
+    "description": "تسمية حقل رقم الهاتف"
+  },
+  "errorLoadingData": "حدث خطأ أثناء تحميل البيانات",
+  "@errorLoadingData": {
+    "description": "رسالة خطأ تحميل البيانات"
+  },
+  "welcomeTagline": "متابعة الحفظ بإتقان",
+  "@welcomeTagline": {
+    "description": "شعار شاشة الترحيب"
+  },
+  "loginAsAdmin": "الدخول كمدير",
+  "@loginAsAdmin": {
+    "description": "زر الدخول كمدير"
+  },
+  "loginAsAdminSubtitle": "لوحة المتابعة والتقارير وإدارة الحلقات",
+  "@loginAsAdminSubtitle": {
+    "description": "وصف بطاقة الدخول كمدير"
+  },
+  "loginAsTeacher": "الدخول كمعلم",
+  "@loginAsTeacher": {
+    "description": "زر الدخول كمعلم"
+  },
+  "loginAsTeacherSubtitle": "الحضور والتسميع وطلبة حلقتك",
+  "@loginAsTeacherSubtitle": {
+    "description": "وصف بطاقة الدخول كمعلم"
+  },
+  "changeRole": "تغيير الدور",
+  "@changeRole": {
+    "description": "رابط تغيير الدور"
+  },
+  "forgotPasswordContactAdmin": "نسيت كلمة السر؟ تواصل مع المدير لإعادة تعيينها",
+  "@forgotPasswordContactAdmin": {
+    "description": "رسالة توجيهية عند نسيان كلمة السر"
+  },
+  "roleMismatchExpectedTeacher": "هذا الحساب مسجَّل كمعلم، اختر «الدخول كمعلم»",
+  "@roleMismatchExpectedTeacher": {
+    "description": "تنبيه عدم تطابق الدور: الحساب معلم"
+  },
+  "roleMismatchExpectedAdmin": "هذا الحساب مسجَّل كمدير، اختر «الدخول كمدير»",
+  "@roleMismatchExpectedAdmin": {
+    "description": "تنبيه عدم تطابق الدور: الحساب مدير"
+  },
+  "appVersionLabel": "الإصدار {version}",
+  "@appVersionLabel": {
+    "description": "رقم إصدار التطبيق",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "designGalleryTitle": "معرض نظام التصميم",
+  "@designGalleryTitle": {
+    "description": "عنوان شاشة معرض نظام التصميم"
+  },
+  "themeModeLight": "المظهر الفاتح",
+  "@themeModeLight": {
+    "description": "المظهر الفاتح"
+  },
+  "themeModeDark": "المظهر الداكن",
+  "@themeModeDark": {
+    "description": "المظهر الداكن"
+  },
+  "themeModeSystem": "حسب النظام",
+  "@themeModeSystem": {
+    "description": "مظهر النظام التلقائي"
+  },
+  "undoAction": "تراجع",
+  "@undoAction": {
+    "description": "زر تراجع في الرسائل"
+  },
+  "confirmAction": "تأكيد",
+  "@confirmAction": {
+    "description": "زر تأكيد"
+  },
+  "destructiveConfirmAction": "تأكيد الإجراء",
+  "@destructiveConfirmAction": {
+    "description": "زر تأكيد إجراء تدميري"
+  },
+  "attendanceNotRecorded": "لم يُسجَّل الحضور",
+  "@attendanceNotRecorded": {
+    "description": "شريط لم يسجل الحضور"
+  },
+  "studentsNotRecitedTitle": "لم يسمّع بعد",
+  "@studentsNotRecitedTitle": {
+    "description": "عنوان الطلبة الذين لم يسمعوا اليوم"
+  },
+  "studentsRecitedTodayTitle": "سمّع اليوم",
+  "@studentsRecitedTodayTitle": {
+    "description": "عنوان الطلبة الذين سمعوا اليوم"
+  },
+  "startFromWhereHeStopped": "ابدأ من حيث انتهى",
+  "@startFromWhereHeStopped": {
+    "description": "زر ابدأ من حيث انتهى"
+  },
+  "ayahRangeSummary": "{ayahCount} آية · {thumnCount} أثمان · الحزب {hizb}",
+  "@ayahRangeSummary": {
+    "description": "ملخص نطاق الآيات",
+    "placeholders": {
+      "ayahCount": {
+        "type": "int"
+      },
+      "thumnCount": {
+        "type": "int"
+      },
+      "hizb": {
+        "type": "int"
+      }
+    }
+  },
+  "recitationFromLabel": "من سورة / آية",
+  "@recitationFromLabel": {
+    "description": "تسمية بداية النطاق"
+  },
+  "recitationToLabel": "إلى سورة / آية",
+  "@recitationToLabel": {
+    "description": "تسمية نهاية النطاق"
+  },
+  "gradeScoreLabel": "{score} درجة",
+  "@gradeScoreLabel": {
+    "description": "درجة التقييم",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "navTeacherToday": "اليوم",
+  "@navTeacherToday": {
+    "description": "تبويب اليوم"
+  },
+  "navTeacherAttendance": "الحضور",
+  "@navTeacherAttendance": {
+    "description": "تبويب الحضور"
+  },
+  "navTeacherRecitation": "التسميع",
+  "@navTeacherRecitation": {
+    "description": "تبويب التسميع"
+  },
+  "navTeacherStudents": "طلبتي",
+  "@navTeacherStudents": {
+    "description": "تبويب طلبتي"
+  },
+  "navReports": "التقارير",
+  "@navReports": {
+    "description": "تبويب التقارير"
+  },
+  "navAdminHome": "الرئيسية",
+  "@navAdminHome": {
+    "description": "تبويب الرئيسية للمدير"
+  },
+  "navAdminStudents": "الطلبة",
+  "@navAdminStudents": {
+    "description": "تبويب الطلبة للمدير"
+  },
+  "navAdminClasses": "الطبقات",
+  "@navAdminClasses": {
+    "description": "تبويب الطبقات للمدير"
+  },
+  "navAdminMore": "المزيد",
+  "@navAdminMore": {
+    "description": "تبويب المزيد"
+  },
+  "adminMoreTeachers": "إدارة المعلمين",
+  "@adminMoreTeachers": {
+    "description": "خيار إدارة المعلمين"
+  },
+  "adminMoreSettings": "إعدادات المدرسة",
+  "@adminMoreSettings": {
+    "description": "خيار إعدادات المدرسة"
+  },
+  "adminMoreHolidays": "العطل والإجازات",
+  "@adminMoreHolidays": {
+    "description": "خيار العطل"
+  },
+  "adminMoreGrades": "سلّم التقييم",
+  "@adminMoreGrades": {
+    "description": "خيار سلم التقييم"
+  },
+  "adminMoreAuditLog": "سجل العمليات",
+  "@adminMoreAuditLog": {
+    "description": "خيار سجل العمليات"
+  },
+  "adminMoreTeacherActivity": "نشاط المعلمين",
+  "@adminMoreTeacherActivity": {
+    "description": "خيار نشاط المعلمين"
+  },
+  "adminMoreStudentImport": "استيراد الطلبة",
+  "@adminMoreStudentImport": {
+    "description": "خيار استيراد الطلبة"
+  },
+  "adminMoreProfile": "حسابي والملف الشخصي",
+  "@adminMoreProfile": {
+    "description": "خيار حسابي"
+  },
+  "adminMoreTheme": "المظهر والعرض",
+  "@adminMoreTheme": {
+    "description": "خيار المظهر"
   }
 }

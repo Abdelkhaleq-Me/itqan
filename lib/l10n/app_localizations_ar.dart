@@ -306,7 +306,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noClassesAssigned => 'لم تُسند أي طبقة بعد';
 
   @override
-  String get assignedClassesTitle => 'تعيين الطبقات للمعلم';
+  String get assignedClassesTitle => 'الحلقات المسندة';
 
   @override
   String assignedClassesSubtitle(int count) {
@@ -669,7 +669,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hesitationsLabel => 'التردد';
 
   @override
-  String get notesLabel => 'ملاحظات إضافية';
+  String get notesLabel => 'ملاحظات';
 
   @override
   String get saveRecitation => 'حفظ التسميع';
@@ -1004,4 +1004,579 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attendanceNotTakenBadge => 'لم يُسجَّل الحضور';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get schoolSettingsTitle => 'إعدادات المدرسة';
+
+  @override
+  String get schoolSettingsSubtitle =>
+      'ضبط اسم المدرسة، أيام الدوام، فترات التعديل والتنبيهات';
+
+  @override
+  String get schoolNameLabel => 'اسم المدرسة القرآنية';
+
+  @override
+  String get schoolNameHint => 'مثال: مدرسة الإتقان القرآنية';
+
+  @override
+  String get schoolDaysLabel => 'أيام الدوام الأسبوعي';
+
+  @override
+  String get weekStartLabel => 'بداية الأسبوع الدراسي';
+
+  @override
+  String get editWindowDaysLabel => 'مدة سماح تعديل المعلم لسجلاته (أيام)';
+
+  @override
+  String get absenceAlertStreakLabel => 'عتبة تنبيه الغياب المتتابع (أيام)';
+
+  @override
+  String get noRecitationAlertDaysLabel =>
+      'عتبة تنبيه الانقطاع عن التسميع (أيام)';
+
+  @override
+  String get excusedCountsAsAbsentLabel =>
+      'احتساب الغياب بعذر كغياب في الإحصائيات';
+
+  @override
+  String get settingsSavedSuccess => 'تم حفظ الإعدادات بنجاح';
+
+  @override
+  String get saveSettings => 'حفظ الإعدادات';
+
+  @override
+  String get savingSettings => 'جاري حفظ الإعدادات...';
+
+  @override
+  String get holidaysTitle => 'العطل والإجازات';
+
+  @override
+  String get holidaysSubtitle => 'إدارة قائمة الإجازات الرسمية والعطل المدرسية';
+
+  @override
+  String get addHoliday => 'إضافة عطلة';
+
+  @override
+  String get holidayDateLabel => 'تاريخ العطلة';
+
+  @override
+  String get holidayLabel => 'اسم أو مناسبة العطلة';
+
+  @override
+  String get holidayLabelHint => 'مثال: عيد الفطر المبارك';
+
+  @override
+  String get confirmDeleteHolidayTitle => 'تأكيد حذف العطلة';
+
+  @override
+  String confirmDeleteHolidayMessage(String label, String date) {
+    return 'هل أنت متأكد من حذف عطلة «$label» بتاريخ $date؟';
+  }
+
+  @override
+  String get holidayDeletedSuccess => 'تم حذف العطلة بنجاح';
+
+  @override
+  String get holidayAddedSuccess => 'تمت إضافة العطلة بنجاح';
+
+  @override
+  String get noHolidaysFound => 'لا توجد عطل مسجلة';
+
+  @override
+  String get noHolidaysFoundSubtitle =>
+      'يمكنك إضافة أيام الإجازات لتستثنى من حسابات الدوام والحضور';
+
+  @override
+  String get gradeScaleTitle => 'سلّم التقييم';
+
+  @override
+  String get gradeScaleSubtitle =>
+      'ضبط الدرجات المعيارية وعتبات النجاح لمستويات التسميع';
+
+  @override
+  String get minScoreLabel => 'الدرجة المستحقة (من 100)';
+
+  @override
+  String get isPassingLabel => 'مستوى ناجح (يحتسب في تقدم الحفظ)';
+
+  @override
+  String get gradeScaleSavedSuccess => 'تم تحديث مستوى التقييم بنجاح';
+
+  @override
+  String get auditLogTitle => 'سجل التدقيق والعمليات';
+
+  @override
+  String get auditLogSubtitle =>
+      'تتبع كافة التعديلات وعمليات الحذف التي تمت على النظام';
+
+  @override
+  String get filterByTable => 'تصفية حسب السجل';
+
+  @override
+  String get allTables => 'جميع الجداول';
+
+  @override
+  String get tableAttendance => 'سجل الحضور';
+
+  @override
+  String get tableRecitations => 'سجل التسميع';
+
+  @override
+  String get tableStudents => 'الطلبة';
+
+  @override
+  String get tableClasses => 'الطبقات';
+
+  @override
+  String get actionUpdate => 'تعديل';
+
+  @override
+  String get actionDelete => 'حذف';
+
+  @override
+  String get actionInsert => 'إضافة';
+
+  @override
+  String actorLabel(String name) {
+    return 'القائم بالعملية: $name';
+  }
+
+  @override
+  String auditTimeLabel(String time) {
+    return 'التوقيت: $time';
+  }
+
+  @override
+  String get auditDetailsTitle => 'تفاصيل العملية والمقارنة';
+
+  @override
+  String get changedField => 'الحقل المعدّل';
+
+  @override
+  String get oldValue => 'القيمة السابقة';
+
+  @override
+  String get newValue => 'القيمة الجديدة';
+
+  @override
+  String get noChangesDetected => 'لا توجد حقول متغيرة مسجلة';
+
+  @override
+  String get noAuditRecords => 'لا توجد عمليات مسجلة';
+
+  @override
+  String get noAuditRecordsSubtitle =>
+      'لم يتم العثور على سجلات تدقيق تطابق معايير التصفية المحددة';
+
+  @override
+  String get filterByDateRange => 'الفترة الزمنية';
+
+  @override
+  String get updateAvailableTitle => 'تحديث جديد متوفر';
+
+  @override
+  String get updateRequiredTitle => 'تحديث إلزامي مطلوب';
+
+  @override
+  String get updateNowButton => 'تحديث الآن';
+
+  @override
+  String get updateLaterButton => 'لاحقاً';
+
+  @override
+  String get whatsNewInUpdate => 'ما الجديد في هذا التحديث:';
+
+  @override
+  String currentVersionLabel(String version) {
+    return 'الإصدار الحالي: $version';
+  }
+
+  @override
+  String newVersionLabel(String version) {
+    return 'الإصدار الجديد: $version';
+  }
+
+  @override
+  String get updateMandatoryNotice =>
+      'هذا التحديث ضروري لمواصلة استخدام التطبيق بأمان واستقرار.';
+
+  @override
+  String get teacherActivityTitle => 'نشاط وانضباط المعلمين';
+
+  @override
+  String get teacherActivitySubtitle =>
+      'متابعة انتظام أخذ الحضور وعمليات التسميع المسجلة لكل معلم';
+
+  @override
+  String attendanceRegularity(int recorded, int expected) {
+    return 'انتظام الحضور: $recorded من $expected يوم دوام';
+  }
+
+  @override
+  String recitationsTotalCount(int count) {
+    return 'عمليات التسميع: $count';
+  }
+
+  @override
+  String get statusRegular => 'منتظم';
+
+  @override
+  String get statusDelayed => 'متأخر في الحضور';
+
+  @override
+  String get statusInactive => 'منقطع';
+
+  @override
+  String lastActiveDate(String date) {
+    return 'آخر نشاط: $date';
+  }
+
+  @override
+  String get noTeacherActivity => 'لا توجد بيانات نشاط';
+
+  @override
+  String get noTeacherActivitySubtitle =>
+      'لم يتم تسجيل أي حضور أو تسميع من قِبل المعلمين في الفترة المحددة';
+
+  @override
+  String get emptyStateGenericTitle => 'لا توجد بيانات';
+
+  @override
+  String get emptyStateGenericSubtitle =>
+      'لم يتم العثور على أية عناصر لعرضها حالياً';
+
+  @override
+  String get emptyStudentsList => 'لا يوجد طلبة مسجلون';
+
+  @override
+  String get emptyStudentsListSubtitle =>
+      'أضف طلبة جدد أو قم باستيرادهم من ملف إكسل للبدء';
+
+  @override
+  String get emptySearchTitle => 'لا توجد نتائج مطابقة';
+
+  @override
+  String get emptySearchSubtitle =>
+      'تأكد من صحة كلمات البحث أو قم بإعادة ضبط الفلاتر';
+
+  @override
+  String get emptyAttendanceHistory => 'لا توجد سجلات حضور سابقة';
+
+  @override
+  String get emptyAttendanceHistorySubtitle =>
+      'لم تسجل أية جلسات حضور سابقة لهذا الطالب حتى الآن';
+
+  @override
+  String get emptyRecitationHistory => 'لا توجد سجلات تسميع سابقة';
+
+  @override
+  String get emptyRecitationHistorySubtitle =>
+      'لم يتم تسجيل أية مقاطع تسميع سابقة لهذا الطالب';
+
+  @override
+  String get loadMore => 'تحميل المزيد...';
+
+  @override
+  String get allLoaded => 'تم عرض جميع السجلات';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get avatarUpdatedSuccess => 'تم تحديث الصورة الشخصية بنجاح';
+
+  @override
+  String get takePhotoAction => 'التقاط صورة بالكاميرا';
+
+  @override
+  String get chooseFromGalleryAction => 'اختيار من المعرض';
+
+  @override
+  String get profileSavedSuccess => 'تم حفظ تعديلات الملف الشخصي بنجاح';
+
+  @override
+  String get saveProfileChangesButton => 'حفظ التغييرات';
+
+  @override
+  String get personalInfoSection => 'البيانات الشخصية';
+
+  @override
+  String get securitySectionTitle => 'الأمان وكلمة السر';
+
+  @override
+  String get whatsappLabel => 'رقم الواتساب';
+
+  @override
+  String get bioLabel => 'النبذة التعريفية';
+
+  @override
+  String get bioHint => 'اكتب نبذة مختصرة عنك...';
+
+  @override
+  String get errorInvalidUsernameFormat =>
+      'اسم المستخدم يجب أن يتكون من 3-30 حرفاً إنجليزياً أو أرقاماً أو _';
+
+  @override
+  String get assignedClassLabel => 'الحلقة المسندة';
+
+  @override
+  String get registerStudentDialogTitle => 'تسجيل تلميذ جديد في الحلقة';
+
+  @override
+  String get registerStudentButton => 'إضافة تلميذ للحلقة';
+
+  @override
+  String get studentFullNameLabel => 'اسم التلميذ الكامل';
+
+  @override
+  String get errorNameTooShort => 'الاسم يجب ألا يقل عن 3 أحرف';
+
+  @override
+  String get birthDateLabel => 'تاريخ الميلاد';
+
+  @override
+  String get selectDateHint => 'اختر التاريخ';
+
+  @override
+  String get guardianNameLabel => 'اسم ولي الأمر';
+
+  @override
+  String get guardianPhoneLabel => 'هاتف ولي الأمر';
+
+  @override
+  String get pendingApprovalNotice =>
+      'سيتم إرسال طلب تسجيل التلميذ إلى الشيخ المدير للاعتماد قبل تفعيله في الحلقة.';
+
+  @override
+  String get submitRegistrationButton => 'إرسال طلب التسجيل';
+
+  @override
+  String get registrationSubmittedTitle => 'تم إرسال الطلب';
+
+  @override
+  String get registrationSubmittedMessage =>
+      'تم إرسال طلب تسجيل التلميذ بنجاح. سيتم تفعيله فور اعتماد الشيخ المدير.';
+
+  @override
+  String get pendingApprovalsSheetTitle => 'طلبات التسجيل المعلقة';
+
+  @override
+  String get pendingApprovalsSheetSubtitle =>
+      'مراجعة واعتماد طلبات تسجيل الطلبة المرفوعة من المعلمين';
+
+  @override
+  String get noPendingApprovalsTitle => 'لا توجد طلبات معلقة';
+
+  @override
+  String get noPendingApprovalsSubtitle =>
+      'تمت معالجة كافة طلبات تسجيل الطلبة بنجاح';
+
+  @override
+  String studentApprovedSuccess(String name) {
+    return 'تم اعتماد تسجيل الطالب $name بنجاح';
+  }
+
+  @override
+  String studentRejectedNotice(String name) {
+    return 'تم رفض طلب تسجيل الطالب $name';
+  }
+
+  @override
+  String get rejectRegistrationDialogTitle => 'رفض طلب التسجيل';
+
+  @override
+  String rejectRegistrationDialogMessage(String name) {
+    return 'هل أنت متأكد من رفض تسجيل التلميذ $name؟';
+  }
+
+  @override
+  String get rejectButton => 'رفض';
+
+  @override
+  String get approveButton => 'قبول واعتماد';
+
+  @override
+  String get pendingApprovalBadge => 'بانتظار الاعتماد';
+
+  @override
+  String get callPhone => 'اتصال';
+
+  @override
+  String get registrationDateLabel => 'تاريخ تقديم الطلب';
+
+  @override
+  String pendingRegistrationsAlertTitle(int count) {
+    return 'طلبات تسجيل معلقة ($count)';
+  }
+
+  @override
+  String get pendingRegistrationsAlertSubtitle =>
+      'يوجد طلبات تسجيل جديدة بحاجة إلى مراجعتك واعتمادها';
+
+  @override
+  String get reviewRequestsButton => 'مراجعة الطلبات';
+
+  @override
+  String pendingApprovalStudentsCount(int count) {
+    return 'طلبة بانتظار الاعتماد ($count)';
+  }
+
+  @override
+  String get callTeacherButton => 'اتصال هاتفياً';
+
+  @override
+  String get whatsappButton => 'مراسلة واتساب';
+
+  @override
+  String get viewTeacherContact => 'بيانات التواصل';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get phone => 'رقم الهاتف';
+
+  @override
+  String get errorLoadingData => 'حدث خطأ أثناء تحميل البيانات';
+
+  @override
+  String get welcomeTagline => 'متابعة الحفظ بإتقان';
+
+  @override
+  String get loginAsAdmin => 'الدخول كمدير';
+
+  @override
+  String get loginAsAdminSubtitle => 'لوحة المتابعة والتقارير وإدارة الحلقات';
+
+  @override
+  String get loginAsTeacher => 'الدخول كمعلم';
+
+  @override
+  String get loginAsTeacherSubtitle => 'الحضور والتسميع وطلبة حلقتك';
+
+  @override
+  String get changeRole => 'تغيير الدور';
+
+  @override
+  String get forgotPasswordContactAdmin =>
+      'نسيت كلمة السر؟ تواصل مع المدير لإعادة تعيينها';
+
+  @override
+  String get roleMismatchExpectedTeacher =>
+      'هذا الحساب مسجَّل كمعلم، اختر «الدخول كمعلم»';
+
+  @override
+  String get roleMismatchExpectedAdmin =>
+      'هذا الحساب مسجَّل كمدير، اختر «الدخول كمدير»';
+
+  @override
+  String appVersionLabel(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get designGalleryTitle => 'معرض نظام التصميم';
+
+  @override
+  String get themeModeLight => 'المظهر الفاتح';
+
+  @override
+  String get themeModeDark => 'المظهر الداكن';
+
+  @override
+  String get themeModeSystem => 'حسب النظام';
+
+  @override
+  String get undoAction => 'تراجع';
+
+  @override
+  String get confirmAction => 'تأكيد';
+
+  @override
+  String get destructiveConfirmAction => 'تأكيد الإجراء';
+
+  @override
+  String get attendanceNotRecorded => 'لم يُسجَّل الحضور';
+
+  @override
+  String get studentsNotRecitedTitle => 'لم يسمّع بعد';
+
+  @override
+  String get studentsRecitedTodayTitle => 'سمّع اليوم';
+
+  @override
+  String get startFromWhereHeStopped => 'ابدأ من حيث انتهى';
+
+  @override
+  String ayahRangeSummary(int ayahCount, int thumnCount, int hizb) {
+    return '$ayahCount آية · $thumnCount أثمان · الحزب $hizb';
+  }
+
+  @override
+  String get recitationFromLabel => 'من سورة / آية';
+
+  @override
+  String get recitationToLabel => 'إلى سورة / آية';
+
+  @override
+  String gradeScoreLabel(int score) {
+    return '$score درجة';
+  }
+
+  @override
+  String get navTeacherToday => 'اليوم';
+
+  @override
+  String get navTeacherAttendance => 'الحضور';
+
+  @override
+  String get navTeacherRecitation => 'التسميع';
+
+  @override
+  String get navTeacherStudents => 'طلبتي';
+
+  @override
+  String get navReports => 'التقارير';
+
+  @override
+  String get navAdminHome => 'الرئيسية';
+
+  @override
+  String get navAdminStudents => 'الطلبة';
+
+  @override
+  String get navAdminClasses => 'الطبقات';
+
+  @override
+  String get navAdminMore => 'المزيد';
+
+  @override
+  String get adminMoreTeachers => 'إدارة المعلمين';
+
+  @override
+  String get adminMoreSettings => 'إعدادات المدرسة';
+
+  @override
+  String get adminMoreHolidays => 'العطل والإجازات';
+
+  @override
+  String get adminMoreGrades => 'سلّم التقييم';
+
+  @override
+  String get adminMoreAuditLog => 'سجل العمليات';
+
+  @override
+  String get adminMoreTeacherActivity => 'نشاط المعلمين';
+
+  @override
+  String get adminMoreStudentImport => 'استيراد الطلبة';
+
+  @override
+  String get adminMoreProfile => 'حسابي والملف الشخصي';
+
+  @override
+  String get adminMoreTheme => 'المظهر والعرض';
 }

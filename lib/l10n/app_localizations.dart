@@ -652,10 +652,10 @@ abstract class AppLocalizations {
   /// **'لم تُسند أي طبقة بعد'**
   String get noClassesAssigned;
 
-  /// عنوان نافذة تعيين الطبقات
+  /// عنوان قائمة الحلقات المسندة
   ///
   /// In ar, this message translates to:
-  /// **'تعيين الطبقات للمعلم'**
+  /// **'الحلقات المسندة'**
   String get assignedClassesTitle;
 
   /// وصف نافذة تعيين الطبقات
@@ -1282,10 +1282,10 @@ abstract class AppLocalizations {
   /// **'التردد'**
   String get hesitationsLabel;
 
-  /// تسمية حقل الملاحظات
+  /// تسمية الملاحظات
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظات إضافية'**
+  /// **'ملاحظات'**
   String get notesLabel;
 
   /// زر حفظ التسميع
@@ -1899,6 +1899,1044 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لم يُسجَّل الحضور'**
   String get attendanceNotTakenBadge;
+
+  /// عنوان شاشة الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// عنوان إعدادات المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المدرسة'**
+  String get schoolSettingsTitle;
+
+  /// وصف إعدادات المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'ضبط اسم المدرسة، أيام الدوام، فترات التعديل والتنبيهات'**
+  String get schoolSettingsSubtitle;
+
+  /// حقل اسم المدرسة القرآنية
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المدرسة القرآنية'**
+  String get schoolNameLabel;
+
+  /// تلميح حقل اسم المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: مدرسة الإتقان القرآنية'**
+  String get schoolNameHint;
+
+  /// تسمية أيام الدوام الأسبوعي
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الدوام الأسبوعي'**
+  String get schoolDaysLabel;
+
+  /// تسمية بداية الأسبوع
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية الأسبوع الدراسي'**
+  String get weekStartLabel;
+
+  /// تسمية مدة سماح التعديل
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة سماح تعديل المعلم لسجلاته (أيام)'**
+  String get editWindowDaysLabel;
+
+  /// عتبة تنبيه الغياب المتتابع
+  ///
+  /// In ar, this message translates to:
+  /// **'عتبة تنبيه الغياب المتتابع (أيام)'**
+  String get absenceAlertStreakLabel;
+
+  /// عتبة تنبيه الانقطاع عن التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'عتبة تنبيه الانقطاع عن التسميع (أيام)'**
+  String get noRecitationAlertDaysLabel;
+
+  /// خيار احتساب الغياب بعذر
+  ///
+  /// In ar, this message translates to:
+  /// **'احتساب الغياب بعذر كغياب في الإحصائيات'**
+  String get excusedCountsAsAbsentLabel;
+
+  /// رسالة نجاح حفظ الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الإعدادات بنجاح'**
+  String get settingsSavedSuccess;
+
+  /// زر حفظ الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الإعدادات'**
+  String get saveSettings;
+
+  /// نص أثناء حفظ الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري حفظ الإعدادات...'**
+  String get savingSettings;
+
+  /// عنوان شاشة العطل والإجازات
+  ///
+  /// In ar, this message translates to:
+  /// **'العطل والإجازات'**
+  String get holidaysTitle;
+
+  /// وصف شاشة العطل
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة قائمة الإجازات الرسمية والعطل المدرسية'**
+  String get holidaysSubtitle;
+
+  /// زر إضافة عطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عطلة'**
+  String get addHoliday;
+
+  /// تسمية تاريخ العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ العطلة'**
+  String get holidayDateLabel;
+
+  /// تسمية اسم العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم أو مناسبة العطلة'**
+  String get holidayLabel;
+
+  /// تلميح اسم العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: عيد الفطر المبارك'**
+  String get holidayLabelHint;
+
+  /// عنوان حوار تأكيد حذف العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد حذف العطلة'**
+  String get confirmDeleteHolidayTitle;
+
+  /// رسالة تأكيد حذف العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف عطلة «{label}» بتاريخ {date}؟'**
+  String confirmDeleteHolidayMessage(String label, String date);
+
+  /// رسالة نجاح حذف العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف العطلة بنجاح'**
+  String get holidayDeletedSuccess;
+
+  /// رسالة نجاح إضافة العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إضافة العطلة بنجاح'**
+  String get holidayAddedSuccess;
+
+  /// عنوان خلو قائمة العطل
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عطل مسجلة'**
+  String get noHolidaysFound;
+
+  /// وصف خلو قائمة العطل
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنك إضافة أيام الإجازات لتستثنى من حسابات الدوام والحضور'**
+  String get noHolidaysFoundSubtitle;
+
+  /// عنوان شاشة سلم التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّم التقييم'**
+  String get gradeScaleTitle;
+
+  /// وصف سلم التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'ضبط الدرجات المعيارية وعتبات النجاح لمستويات التسميع'**
+  String get gradeScaleSubtitle;
+
+  /// تسمية الدرجة المستحقة
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجة المستحقة (من 100)'**
+  String get minScoreLabel;
+
+  /// تسمية خيار النجاح
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى ناجح (يحتسب في تقدم الحفظ)'**
+  String get isPassingLabel;
+
+  /// رسالة نجاح حفظ سلم التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث مستوى التقييم بنجاح'**
+  String get gradeScaleSavedSuccess;
+
+  /// عنوان شاشة سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل التدقيق والعمليات'**
+  String get auditLogTitle;
+
+  /// وصف سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع كافة التعديلات وعمليات الحذف التي تمت على النظام'**
+  String get auditLogSubtitle;
+
+  /// تسمية تصفية الجداول
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفية حسب السجل'**
+  String get filterByTable;
+
+  /// خيار كل الجداول
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الجداول'**
+  String get allTables;
+
+  /// جدول الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل الحضور'**
+  String get tableAttendance;
+
+  /// جدول التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل التسميع'**
+  String get tableRecitations;
+
+  /// جدول الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبة'**
+  String get tableStudents;
+
+  /// جدول الطبقات
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبقات'**
+  String get tableClasses;
+
+  /// إجراء التعديل
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get actionUpdate;
+
+  /// إجراء الحذف
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get actionDelete;
+
+  /// إجراء الإضافة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get actionInsert;
+
+  /// تسمية القائم بالعملية
+  ///
+  /// In ar, this message translates to:
+  /// **'القائم بالعملية: {name}'**
+  String actorLabel(String name);
+
+  /// تسمية توقيت العملية
+  ///
+  /// In ar, this message translates to:
+  /// **'التوقيت: {time}'**
+  String auditTimeLabel(String time);
+
+  /// عنوان نافذة تفاصيل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل العملية والمقارنة'**
+  String get auditDetailsTitle;
+
+  /// تسمية الحقل المتغير
+  ///
+  /// In ar, this message translates to:
+  /// **'الحقل المعدّل'**
+  String get changedField;
+
+  /// تسمية القيمة السابقة
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة السابقة'**
+  String get oldValue;
+
+  /// تسمية القيمة الجديدة
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة الجديدة'**
+  String get newValue;
+
+  /// تنبيه عدم وجود فروق
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حقول متغيرة مسجلة'**
+  String get noChangesDetected;
+
+  /// عنوان خلو سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عمليات مسجلة'**
+  String get noAuditRecords;
+
+  /// وصف خلو سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على سجلات تدقيق تطابق معايير التصفية المحددة'**
+  String get noAuditRecordsSubtitle;
+
+  /// زر تصفية الفترة الزمنية
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة الزمنية'**
+  String get filterByDateRange;
+
+  /// عنوان تنبيه التحديث الاختياري
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث جديد متوفر'**
+  String get updateAvailableTitle;
+
+  /// عنوان تنبيه التحديث الإجباري
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث إلزامي مطلوب'**
+  String get updateRequiredTitle;
+
+  /// زر التحديث الآن
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث الآن'**
+  String get updateNowButton;
+
+  /// زر تأجيل التحديث
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get updateLaterButton;
+
+  /// عنوان ملاحظات الإصدار
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الجديد في هذا التحديث:'**
+  String get whatsNewInUpdate;
+
+  /// تسمية الإصدار الحالي
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار الحالي: {version}'**
+  String currentVersionLabel(String version);
+
+  /// تسمية الإصدار الجديد
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار الجديد: {version}'**
+  String newVersionLabel(String version);
+
+  /// تنبيه التحديث الإجباري
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا التحديث ضروري لمواصلة استخدام التطبيق بأمان واستقرار.'**
+  String get updateMandatoryNotice;
+
+  /// عنوان تقرير نشاط المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'نشاط وانضباط المعلمين'**
+  String get teacherActivityTitle;
+
+  /// وصف تقرير نشاط المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة انتظام أخذ الحضور وعمليات التسميع المسجلة لكل معلم'**
+  String get teacherActivitySubtitle;
+
+  /// نسبة انتظام الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'انتظام الحضور: {recorded} من {expected} يوم دوام'**
+  String attendanceRegularity(int recorded, int expected);
+
+  /// عدد عمليات التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات التسميع: {count}'**
+  String recitationsTotalCount(int count);
+
+  /// حالة منتظم للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'منتظم'**
+  String get statusRegular;
+
+  /// حالة متأخر للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر في الحضور'**
+  String get statusDelayed;
+
+  /// حالة منقطع للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'منقطع'**
+  String get statusInactive;
+
+  /// تاريخ آخر نشاط للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نشاط: {date}'**
+  String lastActiveDate(String date);
+
+  /// عنوان خلو نشاط المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات نشاط'**
+  String get noTeacherActivity;
+
+  /// وصف خلو نشاط المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تسجيل أي حضور أو تسميع من قِبل المعلمين في الفترة المحددة'**
+  String get noTeacherActivitySubtitle;
+
+  /// عنوان عام للحالة الفارغة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات'**
+  String get emptyStateGenericTitle;
+
+  /// وصف عام للحالة الفارغة
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم العثور على أية عناصر لعرضها حالياً'**
+  String get emptyStateGenericSubtitle;
+
+  /// عنوان خلو قائمة الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبة مسجلون'**
+  String get emptyStudentsList;
+
+  /// وصف خلو قائمة الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف طلبة جدد أو قم باستيرادهم من ملف إكسل للبدء'**
+  String get emptyStudentsListSubtitle;
+
+  /// عنوان خلو البحث
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتائج مطابقة'**
+  String get emptySearchTitle;
+
+  /// وصف خلو البحث
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكد من صحة كلمات البحث أو قم بإعادة ضبط الفلاتر'**
+  String get emptySearchSubtitle;
+
+  /// عنوان خلو سجل حضور الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سجلات حضور سابقة'**
+  String get emptyAttendanceHistory;
+
+  /// وصف خلو سجل حضور الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تسجل أية جلسات حضور سابقة لهذا الطالب حتى الآن'**
+  String get emptyAttendanceHistorySubtitle;
+
+  /// عنوان خلو سجل تسميع الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سجلات تسميع سابقة'**
+  String get emptyRecitationHistory;
+
+  /// وصف خلو سجل تسميع الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تسجيل أية مقاطع تسميع سابقة لهذا الطالب'**
+  String get emptyRecitationHistorySubtitle;
+
+  /// زر أو مؤشر تحميل المزيد
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل المزيد...'**
+  String get loadMore;
+
+  /// إشعار اكتمال تحميل القائمة
+  ///
+  /// In ar, this message translates to:
+  /// **'تم عرض جميع السجلات'**
+  String get allLoaded;
+
+  /// عنوان شاشة الملف الشخصي
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get profileTitle;
+
+  /// رسالة نجاح تحديث الصورة الرمزية
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحديث الصورة الشخصية بنجاح'**
+  String get avatarUpdatedSuccess;
+
+  /// خيار التقاط صورة
+  ///
+  /// In ar, this message translates to:
+  /// **'التقاط صورة بالكاميرا'**
+  String get takePhotoAction;
+
+  /// خيار اختيار صورة من المعرض
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من المعرض'**
+  String get chooseFromGalleryAction;
+
+  /// رسالة نجاح حفظ الملف الشخصي
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ تعديلات الملف الشخصي بنجاح'**
+  String get profileSavedSuccess;
+
+  /// زر حفظ تعديلات الملف الشخصي
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التغييرات'**
+  String get saveProfileChangesButton;
+
+  /// عنوان قسم البيانات الشخصية
+  ///
+  /// In ar, this message translates to:
+  /// **'البيانات الشخصية'**
+  String get personalInfoSection;
+
+  /// عنوان قسم الأمان
+  ///
+  /// In ar, this message translates to:
+  /// **'الأمان وكلمة السر'**
+  String get securitySectionTitle;
+
+  /// تسمية حقل الواتساب
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الواتساب'**
+  String get whatsappLabel;
+
+  /// تسمية حقل النبذة
+  ///
+  /// In ar, this message translates to:
+  /// **'النبذة التعريفية'**
+  String get bioLabel;
+
+  /// تلميح حقل النبذة
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب نبذة مختصرة عنك...'**
+  String get bioHint;
+
+  /// رسالة خطأ تنسيق اسم المستخدم
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم يجب أن يتكون من 3-30 حرفاً إنجليزياً أو أرقاماً أو _'**
+  String get errorInvalidUsernameFormat;
+
+  /// تسمية الحلقة المسندة
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة المسندة'**
+  String get assignedClassLabel;
+
+  /// عنوان حوار تسجيل تلميذ جديد
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل تلميذ جديد في الحلقة'**
+  String get registerStudentDialogTitle;
+
+  /// زر إضافة تلميذ للحلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة تلميذ للحلقة'**
+  String get registerStudentButton;
+
+  /// تسمية اسم التلميذ الكامل
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم التلميذ الكامل'**
+  String get studentFullNameLabel;
+
+  /// رسالة قصر الاسم
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم يجب ألا يقل عن 3 أحرف'**
+  String get errorNameTooShort;
+
+  /// تسمية تاريخ الميلاد
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get birthDateLabel;
+
+  /// تلميح اختيار التاريخ
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get selectDateHint;
+
+  /// تسمية اسم ولي الأمر
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم ولي الأمر'**
+  String get guardianNameLabel;
+
+  /// تسمية هاتف ولي الأمر
+  ///
+  /// In ar, this message translates to:
+  /// **'هاتف ولي الأمر'**
+  String get guardianPhoneLabel;
+
+  /// تنبيه تسجيل الطالب المعلق
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إرسال طلب تسجيل التلميذ إلى الشيخ المدير للاعتماد قبل تفعيله في الحلقة.'**
+  String get pendingApprovalNotice;
+
+  /// زر إرسال طلب التسجيل
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال طلب التسجيل'**
+  String get submitRegistrationButton;
+
+  /// عنوان نجاح إرسال طلب التسجيل
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال الطلب'**
+  String get registrationSubmittedTitle;
+
+  /// نص رسالة نجاح إرسال طلب التسجيل
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال طلب تسجيل التلميذ بنجاح. سيتم تفعيله فور اعتماد الشيخ المدير.'**
+  String get registrationSubmittedMessage;
+
+  /// عنوان شاشة مراجعة طلبات التسجيل المعلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات التسجيل المعلقة'**
+  String get pendingApprovalsSheetTitle;
+
+  /// وصف شاشة طلبات التسجيل المعلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة واعتماد طلبات تسجيل الطلبة المرفوعة من المعلمين'**
+  String get pendingApprovalsSheetSubtitle;
+
+  /// عنوان خلو طلبات التسجيل المعلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات معلقة'**
+  String get noPendingApprovalsTitle;
+
+  /// وصف خلو طلبات التسجيل المعلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت معالجة كافة طلبات تسجيل الطلبة بنجاح'**
+  String get noPendingApprovalsSubtitle;
+
+  /// رسالة نجاح اعتماد الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اعتماد تسجيل الطالب {name} بنجاح'**
+  String studentApprovedSuccess(String name);
+
+  /// إشعار رفض تسجيل الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفض طلب تسجيل الطالب {name}'**
+  String studentRejectedNotice(String name);
+
+  /// عنوان حوار رفض طلب التسجيل
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض طلب التسجيل'**
+  String get rejectRegistrationDialogTitle;
+
+  /// رسالة تأكيد رفض تسجيل التلميذ
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من رفض تسجيل التلميذ {name}؟'**
+  String rejectRegistrationDialogMessage(String name);
+
+  /// زر الرفض
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get rejectButton;
+
+  /// زر القبول
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول واعتماد'**
+  String get approveButton;
+
+  /// شارة بانتظار الاعتماد
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الاعتماد'**
+  String get pendingApprovalBadge;
+
+  /// تلميح زر الاتصال
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال'**
+  String get callPhone;
+
+  /// تسمية تاريخ تقديم الطلب
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ تقديم الطلب'**
+  String get registrationDateLabel;
+
+  /// عنوان تنبيه الطلبات المعلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبات تسجيل معلقة ({count})'**
+  String pendingRegistrationsAlertTitle(int count);
+
+  /// وصف تنبيه الطلبات المعلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد طلبات تسجيل جديدة بحاجة إلى مراجعتك واعتمادها'**
+  String get pendingRegistrationsAlertSubtitle;
+
+  /// زر مراجعة الطلبات
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الطلبات'**
+  String get reviewRequestsButton;
+
+  /// عدد الطلبة بانتظار الاعتماد
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبة بانتظار الاعتماد ({count})'**
+  String pendingApprovalStudentsCount(int count);
+
+  /// زر الاتصال بالمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصال هاتفياً'**
+  String get callTeacherButton;
+
+  /// زر مراسلة المعلم على الواتساب
+  ///
+  /// In ar, this message translates to:
+  /// **'مراسلة واتساب'**
+  String get whatsappButton;
+
+  /// خيار عرض بيانات تواصل المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات التواصل'**
+  String get viewTeacherContact;
+
+  /// تسمية حقل الاسم الكامل
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم الكامل'**
+  String get fullName;
+
+  /// تسمية حقل رقم الهاتف
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get phone;
+
+  /// رسالة خطأ تحميل البيانات
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ أثناء تحميل البيانات'**
+  String get errorLoadingData;
+
+  /// شعار شاشة الترحيب
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة الحفظ بإتقان'**
+  String get welcomeTagline;
+
+  /// زر الدخول كمدير
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول كمدير'**
+  String get loginAsAdmin;
+
+  /// وصف بطاقة الدخول كمدير
+  ///
+  /// In ar, this message translates to:
+  /// **'لوحة المتابعة والتقارير وإدارة الحلقات'**
+  String get loginAsAdminSubtitle;
+
+  /// زر الدخول كمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'الدخول كمعلم'**
+  String get loginAsTeacher;
+
+  /// وصف بطاقة الدخول كمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور والتسميع وطلبة حلقتك'**
+  String get loginAsTeacherSubtitle;
+
+  /// رابط تغيير الدور
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير الدور'**
+  String get changeRole;
+
+  /// رسالة توجيهية عند نسيان كلمة السر
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة السر؟ تواصل مع المدير لإعادة تعيينها'**
+  String get forgotPasswordContactAdmin;
+
+  /// تنبيه عدم تطابق الدور: الحساب معلم
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب مسجَّل كمعلم، اختر «الدخول كمعلم»'**
+  String get roleMismatchExpectedTeacher;
+
+  /// تنبيه عدم تطابق الدور: الحساب مدير
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحساب مسجَّل كمدير، اختر «الدخول كمدير»'**
+  String get roleMismatchExpectedAdmin;
+
+  /// رقم إصدار التطبيق
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String appVersionLabel(String version);
+
+  /// عنوان شاشة معرض نظام التصميم
+  ///
+  /// In ar, this message translates to:
+  /// **'معرض نظام التصميم'**
+  String get designGalleryTitle;
+
+  /// المظهر الفاتح
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر الفاتح'**
+  String get themeModeLight;
+
+  /// المظهر الداكن
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر الداكن'**
+  String get themeModeDark;
+
+  /// مظهر النظام التلقائي
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب النظام'**
+  String get themeModeSystem;
+
+  /// زر تراجع في الرسائل
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get undoAction;
+
+  /// زر تأكيد
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get confirmAction;
+
+  /// زر تأكيد إجراء تدميري
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الإجراء'**
+  String get destructiveConfirmAction;
+
+  /// شريط لم يسجل الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسجَّل الحضور'**
+  String get attendanceNotRecorded;
+
+  /// عنوان الطلبة الذين لم يسمعوا اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يسمّع بعد'**
+  String get studentsNotRecitedTitle;
+
+  /// عنوان الطلبة الذين سمعوا اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّع اليوم'**
+  String get studentsRecitedTodayTitle;
+
+  /// زر ابدأ من حيث انتهى
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ من حيث انتهى'**
+  String get startFromWhereHeStopped;
+
+  /// ملخص نطاق الآيات
+  ///
+  /// In ar, this message translates to:
+  /// **'{ayahCount} آية · {thumnCount} أثمان · الحزب {hizb}'**
+  String ayahRangeSummary(int ayahCount, int thumnCount, int hizb);
+
+  /// تسمية بداية النطاق
+  ///
+  /// In ar, this message translates to:
+  /// **'من سورة / آية'**
+  String get recitationFromLabel;
+
+  /// تسمية نهاية النطاق
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى سورة / آية'**
+  String get recitationToLabel;
+
+  /// درجة التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'{score} درجة'**
+  String gradeScoreLabel(int score);
+
+  /// تبويب اليوم
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get navTeacherToday;
+
+  /// تبويب الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور'**
+  String get navTeacherAttendance;
+
+  /// تبويب التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'التسميع'**
+  String get navTeacherRecitation;
+
+  /// تبويب طلبتي
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبتي'**
+  String get navTeacherStudents;
+
+  /// تبويب التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير'**
+  String get navReports;
+
+  /// تبويب الرئيسية للمدير
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get navAdminHome;
+
+  /// تبويب الطلبة للمدير
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبة'**
+  String get navAdminStudents;
+
+  /// تبويب الطبقات للمدير
+  ///
+  /// In ar, this message translates to:
+  /// **'الطبقات'**
+  String get navAdminClasses;
+
+  /// تبويب المزيد
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get navAdminMore;
+
+  /// خيار إدارة المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المعلمين'**
+  String get adminMoreTeachers;
+
+  /// خيار إعدادات المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المدرسة'**
+  String get adminMoreSettings;
+
+  /// خيار العطل
+  ///
+  /// In ar, this message translates to:
+  /// **'العطل والإجازات'**
+  String get adminMoreHolidays;
+
+  /// خيار سلم التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّم التقييم'**
+  String get adminMoreGrades;
+
+  /// خيار سجل العمليات
+  ///
+  /// In ar, this message translates to:
+  /// **'سجل العمليات'**
+  String get adminMoreAuditLog;
+
+  /// خيار نشاط المعلمين
+  ///
+  /// In ar, this message translates to:
+  /// **'نشاط المعلمين'**
+  String get adminMoreTeacherActivity;
+
+  /// خيار استيراد الطلبة
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد الطلبة'**
+  String get adminMoreStudentImport;
+
+  /// خيار حسابي
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي والملف الشخصي'**
+  String get adminMoreProfile;
+
+  /// خيار المظهر
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر والعرض'**
+  String get adminMoreTheme;
 }
 
 class _AppLocalizationsDelegate

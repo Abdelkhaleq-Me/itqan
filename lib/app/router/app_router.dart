@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/app/router/redirect_guard.dart';
+import 'package:itqan/core/design_system/gallery/design_gallery_screen.dart';
 import 'package:itqan/features/attendance/presentation/screens/attendance_screen.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/recitation/presentation/screens/recitation_form_screen.dart';
@@ -13,9 +14,15 @@ import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
 import 'package:itqan/features/classes/presentation/screens/classes_list_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/admin_dashboard_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/teacher_today_screen.dart';
+import 'package:itqan/features/profile/presentation/screens/profile_screen.dart';
 import 'package:itqan/features/students/presentation/screens/student_import_screen.dart';
 import 'package:itqan/features/students/presentation/screens/students_list_screen.dart';
 import 'package:itqan/features/teachers/presentation/screens/teachers_list_screen.dart';
+import 'package:itqan/features/reports/presentation/screens/teacher_activity_report_screen.dart';
+import 'package:itqan/features/settings/presentation/screens/audit_log_screen.dart';
+import 'package:itqan/features/settings/presentation/screens/grade_scale_screen.dart';
+import 'package:itqan/features/settings/presentation/screens/holidays_screen.dart';
+import 'package:itqan/features/settings/presentation/screens/school_settings_screen.dart';
 
 /// Listenable that notifies [GoRouter] whenever [authNotifierProvider] emits a new state.
 class RouterRefreshNotifier extends ChangeNotifier {
@@ -83,6 +90,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
+        path: AppRoutes.profile,
+        builder: (context, state) => const ProfileScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.reports,
         builder: (context, state) => const ReportsScreen(),
       ),
@@ -126,6 +137,30 @@ final goRouterProvider = Provider<GoRouter>((ref) {
             existingRecitationId: id,
           );
         },
+      ),
+      GoRoute(
+        path: AppRoutes.adminSettings,
+        builder: (context, state) => const SchoolSettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminSettingsHolidays,
+        builder: (context, state) => const HolidaysScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminSettingsGrades,
+        builder: (context, state) => const GradeScaleScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminAuditLog,
+        builder: (context, state) => const AuditLogScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.teacherActivityReport,
+        builder: (context, state) => const TeacherActivityReportScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.debugDesign,
+        builder: (context, state) => const DesignGalleryScreen(),
       ),
     ],
   );
