@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/features/teachers/domain/models/teacher_model.dart';
 import 'package:itqan/features/teachers/presentation/providers/teachers_provider.dart';
@@ -30,6 +31,7 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
   late final TextEditingController _phoneController;
   late final TextEditingController _passwordController;
   bool _isLoading = false;
+  String? _errorMessage;
 
   bool get _isEditing => widget.teacher != null;
 
@@ -58,7 +60,10 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
     final l10n = AppLocalizations.of(context)!;
     final fullName = _nameController.text.trim();
     final username = _usernameController.text.trim().toLowerCase();
@@ -105,13 +110,10 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        setState(() {
+          _isLoading = false;
+          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
+        });
       }
     }
   }
@@ -127,125 +129,158 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            const Icon(
-              Icons.check_circle_outline_rounded,
-              color: AppTheme.primaryGreen,
-              size: 28,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              l10n.credentialsDialogTitle,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.credentialsDialogMessage,
-              style: const TextStyle(fontSize: 14),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.grey.shade300),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline_rounded,
+                color: colorScheme.primary,
+                size: 28,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Text(
-                        'اسم المعلم: ',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Text(fullName),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Text(
-                        'اسم المستخدم: ',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      SelectableText(
-                        username,
-                        style: const TextStyle(
-                          color: AppTheme.primaryGreenDark,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const Text(
-                        'كلمة السر المؤقتة: ',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      SelectableText(
-                        tempPassword,
-                        style: const TextStyle(
-                          color: Colors.redAccent,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+              const SizedBox(width: 8),
+              Text(
+                l10n.credentialsDialogTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-            ),
-          ],
-        ),
-        actionsPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        actions: [
-          OutlinedButton.icon(
-            onPressed: () {
-              final text =
-                  'بيانات دخول تطبيق إتقان:\nالمعلم: $fullName\nاسم المستخدم: $username\nكلمة السر المؤقتة: $tempPassword';
-              Clipboard.setData(ClipboardData(text: text));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(l10n.credentialsCopied),
-                  backgroundColor: AppTheme.primaryGreen,
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.credentialsDialogMessage,
+                style: const TextStyle(fontSize: 14),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? colorScheme.surfaceContainerHighest
+                      : colorScheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
-              );
-            },
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            label: Text(l10n.copyCredentials),
-            style: OutlinedButton.styleFrom(minimumSize: const Size(120, 48)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'اسم المعلم: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Expanded(
+                          child: Text(
+                            fullName,
+                            style: TextStyle(color: colorScheme.onSurface),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          'اسم المستخدم: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Expanded(
+                          child: SelectableText(
+                            username,
+                            style: TextStyle(
+                              color: colorScheme.primary,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          'كلمة السر المؤقتة: ',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                        Expanded(
+                          child: SelectableText(
+                            tempPassword,
+                            style: TextStyle(
+                              color: isDark
+                                  ? const Color(0xFFFF8A80)
+                                  : Colors.red.shade700,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppTheme.primaryGreen,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(80, 48),
+          actionsPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          actions: [
+            OutlinedButton.icon(
+              onPressed: () {
+                final text =
+                    'بيانات دخول تطبيق إتقان:\nالمعلم: $fullName\nاسم المستخدم: $username\nكلمة السر المؤقتة: $tempPassword';
+                Clipboard.setData(ClipboardData(text: text));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.credentialsCopied),
+                    backgroundColor: colorScheme.primary,
+                  ),
+                );
+              },
+              icon: const Icon(Icons.copy_rounded, size: 18),
+              label: Text(l10n.copyCredentials),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(120, 48)),
             ),
-            child: Text(l10n.close),
-          ),
-        ],
-      ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: colorScheme.primary,
+                foregroundColor: colorScheme.onPrimary,
+                minimumSize: const Size(80, 48),
+              ),
+              child: Text(l10n.close),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
     return AlertDialog(
@@ -261,6 +296,47 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (_errorMessage != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF3E1C1C)
+                        : colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFFEF5350).withValues(alpha: 0.4)
+                          : colorScheme.error.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        color: isDark
+                            ? const Color(0xFFEF5350)
+                            : colorScheme.onErrorContainer,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage!,
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFFFFCDD2)
+                                : colorScheme.onErrorContainer,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(

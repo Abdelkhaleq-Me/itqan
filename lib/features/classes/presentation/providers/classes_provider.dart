@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/features/auth/domain/models/user_role.dart';
+import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/classes/data/classes_repository.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 
@@ -97,3 +99,25 @@ final classesNotifierProvider =
     AsyncNotifierProvider<ClassesNotifier, List<ClassModel>>(
       ClassesNotifier.new,
     );
+
+/// Filtered classes provider that returns:
+/// - All active classes if the current user is an Admin
+/// - Only classes assigned to the current user if they are a Teacher
+final teacherAssignedClassesProvider = Provider<AsyncValue<List<ClassModel>>>((
+  ref,
+) {
+  final authState = ref.watch(authNotifierProvider);
+  final classesState = ref.watch(classesNotifierProvider);
+
+  return classesState.whenData((classes) {
+    if (authState.profile?.role == UserRole.admin) {
+      return classes;
+    }
+    final teacherId = authState.profile?.id;
+    if (teacherId == null) return <ClassModel>[];
+
+    return classes
+        .where((c) => c.assignedTeacherIds.contains(teacherId))
+        .toList();
+  });
+});

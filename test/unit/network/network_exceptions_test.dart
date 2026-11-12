@@ -113,6 +113,41 @@ void main() {
       expect(msg, equals('غير مصرح لك بإتمام هذه العملية.'));
     });
 
+    test(
+      'PostgrestException with RLS policy violation maps to Arabic message',
+      () {
+        const ex = PostgrestException(
+          message:
+              'new row violates row-level security policy for table "students"',
+          code: '42501',
+        );
+        final msg = NetworkErrorMapper.toArabicMessage(ex, l10n: l10n);
+        expect(
+          msg,
+          equals(
+            'غير مصرح بإجراء هذه العملية أو أن هذه الحلقة غير مسندة إلى حسابك.',
+          ),
+        );
+      },
+    );
+
+    test('AuthException with same password maps to Arabic message', () {
+      const ex = AuthException(
+        'New password should be different from the old password.',
+      );
+      final msg = NetworkErrorMapper.toArabicMessage(ex, l10n: l10n);
+      expect(
+        msg,
+        equals('كلمة السر الجديدة يجب أن تكون مختلفة عن كلمة السر السابقة.'),
+      );
+    });
+
+    test('AuthException with short password maps to Arabic message', () {
+      const ex = AuthException('Password should be at least 6 characters');
+      final msg = NetworkErrorMapper.toArabicMessage(ex, l10n: l10n);
+      expect(msg, equals('كلمة السر يجب ألا تقل عن 6 أحرف.'));
+    });
+
     test('isNetworkOrTimeout correctly detects network-related issues', () {
       expect(
         NetworkErrorMapper.isNetworkOrTimeout(const NoInternetException()),

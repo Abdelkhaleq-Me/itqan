@@ -14,6 +14,7 @@ import 'package:itqan/core/design_system/widgets/section_header.dart';
 import 'package:itqan/core/design_system/widgets/stat_tile.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
+import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/recitation/presentation/providers/today_recitations_provider.dart';
 import 'package:itqan/features/students/presentation/providers/students_provider.dart';
@@ -39,10 +40,12 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
   }
 
   void _loadInitialData() {
-    final classesState = ref.read(classesNotifierProvider);
+    final classesState = ref.read(teacherAssignedClassesProvider);
     final classes = classesState.value ?? [];
 
-    if (_selectedClassId == null && classes.isNotEmpty) {
+    if ((_selectedClassId == null ||
+            !classes.any((c) => c.id == _selectedClassId)) &&
+        classes.isNotEmpty) {
       _selectedClassId = classes.first.id;
     }
 
@@ -77,8 +80,32 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authNotifierProvider);
     final profile = authState.profile;
-    final classesState = ref.watch(classesNotifierProvider);
+    final classesState = ref.watch(teacherAssignedClassesProvider);
     final classes = classesState.value ?? [];
+
+    ref.listen<AsyncValue<List<ClassModel>>>(teacherAssignedClassesProvider, (
+      prev,
+      next,
+    ) {
+      final nextClasses = next.value ?? [];
+      if (nextClasses.isNotEmpty) {
+        if (_selectedClassId == null ||
+            !nextClasses.any((c) => c.id == _selectedClassId)) {
+          setState(() {
+            _selectedClassId = nextClasses.first.id;
+          });
+          ref
+              .read(todayRecitationsProvider.notifier)
+              .load(classId: nextClasses.first.id);
+        }
+      } else {
+        if (_selectedClassId != null) {
+          setState(() {
+            _selectedClassId = null;
+          });
+        }
+      }
+    });
     final todayState = ref.watch(todayRecitationsProvider);
     final quranRepo = ref.watch(quranRepositoryProvider);
 
@@ -164,284 +191,335 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
                       const SizedBox(height: 12),
 
-                      // Class Selector (Chips if multiple classes, per SPEC.md: "تبديل بين طبقتيه")
-                      if (classes.length > 1) ...[
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: classes.map((c) {
-                              final isSelected = _selectedClassId == c.id;
-                              return Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 8,
-                                ),
-                                child: ChoiceChip(
-                                  label: Text(
-                                    c.name,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: isSelected
-                                          ? colorScheme.onPrimary
-                                          : colorScheme.onSurface,
+                      if (classes.isEmpty) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(24),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? const Color(0xFF1E2620)
+                                : colorScheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isDark
+                                  ? colorScheme.outlineVariant
+                                  : colorScheme.outlineVariant.withValues(
+                                      alpha: 0.5,
                                     ),
-                                  ),
-                                  selected: isSelected,
-                                  selectedColor: colorScheme.primary,
-                                  backgroundColor: colorScheme.surfaceContainer,
-                                  onSelected: (selected) {
-                                    if (selected) {
-                                      _onClassChanged(c.id);
-                                    }
-                                  },
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-
-                      // Today's Metrics Bar
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatTile(
-                              label: 'الحاضرون',
-                              value: '${todayState.presentCount}',
-                              leadingIcon: Icon(
-                                Icons.check_circle_outline_rounded,
-                                color: isDark
-                                    ? const Color(0xFF81C784)
-                                    : AppColors.present,
-                              ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatTile(
-                              label: 'سُمّع اليوم',
-                              value: '${todayState.recitedCount}',
-                              leadingIcon: Icon(
-                                Icons.record_voice_over_rounded,
-                                color: isDark
-                                    ? const Color(0xFFFFD54F)
-                                    : AppColors.gold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: StatTile(
-                              label: 'المتبقون',
-                              value: '${todayState.remainingCount}',
-                              leadingIcon: Icon(
-                                Icons.pending_actions_rounded,
-                                color: isDark
-                                    ? const Color(0xFFFFB74D)
-                                    : AppColors.warning,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      // Quick Take Attendance Card (Touch target >= 56dp)
-                      AppCard(
-                        onTap: () async {
-                          final classId =
-                              _selectedClassId ??
-                              (classes.isNotEmpty ? classes.first.id : null);
-                          await context.push(
-                            classId != null
-                                ? '${AppRoutes.attendance}?classId=$classId'
-                                : AppRoutes.attendance,
-                          );
-                          _refresh();
-                        },
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: colorScheme.primary.withValues(
-                                  alpha: isDark ? 0.2 : 0.1,
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.how_to_reg_rounded,
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.school_outlined,
+                                size: 56,
                                 color: colorScheme.primary,
-                                size: 26,
                               ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'لم تُسند أي حلقة لحسابك بعد',
+                                style: AppTypography.titleMedium.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: colorScheme.onSurface,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'يرجى التواصل مع إدارة المدرسة لإسناد حلقة لحسابك لتتمكن من تسجيل الحضور والتسميع ومتابعة طلبات الطلبة.',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  height: 1.5,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        // Class Selector (Chips if multiple classes, per SPEC.md: "تبديل بين طبقتيه")
+                        if (classes.length > 1) ...[
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: classes.map((c) {
+                                final isSelected = _selectedClassId == c.id;
+                                return Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    end: 8,
+                                  ),
+                                  child: ChoiceChip(
+                                    label: Text(
+                                      c.name,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: isSelected
+                                            ? colorScheme.onPrimary
+                                            : colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    selected: isSelected,
+                                    selectedColor: colorScheme.primary,
+                                    backgroundColor:
+                                        colorScheme.surfaceContainer,
+                                    onSelected: (selected) {
+                                      if (selected) {
+                                        _onClassChanged(c.id);
+                                      }
+                                    },
+                                  ),
+                                );
+                              }).toList(),
                             ),
-                            const SizedBox(width: 14),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+
+                        // Today's Metrics Bar
+                        Row(
+                          children: [
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    l10n.takeAttendanceCardTitle,
-                                    style: AppTypography.titleMedium.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: colorScheme.onSurface,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    l10n.takeAttendanceCardSubtitle,
-                                    style: AppTypography.bodySmall.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
+                              child: StatTile(
+                                label: 'الحاضرون',
+                                value: '${todayState.presentCount}',
+                                leadingIcon: Icon(
+                                  Icons.check_circle_outline_rounded,
+                                  color: isDark
+                                      ? const Color(0xFF81C784)
+                                      : AppColors.present,
+                                ),
                               ),
                             ),
-                            Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              size: 16,
-                              color: colorScheme.onSurfaceVariant,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: StatTile(
+                                label: 'سُمّع اليوم',
+                                value: '${todayState.recitedCount}',
+                                leadingIcon: Icon(
+                                  Icons.record_voice_over_rounded,
+                                  color: isDark
+                                      ? const Color(0xFFFFD54F)
+                                      : AppColors.gold,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: StatTile(
+                                label: 'المتبقون',
+                                value: '${todayState.remainingCount}',
+                                leadingIcon: Icon(
+                                  Icons.pending_actions_rounded,
+                                  color: isDark
+                                      ? const Color(0xFFFFB74D)
+                                      : AppColors.warning,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                      ),
 
-                      const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
-                      // Pending Students in This Class (Teacher View)
-                      Builder(
-                        builder: (context) {
-                          final pendingList =
-                              ref
-                                  .watch(pendingStudentsProvider)
-                                  .asData
-                                  ?.value ??
-                              [];
-                          final classPending = pendingList
-                              .where((s) => s.classId == _selectedClassId)
-                              .toList();
-                          if (classPending.isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 16),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? const Color(0xFF332005)
-                                  : Colors.orange.shade50,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isDark
-                                    ? const Color(0xFFFFB74D)
-                                          .withValues(alpha: 0.3)
-                                    : Colors.orange.shade200,
+                        // Quick Take Attendance Card (Touch target >= 56dp)
+                        AppCard(
+                          onTap: () async {
+                            final classId =
+                                _selectedClassId ??
+                                (classes.isNotEmpty ? classes.first.id : null);
+                            await context.push(
+                              classId != null
+                                  ? '${AppRoutes.attendance}?classId=$classId'
+                                  : AppRoutes.attendance,
+                            );
+                            _refresh();
+                          },
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: isDark ? 0.2 : 0.1,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.how_to_reg_rounded,
+                                  color: colorScheme.primary,
+                                  size: 26,
+                                ),
                               ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(
-                                      Icons.pending_actions_rounded,
-                                      size: 18,
-                                      color: isDark
-                                          ? const Color(0xFFFFB74D)
-                                          : Colors.orange.shade800,
-                                    ),
-                                    const SizedBox(width: 8),
                                     Text(
-                                      l10n.pendingApprovalStudentsCount(
-                                        classPending.length,
-                                      ),
-                                      style: TextStyle(
-                                        fontSize: 13,
+                                      l10n.takeAttendanceCardTitle,
+                                      style: AppTypography.titleMedium.copyWith(
                                         fontWeight: FontWeight.bold,
-                                        color: isDark
-                                            ? const Color(0xFFFFCC80)
-                                            : Colors.orange.shade900,
+                                        color: colorScheme.onSurface,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      l10n.takeAttendanceCardSubtitle,
+                                      style: AppTypography.bodySmall.copyWith(
+                                        color: colorScheme.onSurfaceVariant,
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 8),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 4,
-                                  children: classPending.map((s) {
-                                    return Chip(
-                                      backgroundColor: colorScheme.surface,
-                                      side: BorderSide(
+                              ),
+                              Icon(
+                                Icons.arrow_forward_ios_rounded,
+                                size: 16,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        // Pending Students in This Class (Teacher View)
+                        Builder(
+                          builder: (context) {
+                            final pendingList =
+                                ref
+                                    .watch(pendingStudentsProvider)
+                                    .asData
+                                    ?.value ??
+                                [];
+                            final classPending = pendingList
+                                .where((s) => s.classId == _selectedClassId)
+                                .toList();
+                            if (classPending.isEmpty) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF332005)
+                                    : Colors.orange.shade50,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: isDark
+                                      ? const Color(0xFFFFB74D)
+                                            .withValues(alpha: 0.3)
+                                      : Colors.orange.shade200,
+                                ),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.pending_actions_rounded,
+                                        size: 18,
                                         color: isDark
                                             ? const Color(0xFFFFB74D)
-                                                  .withValues(alpha: 0.4)
-                                            : Colors.orange.shade300,
+                                            : Colors.orange.shade800,
                                       ),
-                                      avatar: CircleAvatar(
-                                        backgroundColor: isDark
-                                            ? const Color(0xFFFFB74D)
-                                            : Colors.orange,
-                                        child: const Icon(
-                                          Icons.hourglass_empty_rounded,
-                                          size: 12,
-                                          color: Colors.white,
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        l10n.pendingApprovalStudentsCount(
+                                          classPending.length,
                                         ),
-                                      ),
-                                      label: Text(
-                                        s.fullName,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
                                           color: isDark
                                               ? const Color(0xFFFFCC80)
                                               : Colors.orange.shade900,
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 4,
+                                    children: classPending.map((s) {
+                                      return Chip(
+                                        backgroundColor: colorScheme.surface,
+                                        side: BorderSide(
+                                          color: isDark
+                                              ? const Color(0xFFFFB74D)
+                                                    .withValues(alpha: 0.4)
+                                              : Colors.orange.shade300,
+                                        ),
+                                        avatar: CircleAvatar(
+                                          backgroundColor: isDark
+                                              ? const Color(0xFFFFB74D)
+                                              : Colors.orange,
+                                          child: const Icon(
+                                            Icons.hourglass_empty_rounded,
+                                            size: 12,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        label: Text(
+                                          s.fullName,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: isDark
+                                                ? const Color(0xFFFFCC80)
+                                                : Colors.orange.shade900,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
 
-                      // Section Header: Today's Recitations Roster
-                      SectionHeader(
-                        title: l10n.todayRecitationsTitle,
-                        trailing: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colorScheme.surfaceContainerHighest,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            '${todayState.recitedCount} / ${todayState.totalStudents}',
-                            style: AppTypography.labelMedium.copyWith(
-                              color: colorScheme.onSurface,
-                              fontWeight: FontWeight.bold,
+                        // Section Header: Today's Recitations Roster
+                        SectionHeader(
+                          title: l10n.todayRecitationsTitle,
+                          trailing: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerHighest,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '${todayState.recitedCount} / ${todayState.totalStudents}',
+                              style: AppTypography.labelMedium.copyWith(
+                                color: colorScheme.onSurface,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
+                        const SizedBox(height: 8),
+                      ],
                     ],
                   ),
                 ),
               ),
 
               // Student List
-              if (todayState.isLoading)
+              if (classes.isEmpty)
+                const SliverToBoxAdapter(child: SizedBox.shrink())
+              else if (todayState.isLoading)
                 const SliverFillRemaining(
                   child: Center(child: CircularProgressIndicator()),
                 )

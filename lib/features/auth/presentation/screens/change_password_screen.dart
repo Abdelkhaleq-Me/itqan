@@ -63,6 +63,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authNotifierProvider);
 
@@ -106,10 +108,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
 
                     // Explanation Notice
                     Card(
-                      color: Colors.amber.shade50,
+                      color: isDark
+                          ? const Color(0xFF332005)
+                          : Colors.amber.shade50,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.amber.shade200),
+                        side: BorderSide(
+                          color: isDark
+                              ? const Color(0xFFFFB74D).withValues(alpha: 0.3)
+                              : Colors.amber.shade200,
+                        ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -118,7 +126,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                           children: [
                             Icon(
                               Icons.info_outline_rounded,
-                              color: Colors.amber.shade800,
+                              color: isDark
+                                  ? const Color(0xFFFFB74D)
+                                  : Colors.amber.shade800,
                               size: 24,
                             ),
                             const SizedBox(width: 12),
@@ -126,7 +136,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                               child: Text(
                                 l10n.changePasswordRequiredNotice,
                                 style: TextStyle(
-                                  color: Colors.amber.shade900,
+                                  color: isDark
+                                      ? const Color(0xFFFFCC80)
+                                      : Colors.amber.shade900,
                                   fontSize: 14,
                                   height: 1.4,
                                   fontWeight: FontWeight.w500,

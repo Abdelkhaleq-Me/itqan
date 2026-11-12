@@ -13,6 +13,7 @@ import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
+import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
@@ -40,10 +41,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   }
 
   void _loadData() {
-    final classesState = ref.read(classesNotifierProvider);
+    final classesState = ref.read(teacherAssignedClassesProvider);
     final classes = classesState.value ?? [];
 
-    if (_selectedClassId == null && classes.isNotEmpty) {
+    if ((_selectedClassId == null ||
+            !classes.any((c) => c.id == _selectedClassId)) &&
+        classes.isNotEmpty) {
       _selectedClassId = classes.first.id;
     }
 
@@ -193,8 +196,29 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final attendanceState = ref.watch(attendanceProvider);
-    final classesState = ref.watch(classesNotifierProvider);
+    final classesState = ref.watch(teacherAssignedClassesProvider);
     final classes = classesState.value ?? [];
+
+    ref.listen<AsyncValue<List<ClassModel>>>(teacherAssignedClassesProvider, (
+      prev,
+      next,
+    ) {
+      final nextClasses = next.value ?? [];
+      if (nextClasses.isNotEmpty) {
+        if (_selectedClassId == null ||
+            !nextClasses.any((c) => c.id == _selectedClassId)) {
+          setState(() {
+            _selectedClassId = nextClasses.first.id;
+          });
+          ref
+              .read(attendanceProvider.notifier)
+              .initialize(
+                classId: nextClasses.first.id,
+                date: widget.initialDate ?? DateTime.now(),
+              );
+        }
+      }
+    });
 
     final dateFormat = DateFormat('EEEE d MMMM yyyy', 'ar');
 

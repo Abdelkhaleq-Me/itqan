@@ -103,14 +103,50 @@ class NetworkErrorMapper {
       return l10n?.errorNoInternet ?? defaultNoInternet;
     }
 
-    // 3. Supabase PostgrestException
+    // 3. Supabase AuthException
+    if (error is AuthException) {
+      final msg = error.message.toLowerCase();
+      if (msg.contains('invalid login credentials') ||
+          msg.contains('invalid_credentials')) {
+        return 'اسم المستخدم أو كلمة السر غير صحيحة.';
+      }
+      if (msg.contains('different from the old password') ||
+          msg.contains('same_password')) {
+        return 'كلمة السر الجديدة يجب أن تكون مختلفة عن كلمة السر السابقة.';
+      }
+      if (msg.contains('password should be at least') ||
+          msg.contains('should be at least')) {
+        return 'كلمة السر يجب ألا تقل عن 6 أحرف.';
+      }
+      if (msg.contains('user already registered') ||
+          msg.contains('already exists')) {
+        return 'هذا الحساب مسجل مسبقاً.';
+      }
+      if (msg.contains('user not found')) {
+        return 'المستخدم غير موجود.';
+      }
+      if (msg.contains('email not confirmed')) {
+        return 'الحساب غير مفعل.';
+      }
+      if (msg.contains('over_email_send_rate_limit') ||
+          msg.contains('rate limit') ||
+          msg.contains('too many requests')) {
+        return 'تم تجاوز عدد المحاولات المسموح بها، يرجى الانتظار قليلاً.';
+      }
+      if (msg.contains('database error querying schema') ||
+          msg.contains('unexpected_failure')) {
+        return 'حدث خطأ في الاتصال بقاعدة البيانات، يرجى إعادة المحاولة لاحقاً.';
+      }
+    }
+
+    // 4. Supabase PostgrestException
     if (error is PostgrestException) {
       final code = error.code ?? '';
       final msg = error.message.toLowerCase();
 
-      // Check HTTP status code
+      // Check HTTP status code (500-599)
       final status = int.tryParse(code);
-      if (status != null && status >= 500) {
+      if (status != null && status >= 500 && status <= 599) {
         return l10n?.errorDatabaseUnavailable ?? defaultDbUnavailable;
       }
 
@@ -120,6 +156,34 @@ class NetworkErrorMapper {
           msg.contains('future_date')) {
         return l10n?.errorFutureDate ??
             'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.';
+      }
+
+      // Row level security / authorization
+      if (msg.contains('row-level security') ||
+          msg.contains('row_level_security') ||
+          msg.contains('violates row-level security policy') ||
+          error.message.contains('row-level security')) {
+        return 'غير مصرح بإجراء هذه العملية أو أن هذه الحلقة غير مسندة إلى حسابك.';
+      }
+
+      // Unique constraint
+      if (msg.contains('duplicate key') ||
+          msg.contains('unique constraint') ||
+          code == '23505') {
+        return 'هذا السجل مسجل مسبقاً.';
+      }
+
+      // Foreign key constraint
+      if (msg.contains('foreign key') || code == '23503') {
+        return 'تعذر إتمام العملية لوجود بيانات مرتبطة بهذا السجل.';
+      }
+
+      // Schema / column missing
+      if (msg.contains('does not exist') ||
+          msg.contains('schema') ||
+          code == '42703' ||
+          code == '42P01') {
+        return 'حدث خطأ في مزامنة قاعدة البيانات، يرجى إعادة المحاولة لاحقاً.';
       }
 
       // Permission / JWT
@@ -136,12 +200,14 @@ class NetworkErrorMapper {
         return l10n?.errorNoInternet ?? defaultNoInternet;
       }
 
-      if (error.message.trim().isNotEmpty) {
+      final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(error.message);
+      if (hasArabic) {
         return error.message.trim();
       }
+      return 'حدث خطأ غير متوقع في قاعدة البيانات. يرجى المحاولة لاحقاً.';
     }
 
-    // 4. Raw string / unknown exceptions analysis
+    // 5. Raw string / unknown exceptions analysis
     final raw = error.toString();
     final lower = raw.toLowerCase();
 
@@ -151,6 +217,40 @@ class NetworkErrorMapper {
         lower.contains('future_date')) {
       return l10n?.errorFutureDate ??
           'لا يمكن تسجيل الحضور أو التسميع لتاريخ في المستقبل. يرجى اختيار تاريخ اليوم أو تاريخ سابق ضمن فترة السماح.';
+    }
+
+    // Row-level security
+    if (lower.contains('row-level security') ||
+        lower.contains('row_level_security') ||
+        lower.contains('violates row-level security policy')) {
+      return 'غير مصرح بإجراء هذه العملية أو أن هذه الحلقة غير مسندة إلى حسابك.';
+    }
+
+    // Password errors in raw string
+    if (lower.contains('different from the old password') ||
+        lower.contains('same_password')) {
+      return 'كلمة السر الجديدة يجب أن تكون مختلفة عن كلمة السر السابقة.';
+    }
+    if (lower.contains('password should be at least') ||
+        lower.contains('should be at least 6')) {
+      return 'كلمة السر يجب ألا تقل عن 6 أحرف.';
+    }
+    if (lower.contains('invalid login credentials') ||
+        lower.contains('invalid_credentials')) {
+      return 'اسم المستخدم أو كلمة السر غير صحيحة.';
+    }
+
+    // Schema / missing columns
+    if (lower.contains('does not exist') ||
+        lower.contains('database error querying schema') ||
+        lower.contains('unexpected_failure')) {
+      return 'حدث خطأ في الاتصال بقاعدة البيانات، يرجى إعادة المحاولة لاحقاً.';
+    }
+
+    // Unique / duplicate
+    if (lower.contains('duplicate key') ||
+        lower.contains('unique constraint')) {
+      return 'هذا السجل مسجل مسبقاً.';
     }
 
     if (raw.contains('غير مصرح') ||
@@ -185,7 +285,10 @@ class NetworkErrorMapper {
     // Clean up Exception: prefixes if present
     final clean = raw.replaceAll('Exception: ', '').trim();
     if (clean.isNotEmpty && !clean.contains('Instance of')) {
-      return clean;
+      final hasArabic = RegExp(r'[\u0600-\u06FF]').hasMatch(clean);
+      if (hasArabic) {
+        return clean;
+      }
     }
 
     return l10n?.errorUnknown ?? 'حدث خطأ غير متوقع. يرجى المحاولة لاحقاً.';

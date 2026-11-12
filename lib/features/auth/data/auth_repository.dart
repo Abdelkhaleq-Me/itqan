@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/constants/app_constants.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -84,11 +85,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
       return profile;
     } on AuthException catch (e) {
-      if (e.message.toLowerCase().contains('invalid login credentials') ||
-          e.statusCode == '400') {
-        throw const AuthFailure('اسم المستخدم أو كلمة السر غير صحيحة');
-      }
-      throw AuthFailure(e.message);
+      throw AuthFailure(NetworkErrorMapper.toArabicMessage(e));
     } on AuthFailure {
       rethrow;
     } catch (e) {
@@ -125,7 +122,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
       return UserProfile.fromJson(updatedData);
     } on AuthException catch (e) {
-      throw AuthFailure(e.message);
+      throw AuthFailure(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       throw AuthFailure('فشل تحديث كلمة السر. يرجى المحاولة لاحقاً.');
     }

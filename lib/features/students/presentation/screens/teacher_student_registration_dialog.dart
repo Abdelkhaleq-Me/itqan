@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
@@ -43,6 +44,7 @@ class _TeacherStudentRegistrationDialogState
 
   DateTime? _birthDate;
   bool _isSubmitting = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -78,7 +80,10 @@ class _TeacherStudentRegistrationDialogState
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
     final l10n = AppLocalizations.of(context)!;
 
     final student = StudentModel(
@@ -141,19 +146,19 @@ class _TeacherStudentRegistrationDialogState
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isSubmitting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        setState(() {
+          _isSubmitting = false;
+          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
+        });
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('yyyy/MM/dd');
 
@@ -164,12 +169,12 @@ class _TeacherStudentRegistrationDialogState
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+              color: colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.person_add_alt_1_rounded,
-              color: AppTheme.primaryGreen,
+              color: colorScheme.primary,
             ),
           ),
           const SizedBox(width: 12),
@@ -188,6 +193,49 @@ class _TeacherStudentRegistrationDialogState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Inline error banner if submission failed
+              if (_errorMessage != null) ...[
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF3E1C1C)
+                        : colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFFEF5350).withValues(alpha: 0.4)
+                          : colorScheme.error.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.error_outline_rounded,
+                        color: isDark
+                            ? const Color(0xFFEF5350)
+                            : colorScheme.onErrorContainer,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage!,
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFFFFCDD2)
+                                : colorScheme.onErrorContainer,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+
               // Target class info card (locked)
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -195,30 +243,33 @@ class _TeacherStudentRegistrationDialogState
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: isDark
+                      ? colorScheme.surfaceContainerHighest
+                      : colorScheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.class_outlined,
                       size: 20,
-                      color: AppTheme.primaryGreenDark,
+                      color: colorScheme.primary,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '${l10n.assignedClassLabel}: ',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Expanded(
                       child: Text(
                         widget.assignedClass.name,
-                        style: const TextStyle(
-                          color: AppTheme.primaryGreenDark,
+                        style: TextStyle(
+                          color: colorScheme.primary,
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
                         ),
@@ -317,16 +368,24 @@ class _TeacherStudentRegistrationDialogState
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.orange.shade50,
+                  color: isDark
+                      ? const Color(0xFF332005)
+                      : Colors.orange.shade50,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.orange.shade200),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFFFFB74D).withValues(alpha: 0.3)
+                        : Colors.orange.shade200,
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
                       size: 20,
-                      color: Colors.orange.shade800,
+                      color: isDark
+                          ? const Color(0xFFFFB74D)
+                          : Colors.orange.shade800,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -334,7 +393,9 @@ class _TeacherStudentRegistrationDialogState
                         l10n.pendingApprovalNotice,
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.orange.shade900,
+                          color: isDark
+                              ? const Color(0xFFFFCC80)
+                              : Colors.orange.shade900,
                         ),
                       ),
                     ),
@@ -353,8 +414,8 @@ class _TeacherStudentRegistrationDialogState
         ElevatedButton(
           onPressed: _isSubmitting ? null : _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryGreen,
-            foregroundColor: Colors.white,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
           ),
           child: _isSubmitting
               ? const SizedBox(

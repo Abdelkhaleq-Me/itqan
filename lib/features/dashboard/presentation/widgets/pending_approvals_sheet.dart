@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/widgets/empty_state_widget.dart';
 import 'package:itqan/features/dashboard/presentation/providers/admin_dashboard_provider.dart';
@@ -23,6 +24,9 @@ class PendingApprovalsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final pendingAsync = ref.watch(pendingStudentsProvider);
 
@@ -32,9 +36,9 @@ class PendingApprovalsSheet extends ConsumerWidget {
       maxChildSize: 0.95,
       builder: (context, scrollController) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             children: [
@@ -44,7 +48,7 @@ class PendingApprovalsSheet extends ConsumerWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -58,12 +62,16 @@ class PendingApprovalsSheet extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.orange.shade50,
+                        color: isDark
+                            ? const Color(0xFF332005)
+                            : Colors.orange.shade50,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
                         Icons.pending_actions_rounded,
-                        color: Colors.orange.shade800,
+                        color: isDark
+                            ? const Color(0xFFFFB74D)
+                            : Colors.orange.shade800,
                         size: 24,
                       ),
                     ),
@@ -74,17 +82,17 @@ class PendingApprovalsSheet extends ConsumerWidget {
                         children: [
                           Text(
                             l10n.pendingApprovalsSheetTitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: AppTheme.primaryGreenDark,
+                              color: colorScheme.onSurface,
                             ),
                           ),
                           Text(
                             l10n.pendingApprovalsSheetSubtitle,
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey.shade600,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -192,7 +200,7 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: Text(NetworkErrorMapper.toArabicMessage(e, l10n: l10n)),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -248,7 +256,7 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: Text(NetworkErrorMapper.toArabicMessage(e, l10n: l10n)),
             backgroundColor: Colors.red.shade700,
           ),
         );
@@ -258,6 +266,9 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('yyyy/MM/dd');
     final s = widget.student;
@@ -266,7 +277,9 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
       elevation: 0.5,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.orange.shade200),
+        side: BorderSide(
+          color: isDark ? colorScheme.outlineVariant : Colors.orange.shade200,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -278,8 +291,12 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: Colors.orange.shade100,
-                  foregroundColor: Colors.orange.shade900,
+                  backgroundColor: isDark
+                      ? const Color(0xFF332005)
+                      : Colors.orange.shade100,
+                  foregroundColor: isDark
+                      ? const Color(0xFFFFB74D)
+                      : Colors.orange.shade900,
                   child: const Icon(Icons.person_outline, size: 22),
                 ),
                 const SizedBox(width: 12),
@@ -289,27 +306,27 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
                     children: [
                       Text(
                         s.fullName,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryGreenDark,
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       if (s.className != null) ...[
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.class_outlined,
                               size: 14,
-                              color: Colors.grey,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               s.className!,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.grey.shade700,
+                                color: colorScheme.onSurfaceVariant,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -325,16 +342,24 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.orange.shade50,
+                    color: isDark
+                        ? const Color(0xFF332005)
+                        : Colors.orange.shade50,
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.orange.shade300),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFFFFB74D).withValues(alpha: 0.3)
+                          : Colors.orange.shade300,
+                    ),
                   ),
                   child: Text(
                     l10n.pendingApprovalBadge,
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Colors.orange.shade900,
+                      color: isDark
+                          ? const Color(0xFFFFCC80)
+                          : Colors.orange.shade900,
                     ),
                   ),
                 ),
@@ -483,20 +508,25 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: Colors.grey),
+          Icon(icon, size: 16, color: colorScheme.onSurfaceVariant),
           const SizedBox(width: 6),
           Text(
             '$label: ',
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+            style: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
         ],

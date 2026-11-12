@@ -27,6 +27,9 @@ class TeacherDetailDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final effectiveWhatsapp = teacher.whatsapp ?? teacher.phone;
 
@@ -44,7 +47,7 @@ class TeacherDetailDialog extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 40,
-                    backgroundColor: AppTheme.secondaryGreen.withValues(
+                    backgroundColor: colorScheme.primary.withValues(
                       alpha: 0.15,
                     ),
                     backgroundImage:
@@ -54,26 +57,29 @@ class TeacherDetailDialog extends StatelessWidget {
                         : null,
                     child:
                         teacher.avatarUrl == null || teacher.avatarUrl!.isEmpty
-                        ? const Icon(
+                        ? Icon(
                             Icons.person_rounded,
                             size: 44,
-                            color: AppTheme.primaryGreen,
+                            color: colorScheme.primary,
                           )
                         : null,
                   ),
                   const SizedBox(height: 12),
                   Text(
                     teacher.fullName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryGreenDark,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '@${teacher.username}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -88,16 +94,18 @@ class TeacherDetailDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
+                  color: isDark
+                      ? colorScheme.surfaceContainerHighest
+                      : colorScheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: colorScheme.outlineVariant),
                 ),
                 child: Text(
                   teacher.bio!,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.4,
-                    color: Colors.grey.shade800,
+                    color: colorScheme.onSurface,
                   ),
                 ),
               ),
@@ -108,10 +116,10 @@ class TeacherDetailDialog extends StatelessWidget {
             if (teacher.assignedClasses.isNotEmpty) ...[
               Text(
                 l10n.assignedClassesTitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.primaryGreenDark,
+                  color: colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 6),
@@ -120,17 +128,16 @@ class TeacherDetailDialog extends StatelessWidget {
                 runSpacing: 4,
                 children: teacher.assignedClasses.map((c) {
                   return Chip(
-                    backgroundColor: AppTheme.primaryGreen.withValues(
-                      alpha: 0.08,
-                    ),
+                    backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
                     side: BorderSide(
-                      color: AppTheme.primaryGreen.withValues(alpha: 0.2),
+                      color: colorScheme.primary.withValues(alpha: 0.25),
                     ),
                     label: Text(
                       c.className,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.primaryGreenDark,
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   );

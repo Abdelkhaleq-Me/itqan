@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
@@ -109,7 +110,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
           .map((item) => StudentModel.fromJson(item as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       throw Exception('فشل جلب قائمة الطلبة. يرجى التحقق من الاتصال.');
     }
@@ -127,7 +128,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
 
       return StudentModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل تسجيل الطالب');
@@ -147,7 +148,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
 
       return StudentModel.fromJson(response);
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل تحديث بيانات الطالب');
@@ -162,7 +163,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
           .update({'status': newStatus.value})
           .eq('id', id);
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       throw Exception('فشل تعديل حالة الطالب');
     }
@@ -179,7 +180,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
           .update({'class_id': targetClassId})
           .eq('id', studentId);
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       throw Exception('فشل نقل الطالب إلى الطبقة المستهدفة');
     }
@@ -199,7 +200,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
           .select('id');
       return (res as List<dynamic>).length;
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       throw Exception('فشل نقل الطلبة المحددين');
     }
@@ -217,7 +218,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
           .select('id');
       return (res as List<dynamic>).length;
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل استيراد بيانات الطلبة');
@@ -238,7 +239,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
           .map((item) => StudentModel.fromJson(item as Map<String, dynamic>))
           .toList();
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل جلب طلبات تسجيل الطلبة المعلقة');
@@ -256,7 +257,7 @@ class SupabaseStudentsRepository implements StudentsRepository {
         params: {'p_student_id': studentId, 'p_action': action},
       );
     } on PostgrestException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل معالجة طلب تسجيل التلميذ');
