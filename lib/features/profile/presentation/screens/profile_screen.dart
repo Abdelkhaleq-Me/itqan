@@ -191,7 +191,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final authState = ref.watch(authNotifierProvider);
     final profile = authState.profile;
     final profileState = ref.watch(profileNotifierProvider);
-    final classes = ref.watch(classesNotifierProvider).value ?? [];
+    final classes = ref.watch(teacherAssignedClassesProvider).value ?? [];
     final currentThemeMode = ref.watch(themeModeProvider);
 
     if (profile == null) {
@@ -308,7 +308,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         ),
                       ),
-                      if (isTeacher && classes.isNotEmpty) ...[
+                      if (isTeacher) ...[
                         const SizedBox(height: 14),
                         Divider(height: 1, color: colorScheme.outlineVariant),
                         const SizedBox(height: 12),
@@ -330,23 +330,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: classes.map((c) {
-                            return Chip(
-                              backgroundColor:
-                                  colorScheme.surfaceContainerHighest,
-                              label: Text(
-                                c.name,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colorScheme.onSurface,
+                        if (classes.isEmpty)
+                          Text(
+                            l10n.noClassesAssigned,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          )
+                        else
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: classes.map((c) {
+                              return Chip(
+                                backgroundColor:
+                                    colorScheme.surfaceContainerHighest,
+                                label: Text(
+                                  c.name,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: colorScheme.onSurface,
+                                  ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                              );
+                            }).toList(),
+                          ),
                       ],
                     ],
                   ),

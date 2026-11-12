@@ -2,9 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
 import 'package:itqan/features/auth/domain/models/auth_state.dart' as domain;
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
+import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 
 class AuthNotifier extends Notifier<domain.AuthState> {
-  late final AuthRepository _repository;
+  late AuthRepository _repository;
 
   @override
   domain.AuthState build() {
@@ -35,6 +36,8 @@ class AuthNotifier extends Notifier<domain.AuthState> {
         username: username,
         password: password,
       );
+      ref.invalidate(classesNotifierProvider);
+      ref.invalidate(teacherAssignedClassesProvider);
       state = domain.AuthState.authenticated(profile);
       return true;
     } on AuthFailure catch (e) {
@@ -56,6 +59,8 @@ class AuthNotifier extends Notifier<domain.AuthState> {
       final updatedProfile = await _repository.changePassword(
         newPassword: newPassword,
       );
+      ref.invalidate(classesNotifierProvider);
+      ref.invalidate(teacherAssignedClassesProvider);
       state = domain.AuthState.authenticated(updatedProfile);
       return true;
     } on AuthFailure catch (e) {
@@ -74,6 +79,8 @@ class AuthNotifier extends Notifier<domain.AuthState> {
   Future<void> signOut() async {
     state = state.copyWith(isLoading: true);
     await _repository.signOut();
+    ref.invalidate(classesNotifierProvider);
+    ref.invalidate(teacherAssignedClassesProvider);
     state = domain.AuthState.unauthenticated();
   }
 

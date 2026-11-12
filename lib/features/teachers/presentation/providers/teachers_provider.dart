@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/teachers/data/teachers_repository.dart';
 import 'package:itqan/features/teachers/domain/models/teacher_model.dart';
 
@@ -102,6 +103,8 @@ class TeachersNotifier extends AsyncNotifier<List<TeacherModel>> {
       classIds: classIds,
     );
     await refresh();
+    ref.invalidate(classesNotifierProvider);
+    ref.invalidate(teacherAssignedClassesProvider);
   }
 }
 

@@ -570,6 +570,48 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     ColorScheme colorScheme,
     bool isDark,
   ) {
+    if (_selectedClassId == null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.school_outlined, size: 56, color: colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                l10n.noClassesAssigned,
+                style: AppTypography.titleMedium.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.noAssignedClassWarning,
+                style: AppTypography.bodySmall.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  await ref
+                      .read(teacherAssignedClassesProvider.notifier)
+                      .refresh();
+                  _loadData();
+                },
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('تحديث البيانات'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }

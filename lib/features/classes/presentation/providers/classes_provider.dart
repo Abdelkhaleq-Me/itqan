@@ -64,6 +64,7 @@ class ClassesNotifier extends AsyncNotifier<List<ClassModel>> {
       targetToAyahId: targetToAyahId,
     );
     await refresh();
+    ref.invalidate(teacherAssignedClassesProvider);
   }
 
   Future<void> updateClass({
@@ -86,12 +87,14 @@ class ClassesNotifier extends AsyncNotifier<List<ClassModel>> {
       isActive: isActive,
     );
     await refresh();
+    ref.invalidate(teacherAssignedClassesProvider);
   }
 
   Future<void> toggleClassActive(String id, bool isActive) async {
     final repository = ref.read(classesRepositoryProvider);
     await repository.toggleClassActive(id, isActive);
     await refresh();
+    ref.invalidate(teacherAssignedClassesProvider);
   }
 }
 
@@ -103,21 +106,66 @@ final classesNotifierProvider =
 /// Filtered classes provider that returns:
 /// - All active classes if the current user is an Admin
 /// - Only classes assigned to the current user if they are a Teacher
-final teacherAssignedClassesProvider = Provider<AsyncValue<List<ClassModel>>>((
-  ref,
-) {
-  final authState = ref.watch(authNotifierProvider);
-  final classesState = ref.watch(classesNotifierProvider);
+///
+/// Implemented as an independent [AsyncNotifier] so that:
+/// 1. It is never polluted by admin search queries or status filters on ClassesListScreen.
+/// 2. Teachers can pull-to-refresh their assigned classes roster independently.
+class TeacherAssignedClassesNotifier extends AsyncNotifier<List<ClassModel>> {
+  @override
+  FutureOr<List<ClassModel>> build() async {
+    final authState = ref.watch(authNotifierProvider);
+    final user = authState.profile;
+    if (user == null) return <ClassModel>[];
 
-  return classesState.whenData((classes) {
-    if (authState.profile?.role == UserRole.admin) {
-      return classes;
+    final repository = ref.watch(classesRepositoryProvider);
+    final allClasses = await repository.fetchClasses(isActive: true);
+
+    if (user.role == UserRole.admin) {
+      return allClasses;
     }
-    final teacherId = authState.profile?.id;
-    if (teacherId == null) return <ClassModel>[];
 
-    return classes
-        .where((c) => c.assignedTeacherIds.contains(teacherId))
-        .toList();
-  });
-});
+    final teacherId = user.id.trim().toLowerCase();
+    return allClasses.where((c) {
+      return c.assignedTeacherIds.any(
+        (id) => id.trim().toLowerCase() == teacherId,
+      );
+    }).toList();
+  }
+
+  Future<void> refresh() async {
+    final previousState = state;
+    state = const AsyncLoading<List<ClassModel>>().copyWithPrevious(
+      previousState,
+    );
+    final result = await AsyncValue.guard(() async {
+      final authState = ref.read(authNotifierProvider);
+      final user = authState.profile;
+      if (user == null) return <ClassModel>[];
+
+      final repository = ref.read(classesRepositoryProvider);
+      final allClasses = await repository.fetchClasses(isActive: true);
+
+      if (user.role == UserRole.admin) {
+        return allClasses;
+      }
+
+      final teacherId = user.id.trim().toLowerCase();
+      return allClasses.where((c) {
+        return c.assignedTeacherIds.any(
+          (id) => id.trim().toLowerCase() == teacherId,
+        );
+      }).toList();
+    });
+
+    if (result.hasError && previousState.hasValue) {
+      state = AsyncData(previousState.requireValue);
+    } else {
+      state = result;
+    }
+  }
+}
+
+final teacherAssignedClassesProvider =
+    AsyncNotifierProvider<TeacherAssignedClassesNotifier, List<ClassModel>>(
+      TeacherAssignedClassesNotifier.new,
+    );

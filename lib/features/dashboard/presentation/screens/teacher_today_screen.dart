@@ -64,12 +64,28 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
   }
 
   Future<void> _refresh() async {
-    if (_selectedClassId != null) {
-      await Future.wait([
-        ref.read(todayRecitationsProvider.notifier).refresh(),
-        ref.refresh(pendingStudentsProvider.future),
-      ]);
+    await ref.read(teacherAssignedClassesProvider.notifier).refresh();
+    final updatedClasses = ref.read(teacherAssignedClassesProvider).value ?? [];
+    if (updatedClasses.isNotEmpty) {
+      if (_selectedClassId == null ||
+          !updatedClasses.any((c) => c.id == _selectedClassId)) {
+        setState(() {
+          _selectedClassId = updatedClasses.first.id;
+        });
+      }
+    } else {
+      if (_selectedClassId != null) {
+        setState(() {
+          _selectedClassId = null;
+        });
+      }
     }
+
+    await Future.wait([
+      if (_selectedClassId != null)
+        ref.read(todayRecitationsProvider.notifier).refresh(),
+      ref.refresh(pendingStudentsProvider.future),
+    ]);
   }
 
   @override
@@ -234,6 +250,15 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                 ),
                                 textAlign: TextAlign.center,
                               ),
+                              const SizedBox(height: 16),
+                              OutlinedButton.icon(
+                                onPressed: _refresh,
+                                icon: const Icon(
+                                  Icons.refresh_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('تحديث البيانات'),
+                              ),
                             ],
                           ),
                         ),
@@ -271,6 +296,95 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   ),
                                 );
                               }).toList(),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ] else ...[
+                          // Single assigned class indicator
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary.withValues(
+                                alpha: isDark ? 0.2 : 0.08,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: colorScheme.primary.withValues(
+                                  alpha: 0.25,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primary.withValues(
+                                      alpha: 0.15,
+                                    ),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.school_rounded,
+                                    size: 18,
+                                    color: colorScheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        classes.first.name,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                          color: colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      if (classes.first.description != null &&
+                                          classes
+                                              .first
+                                              .description!
+                                              .isNotEmpty) ...[
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          classes.first.description!,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: colorScheme.onSurfaceVariant,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.primary.withValues(
+                                      alpha: isDark ? 0.3 : 0.15,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    'المستوى ${classes.first.levelOrder}',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.onPrimary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 12),
