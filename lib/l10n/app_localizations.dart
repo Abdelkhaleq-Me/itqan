@@ -274,6 +274,12 @@ abstract class AppLocalizations {
   /// **'تعذر الوصول إلى الخادم، يُرجى المحاولة لاحقاً'**
   String get errorDatabaseUnavailable;
 
+  /// رسالة توقف مشروع Supabase المجاني بسبب عدم النشاط
+  ///
+  /// In ar, this message translates to:
+  /// **'قاعدة البيانات متوقفة مؤقتاً بسبب عدم النشاط لأكثر من 7 أيام. يرجى من المدير فتح لوحة Supabase والضغط على استئناف (Restore) لإعادة تفعيلها.'**
+  String get errorProjectPaused;
+
   /// نص الشريط العلوي عند انقطاع الإنترنت
   ///
   /// In ar, this message translates to:

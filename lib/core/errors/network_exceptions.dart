@@ -29,10 +29,17 @@ class ServerTimeoutException extends AppException {
   ]);
 }
 
-/// Thrown when the Supabase database or server is unavailable (5xx, maintenance, paused).
+/// Thrown when the Supabase database or server is unavailable (5xx, maintenance).
 class DatabaseUnavailableException extends AppException {
   const DatabaseUnavailableException([
     super.message = 'تعذر الوصول إلى الخادم، يُرجى المحاولة لاحقاً',
+  ]);
+}
+
+/// Thrown when the Supabase project is paused due to 7 days of inactivity (free tier).
+class ProjectPausedException extends AppException {
+  const ProjectPausedException([
+    super.message = 'قاعدة البيانات متوقفة مؤقتاً بسبب عدم النشاط لأكثر من 7 أيام. يرجى من المدير فتح لوحة Supabase والضغط على استئناف (Restore) لإعادة تفعيلها.',
   ]);
 }
 
@@ -44,6 +51,8 @@ class NetworkErrorMapper {
       'استغرق الخادم وقتاً أطول من المعتاد للاستجابة، جارٍ إعادة المحاولة...';
   static const String defaultDbUnavailable =
       'تعذر الوصول إلى الخادم، يُرجى المحاولة لاحقاً';
+  static const String defaultProjectPaused =
+      'قاعدة البيانات متوقفة مؤقتاً بسبب عدم النشاط لأكثر من 7 أيام. يرجى من المدير فتح لوحة Supabase والضغط على استئناف (Restore) لإعادة تفعيلها.';
   static const String defaultUnauthorized = 'غير مصرح لك بإتمام هذه العملية.';
 
   /// Determines if an error is network-related (offline, socket, timeout, 5xx server down).
@@ -51,6 +60,7 @@ class NetworkErrorMapper {
     if (error is NoInternetException ||
         error is ServerTimeoutException ||
         error is DatabaseUnavailableException ||
+        error is ProjectPausedException ||
         error is SocketException ||
         error is TimeoutException) {
       return true;
@@ -87,6 +97,9 @@ class NetworkErrorMapper {
     if (error is DatabaseUnavailableException) {
       return l10n?.errorDatabaseUnavailable ?? error.message;
     }
+    if (error is ProjectPausedException) {
+      return l10n?.errorProjectPaused ?? defaultProjectPaused;
+    }
     if (error is SocketException) {
       return l10n?.errorNoInternet ?? defaultNoInternet;
     }
@@ -97,6 +110,9 @@ class NetworkErrorMapper {
     // 2. HTTP ClientException
     if (error is http.ClientException) {
       final msg = error.message.toLowerCase();
+      if (projectPausedCheck(msg)) {
+        return l10n?.errorProjectPaused ?? defaultProjectPaused;
+      }
       if (msg.contains('timed out') || msg.contains('timeout')) {
         return l10n?.errorServerTimeout ?? defaultTimeout;
       }
@@ -106,6 +122,9 @@ class NetworkErrorMapper {
     // 3. Supabase AuthException
     if (error is AuthException) {
       final msg = error.message.toLowerCase();
+      if (projectPausedCheck(msg)) {
+        return l10n?.errorProjectPaused ?? defaultProjectPaused;
+      }
       if (msg.contains('invalid login credentials') ||
           msg.contains('invalid_credentials')) {
         return 'اسم المستخدم أو كلمة السر غير صحيحة.';
@@ -143,6 +162,12 @@ class NetworkErrorMapper {
     if (error is PostgrestException) {
       final code = error.code ?? '';
       final msg = error.message.toLowerCase();
+
+      // Check if project is paused (503 / paused)
+      if (projectPausedCheck(msg) ||
+          projectPausedCheck(error.message.toLowerCase())) {
+        return l10n?.errorProjectPaused ?? defaultProjectPaused;
+      }
 
       // Check HTTP status code (500-599)
       final status = int.tryParse(code);
@@ -274,8 +299,11 @@ class NetworkErrorMapper {
       return l10n?.errorServerTimeout ?? defaultTimeout;
     }
 
+    if (projectPausedCheck(lower)) {
+      return l10n?.errorProjectPaused ?? defaultProjectPaused;
+    }
+
     if (lower.contains('502') ||
-        projectPausedCheck(lower) ||
         lower.contains('503') ||
         lower.contains('504') ||
         lower.contains('database unavailable')) {
@@ -295,6 +323,9 @@ class NetworkErrorMapper {
   }
 
   static bool projectPausedCheck(String lower) {
-    return lower.contains('paused') || lower.contains('project is paused');
+    return lower.contains('paused') ||
+        lower.contains('project is paused') ||
+        lower.contains('project_paused') ||
+        lower.contains('unpause it from the dashboard');
   }
 }

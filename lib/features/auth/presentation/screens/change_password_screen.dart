@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/constants/app_constants.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
@@ -158,6 +159,52 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // Inline error banner if auth error occurs
+                            if (authState.errorMessage != null) ...[
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? AppColors.absentDarkContainer
+                                      : AppColors.absentLight,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? const Color(0xFFEF5350)
+                                              .withValues(alpha: 0.4)
+                                        : const Color(0xFFFFCDD2),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.error_outline_rounded,
+                                      color: isDark
+                                          ? const Color(0xFFFF8A80)
+                                          : AppColors.absent,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        authState.errorMessage!,
+                                        style: AppTypography.bodySmall.copyWith(
+                                          color: isDark
+                                              ? const Color(0xFFFF8A80)
+                                              : AppColors.absent,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                            ],
+
                             // New Password Field
                             TextFormField(
                               controller: _newPasswordController,

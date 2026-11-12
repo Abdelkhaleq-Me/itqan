@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/design_system/tokens.dart';
@@ -10,9 +9,11 @@ import 'package:itqan/core/design_system/widgets/avatar.dart';
 import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/features/teachers/domain/models/teacher_model.dart';
 import 'package:itqan/features/teachers/presentation/providers/teachers_provider.dart';
 import 'package:itqan/features/teachers/presentation/screens/assign_classes_dialog.dart';
+import 'package:itqan/features/teachers/presentation/screens/reset_teacher_password_dialog.dart';
 import 'package:itqan/features/teachers/presentation/screens/teacher_detail_dialog.dart';
 import 'package:itqan/features/teachers/presentation/screens/teacher_form_dialog.dart';
 import 'package:itqan/l10n/app_localizations.dart';
@@ -148,149 +149,7 @@ class TeachersListScreen extends ConsumerWidget {
     WidgetRef ref,
     TeacherModel teacher,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.resetPassword),
-        content: Text(
-          'هل تريد إنشاء كلمة سر مؤقتة جديدة للمعلم "${teacher.fullName}"؟ سيُلزم بتغييرها عند أول دخول.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(80, AppTouchTargets.minTarget),
-            ),
-            child: Text(l10n.cancel),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colorScheme.primary,
-              foregroundColor: colorScheme.onPrimary,
-              minimumSize: const Size(80, AppTouchTargets.minTarget),
-            ),
-            child: Text(l10n.confirm),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      // 1. Show immediate progress dialog
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (ctx) => const PopScope(
-          canPop: false,
-          child: Center(
-            child: Card(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text(
-                      'جاري إعادة تعيين كلمة السر...',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-
-      try {
-        final tempPass = await ref
-            .read(teachersNotifierProvider.notifier)
-            .resetTeacherPassword(id: teacher.id);
-
-        if (context.mounted) {
-          // Dismiss progress dialog
-          Navigator.of(context, rootNavigator: true).pop();
-
-          // Show success dialog with temporary password
-          showDialog(
-            context: context,
-            builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              title: Text(l10n.passwordResetSuccess),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('كلمة السر المؤقتة الجديدة للمعلم:'),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: SelectableText(
-                      tempPass,
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.error,
-                        fontSize: 16,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              actions: [
-                OutlinedButton.icon(
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: tempPass));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.credentialsCopied),
-                        backgroundColor: colorScheme.primary,
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.copy_rounded, size: 18),
-                  label: Text(l10n.copyCredentials),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(120, AppTouchTargets.minTarget),
-                  ),
-                ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    minimumSize: const Size(80, AppTouchTargets.minTarget),
-                  ),
-                  child: Text(l10n.close),
-                ),
-              ],
-            ),
-          );
-        }
-      } catch (e) {
-        if (context.mounted) {
-          Navigator.of(context, rootNavigator: true).pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(e.toString().replaceAll('Exception: ', '')),
-              backgroundColor: AppColors.danger,
-            ),
-          );
-        }
-      }
-    }
+    await ResetTeacherPasswordDialog.show(context, teacher);
   }
 
   Future<void> _handleToggleActive(
@@ -317,7 +176,7 @@ class TeachersListScreen extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
+            content: Text(NetworkErrorMapper.toArabicMessage(e, l10n: l10n)),
             backgroundColor: AppColors.danger,
           ),
         );

@@ -28,6 +28,7 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
   bool _obscureNew = true;
   bool _obscureConfirm = true;
   bool _isSubmitting = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -46,7 +47,10 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _errorMessage = null;
+    });
     final l10n = AppLocalizations.of(context)!;
 
     final success = await ref
@@ -54,29 +58,31 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
         .changePassword(_newPasswordController.text);
 
     if (mounted) {
-      setState(() => _isSubmitting = false);
       if (success) {
+        setState(() => _isSubmitting = false);
         Navigator.of(context).pop(true);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.passwordChangedSuccess),
             backgroundColor: AppTheme.primaryGreen,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       } else {
         final error = ref.read(profileNotifierProvider).errorMessage;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error ?? l10n.errorUnknown),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        setState(() {
+          _isSubmitting = false;
+          _errorMessage = error ?? l10n.errorUnknown;
+        });
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
     return AlertDialog(
@@ -86,13 +92,10 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppTheme.primaryGreen.withValues(alpha: 0.1),
+              color: colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.lock_reset_rounded,
-              color: AppTheme.primaryGreen,
-            ),
+            child: Icon(Icons.lock_reset_rounded, color: colorScheme.primary),
           ),
           const SizedBox(width: 12),
           Text(
@@ -107,6 +110,47 @@ class _ChangePasswordDialogState extends ConsumerState<ChangePasswordDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_errorMessage != null) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 14),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF3E1C1C)
+                      : colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFFEF5350).withValues(alpha: 0.5)
+                        : colorScheme.error.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: isDark
+                          ? const Color(0xFFEF5350)
+                          : colorScheme.onErrorContainer,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFFFFCDD2)
+                              : colorScheme.onErrorContainer,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             TextFormField(
               controller: _newPasswordController,
               obscureText: _obscureNew,

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
+import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
 import 'package:itqan/features/students/presentation/providers/students_provider.dart';
@@ -45,10 +46,12 @@ class _TeacherStudentRegistrationDialogState
   DateTime? _birthDate;
   bool _isSubmitting = false;
   String? _errorMessage;
+  late String _selectedClassId;
 
   @override
   void initState() {
     super.initState();
+    _selectedClassId = widget.assignedClass.id;
     _nameController = TextEditingController();
     _guardianNameController = TextEditingController();
     _guardianPhoneController = TextEditingController();
@@ -96,7 +99,7 @@ class _TeacherStudentRegistrationDialogState
       guardianPhone: _guardianPhoneController.text.trim().isEmpty
           ? null
           : _guardianPhoneController.text.trim(),
-      classId: widget.assignedClass.id,
+      classId: _selectedClassId,
       status: StudentStatus.pendingApproval,
       notes: _notesController.text.trim().isEmpty
           ? null
@@ -161,6 +164,15 @@ class _TeacherStudentRegistrationDialogState
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('yyyy/MM/dd');
+
+    final assignedClassesState = ref.watch(teacherAssignedClassesProvider);
+    final assignedClasses = assignedClassesState.value?.isNotEmpty == true
+        ? assignedClassesState.value!
+        : [widget.assignedClass];
+    final selectedClass = assignedClasses.firstWhere(
+      (c) => c.id == _selectedClassId,
+      orElse: () => assignedClasses.first,
+    );
 
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -236,48 +248,70 @@ class _TeacherStudentRegistrationDialogState
                 const SizedBox(height: 12),
               ],
 
-              // Target class info card (locked)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
+              // Target class selection / info card
+              if (assignedClasses.length > 1) ...[
+                DropdownButtonFormField<String>(
+                  initialValue: selectedClass.id,
+                  decoration: InputDecoration(
+                    labelText: l10n.assignedClassLabel,
+                    border: const OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.class_outlined),
+                  ),
+                  items: assignedClasses.map((c) {
+                    return DropdownMenuItem<String>(
+                      value: c.id,
+                      child: Text(c.name),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setState(() => _selectedClassId = val);
+                    }
+                  },
                 ),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? colorScheme.surfaceContainerHighest
-                      : colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: colorScheme.outlineVariant),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.class_outlined,
-                      size: 20,
-                      color: colorScheme.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${l10n.assignedClassLabel}: ',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                        color: colorScheme.onSurfaceVariant,
+              ] else ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? colorScheme.surfaceContainerHighest
+                        : colorScheme.surfaceContainer,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: colorScheme.outlineVariant),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.class_outlined,
+                        size: 20,
+                        color: colorScheme.primary,
                       ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        widget.assignedClass.name,
+                      const SizedBox(width: 8),
+                      Text(
+                        '${l10n.assignedClassLabel}: ',
                         style: TextStyle(
-                          color: colorScheme.primary,
                           fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                          fontSize: 13,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: Text(
+                          selectedClass.name,
+                          style: TextStyle(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
 
               const SizedBox(height: 16),
 

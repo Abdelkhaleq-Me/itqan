@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/constants/app_constants.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Exception thrown when authentication fails.
@@ -83,6 +85,7 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AuthFailure('هذا الحساب معطّل. يرجى مراجعة إدارة المدرسة.');
       }
 
+      await _cacheProfileLocally(profile);
       return profile;
     } on AuthException catch (e) {
       throw AuthFailure(NetworkErrorMapper.toArabicMessage(e));
@@ -120,7 +123,9 @@ class AuthRepositoryImpl implements AuthRepository {
           .select()
           .single();
 
-      return UserProfile.fromJson(updatedData);
+      final profile = UserProfile.fromJson(updatedData);
+      await _cacheProfileLocally(profile);
+      return profile;
     } on AuthException catch (e) {
       throw AuthFailure(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
@@ -131,6 +136,8 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<void> signOut() async {
     try {
+      final userId = _client.auth.currentUser?.id;
+      await _clearCachedProfileLocally(userId);
       await _client.auth.signOut();
     } catch (_) {
       // Silent catch on sign out error
@@ -144,14 +151,62 @@ class AuthRepositoryImpl implements AuthRepository {
 
     try {
       final profile = await _fetchProfile(user.id);
-      if (profile != null && !profile.isActive) {
+      if (profile != null) {
+        if (!profile.isActive) {
+          await signOut();
+          return null;
+        }
+        await _cacheProfileLocally(profile);
+        return profile;
+      }
+    } catch (_) {
+      // Network failed or offline - fall through to cached profile
+    }
+
+    // Offline fallback: load cached profile from SharedPreferences
+    final cached = await _getCachedProfileLocally(user.id);
+    if (cached != null) {
+      if (!cached.isActive) {
         await signOut();
         return null;
       }
-      return profile;
-    } catch (_) {
-      return null;
+      return cached;
     }
+
+    return null;
+  }
+
+  static const String _profileCacheKeyPrefix = 'itqan_cached_profile_';
+
+  Future<void> _cacheProfileLocally(UserProfile profile) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        '$_profileCacheKeyPrefix${profile.id}',
+        jsonEncode(profile.toJson()),
+      );
+    } catch (_) {}
+  }
+
+  Future<UserProfile?> _getCachedProfileLocally(String userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonStr = prefs.getString('$_profileCacheKeyPrefix$userId');
+      if (jsonStr != null && jsonStr.isNotEmpty) {
+        final map = jsonDecode(jsonStr) as Map<String, dynamic>;
+        return UserProfile.fromJson(map);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> _clearCachedProfileLocally(String? userId) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (userId != null) {
+        await prefs.remove('$_profileCacheKeyPrefix$userId');
+      }
+    } catch (_) {}
   }
 
   Future<UserProfile?> _fetchProfile(String userId) async {

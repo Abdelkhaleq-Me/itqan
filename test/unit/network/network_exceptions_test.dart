@@ -148,6 +148,31 @@ void main() {
       expect(msg, equals('كلمة السر يجب ألا تقل عن 6 أحرف.'));
     });
 
+    test('ProjectPausedException maps to Arabic inactivity notice', () {
+      const ex = ProjectPausedException();
+      final msg = NetworkErrorMapper.toArabicMessage(ex, l10n: l10n);
+      expect(
+        msg,
+        equals(
+          'قاعدة البيانات متوقفة مؤقتاً بسبب عدم النشاط لأكثر من 7 أيام. يرجى من المدير فتح لوحة Supabase والضغط على استئناف (Restore) لإعادة تفعيلها.',
+        ),
+      );
+    });
+
+    test('PostgrestException with paused project maps to Arabic notice', () {
+      const ex = PostgrestException(
+        message: 'Project is paused. Unpause it from the dashboard.',
+        code: '503',
+      );
+      final msg = NetworkErrorMapper.toArabicMessage(ex, l10n: l10n);
+      expect(
+        msg,
+        contains(
+          'قاعدة البيانات متوقفة مؤقتاً بسبب عدم النشاط لأكثر من 7 أيام',
+        ),
+      );
+    });
+
     test('isNetworkOrTimeout correctly detects network-related issues', () {
       expect(
         NetworkErrorMapper.isNetworkOrTimeout(const NoInternetException()),

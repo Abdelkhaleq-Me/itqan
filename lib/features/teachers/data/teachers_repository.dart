@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
 import 'package:itqan/features/teachers/domain/models/teacher_model.dart';
@@ -90,6 +92,30 @@ class SupabaseTeachersRepository implements TeachersRepository {
     }
   }
 
+  Map<String, dynamic> _parseFunctionResponse(
+    dynamic raw,
+    int status,
+    String defaultErrorMessage,
+  ) {
+    Map<String, dynamic> data;
+    if (raw is Map) {
+      data = Map<String, dynamic>.from(raw);
+    } else if (raw is String && raw.trim().startsWith('{')) {
+      try {
+        data = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      } catch (_) {
+        throw Exception(defaultErrorMessage);
+      }
+    } else {
+      throw Exception(defaultErrorMessage);
+    }
+
+    if (status >= 400 || data.containsKey('error')) {
+      throw Exception(data['error']?.toString() ?? defaultErrorMessage);
+    }
+    return data;
+  }
+
   @override
   Future<Map<String, dynamic>> createTeacher({
     required String username,
@@ -110,18 +136,25 @@ class SupabaseTeachersRepository implements TeachersRepository {
         },
       );
 
-      final data = res.data;
-      if (data is Map<String, dynamic>) {
-        if (res.status >= 400 || data.containsKey('error')) {
-          throw Exception(data['error']?.toString() ?? 'فشل إنشاء حساب المعلم');
-        }
-        return data;
-      }
-      throw Exception('فشل إنشاء حساب المعلم');
+      return _parseFunctionResponse(
+        res.data,
+        res.status,
+        'فشل إنشاء حساب المعلم',
+      );
     } on FunctionException catch (e) {
       final details = e.details;
       if (details is Map && details['error'] != null) {
         throw Exception(details['error'].toString());
+      }
+      if (details is String && details.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(details);
+          if (decoded is Map && decoded['error'] != null) {
+            throw Exception(decoded['error'].toString());
+          }
+        } catch (_) {
+          throw Exception(details);
+        }
       }
       throw Exception(e.reasonPhrase ?? 'فشل الاتصال بخدمة إنشاء الحسابات');
     } catch (e) {
@@ -144,6 +177,7 @@ class SupabaseTeachersRepository implements TeachersRepository {
     } on PostgrestException catch (e) {
       throw Exception(e.message);
     } catch (e) {
+      if (e is Exception) rethrow;
       throw Exception('فشل تحديث بيانات المعلم');
     }
   }
@@ -159,16 +193,21 @@ class SupabaseTeachersRepository implements TeachersRepository {
         body: {'user_id': id, 'is_active': isActive},
       );
 
-      final data = res.data;
-      if (data is Map<String, dynamic>) {
-        if (res.status >= 400 || data.containsKey('error')) {
-          throw Exception(data['error']?.toString() ?? 'فشل تعديل حالة الحساب');
-        }
-      }
+      _parseFunctionResponse(res.data, res.status, 'فشل تعديل حالة الحساب');
     } on FunctionException catch (e) {
       final details = e.details;
       if (details is Map && details['error'] != null) {
         throw Exception(details['error'].toString());
+      }
+      if (details is String && details.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(details);
+          if (decoded is Map && decoded['error'] != null) {
+            throw Exception(decoded['error'].toString());
+          }
+        } catch (_) {
+          throw Exception(details);
+        }
       }
       throw Exception(e.reasonPhrase ?? 'فشل الاتصال بخدمة تعديل الحالة');
     } catch (e) {
@@ -192,20 +231,26 @@ class SupabaseTeachersRepository implements TeachersRepository {
         },
       );
 
-      final data = res.data;
-      if (data is Map<String, dynamic>) {
-        if (res.status >= 400 || data.containsKey('error')) {
-          throw Exception(
-            data['error']?.toString() ?? 'فشل إعادة تعيين كلمة السر',
-          );
-        }
-        return data['temp_password']?.toString() ?? '';
-      }
-      throw Exception('فشل إعادة تعيين كلمة السر');
+      final data = _parseFunctionResponse(
+        res.data,
+        res.status,
+        'فشل إعادة تعيين كلمة السر',
+      );
+      return data['temp_password']?.toString() ?? '';
     } on FunctionException catch (e) {
       final details = e.details;
       if (details is Map && details['error'] != null) {
         throw Exception(details['error'].toString());
+      }
+      if (details is String && details.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(details);
+          if (decoded is Map && decoded['error'] != null) {
+            throw Exception(decoded['error'].toString());
+          }
+        } catch (_) {
+          throw Exception(details);
+        }
       }
       throw Exception(
         e.reasonPhrase ?? 'فشل الاتصال بخدمة إعادة تعيين كلمة السر',

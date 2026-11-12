@@ -106,6 +106,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر الوصول إلى الخادم، يُرجى المحاولة لاحقاً';
 
   @override
+  String get errorProjectPaused =>
+      'قاعدة البيانات متوقفة مؤقتاً بسبب عدم النشاط لأكثر من 7 أيام. يرجى من المدير فتح لوحة Supabase والضغط على استئناف (Restore) لإعادة تفعيلها.';
+
+  @override
   String get offlineBannerMessage =>
       'لا يوجد اتصال بالإنترنت (وضع عدم الاتصال)';
 

@@ -177,10 +177,14 @@ class _PendingStudentCard extends ConsumerStatefulWidget {
 
 class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
   bool _isProcessing = false;
+  String? _errorMessage;
 
   Future<void> _handleApprove() async {
     final l10n = AppLocalizations.of(context)!;
-    setState(() => _isProcessing = true);
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(pendingStudentsProvider.notifier)
@@ -192,18 +196,16 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
           SnackBar(
             content: Text(l10n.studentApprovedSuccess(widget.student.fullName)),
             backgroundColor: AppTheme.primaryGreen,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isProcessing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(NetworkErrorMapper.toArabicMessage(e, l10n: l10n)),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        setState(() {
+          _isProcessing = false;
+          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
+        });
       }
     }
   }
@@ -236,7 +238,10 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
 
     if (confirmed != true) return;
 
-    setState(() => _isProcessing = true);
+    setState(() {
+      _isProcessing = true;
+      _errorMessage = null;
+    });
     try {
       await ref
           .read(pendingStudentsProvider.notifier)
@@ -248,18 +253,16 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
           SnackBar(
             content: Text(l10n.studentRejectedNotice(widget.student.fullName)),
             backgroundColor: Colors.orange.shade800,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _isProcessing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(NetworkErrorMapper.toArabicMessage(e, l10n: l10n)),
-            backgroundColor: Colors.red.shade700,
-          ),
-        );
+        setState(() {
+          _isProcessing = false;
+          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
+        });
       }
     }
   }
@@ -390,24 +393,25 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.phone_outlined,
                       size: 16,
-                      color: Colors.grey,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       '${l10n.guardianPhoneLabel}: ',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey.shade600,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
                       s.guardianPhone!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const Spacer(),
@@ -442,6 +446,49 @@ class _PendingStudentCardState extends ConsumerState<_PendingStudentCard> {
               ),
 
             const SizedBox(height: 14),
+
+            // Inline error banner if action failed
+            if (_errorMessage != null) ...[
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF3E1C1C)
+                      : colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFFEF5350).withValues(alpha: 0.5)
+                        : colorScheme.error.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: isDark
+                          ? const Color(0xFFEF5350)
+                          : colorScheme.onErrorContainer,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorMessage!,
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFFFFCDD2)
+                              : colorScheme.onErrorContainer,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
 
             // Action Buttons
             if (_isProcessing)
