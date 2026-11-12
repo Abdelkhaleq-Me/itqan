@@ -108,12 +108,16 @@ class TeachersListScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(16),
                     itemCount: teachers.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
+                    itemBuilder: (_, index) {
                       final item = teachers[index];
                       return _TeacherCard(
                         teacher: item,
                         isDark: isDark,
                         colorScheme: colorScheme,
+                        onResetPassword: () =>
+                            _handleResetPassword(context, ref, item),
+                        onToggleActive: () =>
+                            _handleToggleActive(context, ref, item),
                       );
                     },
                   ),
@@ -138,21 +142,207 @@ class TeachersListScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Future<void> _handleResetPassword(
+    BuildContext context,
+    WidgetRef ref,
+    TeacherModel teacher,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.resetPassword),
+        content: Text(
+          'هل تريد إنشاء كلمة سر مؤقتة جديدة للمعلم "${teacher.fullName}"؟ سيُلزم بتغييرها عند أول دخول.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(80, AppTouchTargets.minTarget),
+            ),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              minimumSize: const Size(80, AppTouchTargets.minTarget),
+            ),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      // 1. Show immediate progress dialog
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => const PopScope(
+          canPop: false,
+          child: Center(
+            child: Card(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Text(
+                      'جاري إعادة تعيين كلمة السر...',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      try {
+        final tempPass = await ref
+            .read(teachersNotifierProvider.notifier)
+            .resetTeacherPassword(id: teacher.id);
+
+        if (context.mounted) {
+          // Dismiss progress dialog
+          Navigator.of(context, rootNavigator: true).pop();
+
+          // Show success dialog with temporary password
+          showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(l10n.passwordResetSuccess),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('كلمة السر المؤقتة الجديدة للمعلم:'),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: SelectableText(
+                      tempPass,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.error,
+                        fontSize: 16,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: tempPass));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.credentialsCopied),
+                        backgroundColor: colorScheme.primary,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: Text(l10n.copyCredentials),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(120, AppTouchTargets.minTarget),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    minimumSize: const Size(80, AppTouchTargets.minTarget),
+                  ),
+                  child: Text(l10n.close),
+                ),
+              ],
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.toString().replaceAll('Exception: ', '')),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _handleToggleActive(
+    BuildContext context,
+    WidgetRef ref,
+    TeacherModel teacher,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final colorScheme = Theme.of(context).colorScheme;
+    final newStatus = !teacher.isActive;
+    try {
+      await ref
+          .read(teachersNotifierProvider.notifier)
+          .toggleTeacherActive(id: teacher.id, isActive: newStatus);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.statusUpdatedSuccess),
+            backgroundColor: colorScheme.primary,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString().replaceAll('Exception: ', '')),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    }
+  }
 }
 
-class _TeacherCard extends ConsumerWidget {
+class _TeacherCard extends StatelessWidget {
   final TeacherModel teacher;
   final bool isDark;
   final ColorScheme colorScheme;
+  final VoidCallback onResetPassword;
+  final VoidCallback onToggleActive;
 
   const _TeacherCard({
     required this.teacher,
     required this.isDark,
     required this.colorScheme,
+    required this.onResetPassword,
+    required this.onToggleActive,
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return AppCard(
@@ -296,7 +486,7 @@ class _TeacherCard extends ConsumerWidget {
                     ),
                   ),
                 ],
-                onSelected: (val) async {
+                onSelected: (val) {
                   if (val == 'view_details') {
                     TeacherDetailDialog.show(context, teacher);
                   } else if (val == 'edit') {
@@ -304,163 +494,9 @@ class _TeacherCard extends ConsumerWidget {
                   } else if (val == 'assign_classes') {
                     AssignClassesDialog.show(context, teacher);
                   } else if (val == 'reset_password') {
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: Text(l10n.resetPassword),
-                        content: Text(
-                          'هل تريد إنشاء كلمة سر مؤقتة جديدة للمعلم "${teacher.fullName}"؟ سيُلزم بتغييرها عند أول دخول.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(
-                                80,
-                                AppTouchTargets.minTarget,
-                              ),
-                            ),
-                            child: Text(l10n.cancel),
-                          ),
-                          ElevatedButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: colorScheme.primary,
-                              foregroundColor: colorScheme.onPrimary,
-                              minimumSize: const Size(
-                                80,
-                                AppTouchTargets.minTarget,
-                              ),
-                            ),
-                            child: Text(l10n.confirm),
-                          ),
-                        ],
-                      ),
-                    );
-
-                    if (confirmed == true && context.mounted) {
-                      try {
-                        final tempPass = await ref
-                            .read(teachersNotifierProvider.notifier)
-                            .resetTeacherPassword(id: teacher.id);
-                        if (context.mounted) {
-                          showDialog(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              title: Text(l10n.passwordResetSuccess),
-                              content: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'كلمة السر المؤقتة الجديدة للمعلم:',
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          colorScheme.surfaceContainerHighest,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: SelectableText(
-                                      tempPass,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: colorScheme.error,
-                                        fontSize: 16,
-                                        letterSpacing: 1.2,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              actions: [
-                                OutlinedButton.icon(
-                                  onPressed: () {
-                                    Clipboard.setData(
-                                      ClipboardData(text: tempPass),
-                                    );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(l10n.credentialsCopied),
-                                        backgroundColor: colorScheme.primary,
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.copy_rounded,
-                                    size: 18,
-                                  ),
-                                  label: Text(l10n.copyCredentials),
-                                  style: OutlinedButton.styleFrom(
-                                    minimumSize: const Size(
-                                      120,
-                                      AppTouchTargets.minTarget,
-                                    ),
-                                  ),
-                                ),
-                                ElevatedButton(
-                                  onPressed: () => Navigator.pop(ctx),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: colorScheme.primary,
-                                    foregroundColor: colorScheme.onPrimary,
-                                    minimumSize: const Size(
-                                      80,
-                                      AppTouchTargets.minTarget,
-                                    ),
-                                  ),
-                                  child: Text(l10n.close),
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                e.toString().replaceAll('Exception: ', ''),
-                              ),
-                              backgroundColor: AppColors.danger,
-                            ),
-                          );
-                        }
-                      }
-                    }
+                    onResetPassword();
                   } else if (val == 'toggle_active') {
-                    final newStatus = !teacher.isActive;
-                    try {
-                      await ref
-                          .read(teachersNotifierProvider.notifier)
-                          .toggleTeacherActive(
-                            id: teacher.id,
-                            isActive: newStatus,
-                          );
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(l10n.statusUpdatedSuccess),
-                            backgroundColor: colorScheme.primary,
-                          ),
-                        );
-                      }
-                    } catch (e) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              e.toString().replaceAll('Exception: ', ''),
-                            ),
-                            backgroundColor: AppColors.danger,
-                          ),
-                        );
-                      }
-                    }
+                    onToggleActive();
                   }
                 },
               ),

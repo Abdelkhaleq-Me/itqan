@@ -24,7 +24,10 @@ class TeachersNotifier extends AsyncNotifier<List<TeacherModel>> {
   }
 
   Future<void> refresh() async {
-    state = const AsyncLoading();
+    final previousState = state;
+    state = const AsyncLoading<List<TeacherModel>>().copyWithPrevious(
+      previousState,
+    );
     state = await AsyncValue.guard(() async {
       final repository = ref.read(teachersRepositoryProvider);
       final activeFilter = ref.read(teacherActiveFilterProvider);
