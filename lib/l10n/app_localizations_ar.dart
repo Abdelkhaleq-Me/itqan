@@ -1583,4 +1583,156 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminMoreTheme => 'المظهر والعرض';
+
+  @override
+  String get welcomeSchoolName => 'مدرسة الشيخ الحاج عبد الحي داحيا';
+
+  @override
+  String get welcomeSchoolHonorific => 'رحمه الله تعالى';
+
+  @override
+  String get welcomeSchoolSubtitle => 'للتعليم القرآني — رواية ورش عن نافع';
+
+  @override
+  String get assignClassesWhenCreatingLabel =>
+      'إسناد الحلقات للمعلم (اختياري، حد أقصى حلقتين)';
+
+  @override
+  String get noAssignedClassWarning =>
+      'لم يتم إسناد أي حلقة لحسابك بعد. يرجى مراجعة إدارة المدرسة لإسناد حلقة قبل تسجيل الطلبة.';
+
+  @override
+  String confirmResetTeacherPassword(String name) {
+    return 'هل تريد إنشاء كلمة سر مؤقتة جديدة للمعلم: $name؟ سيُلزم بتغييرها عند أول دخول.';
+  }
+
+  @override
+  String get resettingTeacherPassword => 'جاري إعادة تعيين كلمة السر...';
+
+  @override
+  String get newTempPasswordLabel => 'كلمة السر المؤقتة الجديدة:';
+
+  @override
+  String get teacherOptionsTooltip => 'خيارات المعلم';
+
+  @override
+  String get teacherNameColonLabel => 'اسم المعلم: ';
+
+  @override
+  String get usernameColonLabel => 'اسم المستخدم: ';
+
+  @override
+  String get tempPasswordColonLabel => 'كلمة السر المؤقتة: ';
+
+  @override
+  String credentialsShareBody(String name, String username, String password) {
+    return 'بيانات دخول تطبيق إتقان:\nالمعلم: $name\nاسم المستخدم: $username\nكلمة السر المؤقتة: $password';
+  }
+
+  @override
+  String get usernameAlphanumericError =>
+      'يجب أن يكون 3-30 حرفاً إنجليزياً أو أرقام';
+
+  @override
+  String get insufficientQualityData =>
+      'لا توجد بيانات كافية لرسم منحنى الجودة لهذا الطالب';
+
+  @override
+  String get noRecitationsThisWeek => 'لا توجد تسميعات مسجلة في هذا الأسبوع';
+
+  @override
+  String get schoolManagementTitle => 'الإدارة المدرسية';
+
+  @override
+  String get schoolManagementSubtitleReports => 'تقارير يومية، أسبوعية وشاملة';
+
+  @override
+  String get schoolManagementSubtitleClasses =>
+      'إدارة الحلقات والطبقات ومستوياتها';
+
+  @override
+  String get schoolManagementSubtitleTeachers =>
+      'إدارة حسابات المعلمين، وتعيين الحلقات';
+
+  @override
+  String get refreshDataAction => 'تحديث البيانات';
+
+  @override
+  String get noStudentsAssignedToClass =>
+      'لم يتم تعيين أي طلبة لهذه الحلقة بعد';
+
+  @override
+  String levelOrderText(int level) {
+    return 'المستوى $level';
+  }
+
+  @override
+  String get classOptionsTooltip => 'خيارات';
+
+  @override
+  String get invalidAyahRangeError =>
+      'نطاق الآيات غير صحيح (يجب أن يكون بين 1 و 6214 وآية البداية تسبق النهاية)';
+
+  @override
+  String get filterAllMyClasses => 'جميع حلقاتي';
+
+  @override
+  String get noAssignedClassesReport =>
+      'لا توجد حلقات مسندة إليك حالياً لعرض تقاريرها';
+
+  @override
+  String get selectClassForMatrixTeacher =>
+      'يرجى تحديد إحدى حلقاتك من القائمة أعلاه لعرض جدول الحضور';
+
+  @override
+  String get rangeModeThumn => 'بالأثمان';
+
+  @override
+  String get rangeModeSurahAyah => 'بالسورة والآيات';
+
+  @override
+  String thumnNavigationLabel(int number) {
+    return 'الثمن رقم $number من 480';
+  }
+
+  @override
+  String get thumnPreviousTooltip => 'الثمن السابق';
+
+  @override
+  String get thumnNextTooltip => 'الثمن التالي';
+
+  @override
+  String get rangeFromPrefix => 'مِن';
+
+  @override
+  String get rangeToPrefix => 'إِلَى';
+
+  @override
+  String get pickRangeStart => 'اختيار بداية النطاق';
+
+  @override
+  String get pickRangeEnd => 'اختيار نهاية النطاق';
+
+  @override
+  String get confirmSelection => 'تأكيد الاختيار';
+
+  @override
+  String get surahDropdownLabel => 'السورة';
+
+  @override
+  String ayahOfTotalLabel(int current, int total) {
+    return 'الآية $current من $total';
+  }
+
+  @override
+  String get actionAddOneThumn => '+ ثُمُن واحد';
+
+  @override
+  String get actionAddTwoThumns => '+ رُبُع (ثمنان)';
+
+  @override
+  String get actionAddFiveAyahs => '+ 5 آيات';
+
+  @override
+  String get actionAddTenAyahs => '+ 10 آيات';
 }

@@ -2192,5 +2192,215 @@
   "adminMoreTheme": "المظهر والعرض",
   "@adminMoreTheme": {
     "description": "خيار المظهر"
+  },
+  "welcomeSchoolName": "مدرسة الشيخ الحاج عبد الحي داحيا",
+  "@welcomeSchoolName": {
+    "description": "اسم المدرسة في الشاشة الترحيبية"
+  },
+  "welcomeSchoolHonorific": "رحمه الله تعالى",
+  "@welcomeSchoolHonorific": {
+    "description": "الترحم على الشيخ الحاج عبد الحي داحيا"
+  },
+  "welcomeSchoolSubtitle": "للتعليم القرآني — رواية ورش عن نافع",
+  "@welcomeSchoolSubtitle": {
+    "description": "الوصف الترحيبي للمدرسة القرآنية"
+  },
+  "assignClassesWhenCreatingLabel": "إسناد الحلقات للمعلم (اختياري، حد أقصى حلقتين)",
+  "@assignClassesWhenCreatingLabel": {
+    "description": "تسمية قسم إسناد الحلقات عند إنشاء معلم جديد"
+  },
+  "noAssignedClassWarning": "لم يتم إسناد أي حلقة لحسابك بعد. يرجى مراجعة إدارة المدرسة لإسناد حلقة قبل تسجيل الطلبة.",
+  "@noAssignedClassWarning": {
+    "description": "تنبيه للمعلم عند عدم وجود حلقة مسندة له"
+  },
+  "confirmResetTeacherPassword": "هل تريد إنشاء كلمة سر مؤقتة جديدة للمعلم: {name}؟ سيُلزم بتغييرها عند أول دخول.",
+  "@confirmResetTeacherPassword": {
+    "description": "رسالة تأكيد إعادة تعيين كلمة سر المعلم",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resettingTeacherPassword": "جاري إعادة تعيين كلمة السر...",
+  "@resettingTeacherPassword": {
+    "description": "مؤشر إعادة تعيين كلمة سر المعلم"
+  },
+  "newTempPasswordLabel": "كلمة السر المؤقتة الجديدة:",
+  "@newTempPasswordLabel": {
+    "description": "عنوان كلمة السر المؤقتة الجديدة"
+  },
+  "teacherOptionsTooltip": "خيارات المعلم",
+  "@teacherOptionsTooltip": {
+    "description": "تلميح زر خيارات المعلم"
+  },
+  "teacherNameColonLabel": "اسم المعلم: ",
+  "@teacherNameColonLabel": {
+    "description": "تسمية اسم المعلم متبوعة بنقطتين"
+  },
+  "usernameColonLabel": "اسم المستخدم: ",
+  "@usernameColonLabel": {
+    "description": "تسمية اسم المستخدم متبوعة بنقطتين"
+  },
+  "tempPasswordColonLabel": "كلمة السر المؤقتة: ",
+  "@tempPasswordColonLabel": {
+    "description": "تسمية كلمة السر المؤقتة متبوعة بنقطتين"
+  },
+  "credentialsShareBody": "بيانات دخول تطبيق إتقان:\nالمعلم: {name}\nاسم المستخدم: {username}\nكلمة السر المؤقتة: {password}",
+  "@credentialsShareBody": {
+    "description": "نص مشاركة بيانات حساب المعلم الجديد",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "username": {
+        "type": "String"
+      },
+      "password": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameAlphanumericError": "يجب أن يكون 3-30 حرفاً إنجليزياً أو أرقام",
+  "@usernameAlphanumericError": {
+    "description": "خطأ تحقق صيغة اسم المستخدم"
+  },
+  "insufficientQualityData": "لا توجد بيانات كافية لرسم منحنى الجودة لهذا الطالب",
+  "@insufficientQualityData": {
+    "description": "رسالة عدم كفاية البيانات لرسم منحنى الجودة"
+  },
+  "noRecitationsThisWeek": "لا توجد تسميعات مسجلة في هذا الأسبوع",
+  "@noRecitationsThisWeek": {
+    "description": "رسالة عدم وجود تسميعات مسجلة في الأسبوع المحدد"
+  },
+  "schoolManagementTitle": "الإدارة المدرسية",
+  "@schoolManagementTitle": {
+    "description": "عنوان قسم الإدارة المدرسية في لوحة التحكم"
+  },
+  "schoolManagementSubtitleReports": "تقارير يومية، أسبوعية وشاملة",
+  "@schoolManagementSubtitleReports": {
+    "description": "وصف خيار التقارير في الإدارة المدرسية"
+  },
+  "schoolManagementSubtitleClasses": "إدارة الحلقات والطبقات ومستوياتها",
+  "@schoolManagementSubtitleClasses": {
+    "description": "وصف خيار الحلقات في الإدارة المدرسية"
+  },
+  "schoolManagementSubtitleTeachers": "إدارة حسابات المعلمين، وتعيين الحلقات",
+  "@schoolManagementSubtitleTeachers": {
+    "description": "وصف خيار المعلمين في الإدارة المدرسية"
+  },
+  "refreshDataAction": "تحديث البيانات",
+  "@refreshDataAction": {
+    "description": "زر تحديث البيانات"
+  },
+  "noStudentsAssignedToClass": "لم يتم تعيين أي طلبة لهذه الحلقة بعد",
+  "@noStudentsAssignedToClass": {
+    "description": "رسالة عدم وجود طلبة في الحلقة المحددة"
+  },
+  "levelOrderText": "المستوى {level}",
+  "@levelOrderText": {
+    "description": "نص المستوى مع رقم المستوى",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "classOptionsTooltip": "خيارات",
+  "@classOptionsTooltip": {
+    "description": "تلميح زر خيارات الحلقة"
+  },
+  "invalidAyahRangeError": "نطاق الآيات غير صحيح (يجب أن يكون بين 1 و 6214 وآية البداية تسبق النهاية)",
+  "@invalidAyahRangeError": {
+    "description": "رسالة خطأ عند اختيار نطاق آيات غير سليم"
+  },
+  "filterAllMyClasses": "جميع حلقاتي",
+  "@filterAllMyClasses": {
+    "description": "خيار فلترة يشمل جميع الحلقات المسندة للمعلم الحالي"
+  },
+  "noAssignedClassesReport": "لا توجد حلقات مسندة إليك حالياً لعرض تقاريرها",
+  "@noAssignedClassesReport": {
+    "description": "تنبيه يظهر في صفحة التقارير للمعلم الذي لا يملك حلقات مسندة"
+  },
+  "selectClassForMatrixTeacher": "يرجى تحديد إحدى حلقاتك من القائمة أعلاه لعرض جدول الحضور",
+  "@selectClassForMatrixTeacher": {
+    "description": "رسالة تنبيه في مصفوفة الحضور عندما لا يكون المعلم قد حدد حلقة"
+  },
+  "rangeModeThumn": "بالأثمان",
+  "@rangeModeThumn": {
+    "description": "نمط اختيار النطاق بالأثمان"
+  },
+  "rangeModeSurahAyah": "بالسورة والآيات",
+  "@rangeModeSurahAyah": {
+    "description": "نمط اختيار النطاق بالسورة والآيات"
+  },
+  "thumnNavigationLabel": "الثمن رقم {number} من 480",
+  "@thumnNavigationLabel": {
+    "description": "نص شريط التنقل بين الأثمان",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "thumnPreviousTooltip": "الثمن السابق",
+  "@thumnPreviousTooltip": {
+    "description": "تلميح زر الثمن السابق"
+  },
+  "thumnNextTooltip": "الثمن التالي",
+  "@thumnNextTooltip": {
+    "description": "تلميح زر الثمن التالي"
+  },
+  "rangeFromPrefix": "مِن",
+  "@rangeFromPrefix": {
+    "description": "بادئة بداية النطاق"
+  },
+  "rangeToPrefix": "إِلَى",
+  "@rangeToPrefix": {
+    "description": "بادئة نهاية النطاق"
+  },
+  "pickRangeStart": "اختيار بداية النطاق",
+  "@pickRangeStart": {
+    "description": "عنوان اختيار بداية النطاق"
+  },
+  "pickRangeEnd": "اختيار نهاية النطاق",
+  "@pickRangeEnd": {
+    "description": "عنوان اختيار نهاية النطاق"
+  },
+  "confirmSelection": "تأكيد الاختيار",
+  "@confirmSelection": {
+    "description": "زر تأكيد الاختيار في النافذة المنبثقة"
+  },
+  "surahDropdownLabel": "السورة",
+  "@surahDropdownLabel": {
+    "description": "تسمية حقل اختيار السورة"
+  },
+  "ayahOfTotalLabel": "الآية {current} من {total}",
+  "@ayahOfTotalLabel": {
+    "description": "تسمية عداد الآيات في السورة",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "actionAddOneThumn": "+ ثُمُن واحد",
+  "@actionAddOneThumn": {
+    "description": "زر إضافة ثمن واحد"
+  },
+  "actionAddTwoThumns": "+ رُبُع (ثمنان)",
+  "@actionAddTwoThumns": {
+    "description": "زر إضافة ربع (ثمنان)"
+  },
+  "actionAddFiveAyahs": "+ 5 آيات",
+  "@actionAddFiveAyahs": {
+    "description": "زر إضافة 5 آيات"
+  },
+  "actionAddTenAyahs": "+ 10 آيات",
+  "@actionAddTenAyahs": {
+    "description": "زر إضافة 10 آيات"
   }
 }

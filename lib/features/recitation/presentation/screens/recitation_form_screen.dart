@@ -145,6 +145,11 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
 
     final l10n = AppLocalizations.of(context)!;
 
+    if (_fromAyahId < 1 || _toAyahId > 6214 || _fromAyahId > _toAyahId) {
+      setState(() => _errorMessage = l10n.invalidAyahRangeError);
+      return;
+    }
+
     setState(() {
       _isSaving = true;
       _errorMessage = null;
@@ -458,48 +463,95 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                         const SizedBox(height: 20),
 
                         // 4. Mistakes and Hesitations Steppers
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildCounterCard(
-                                label: l10n.mistakesLabel,
-                                value: _mistakes,
-                                color: Colors.red.shade700,
-                                onDecrement: _mistakes > 0 && _isEditable
-                                    ? () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _mistakes--);
-                                      }
-                                    : null,
-                                onIncrement: _isEditable
-                                    ? () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _mistakes++);
-                                      }
-                                    : null,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _buildCounterCard(
-                                label: l10n.hesitationsLabel,
-                                value: _hesitations,
-                                color: Colors.orange.shade800,
-                                onDecrement: _hesitations > 0 && _isEditable
-                                    ? () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _hesitations--);
-                                      }
-                                    : null,
-                                onIncrement: _isEditable
-                                    ? () {
-                                        HapticFeedback.selectionClick();
-                                        setState(() => _hesitations++);
-                                      }
-                                    : null,
-                              ),
-                            ),
-                          ],
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final isCompact = constraints.maxWidth < 320;
+                            if (isCompact) {
+                              return Column(
+                                children: [
+                                  _buildCounterCard(
+                                    label: l10n.mistakesLabel,
+                                    value: _mistakes,
+                                    color: Colors.red.shade700,
+                                    onDecrement: _mistakes > 0 && _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _mistakes--);
+                                          }
+                                        : null,
+                                    onIncrement: _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _mistakes++);
+                                          }
+                                        : null,
+                                  ),
+                                  const SizedBox(height: 10),
+                                  _buildCounterCard(
+                                    label: l10n.hesitationsLabel,
+                                    value: _hesitations,
+                                    color: Colors.orange.shade800,
+                                    onDecrement: _hesitations > 0 && _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _hesitations--);
+                                          }
+                                        : null,
+                                    onIncrement: _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _hesitations++);
+                                          }
+                                        : null,
+                                  ),
+                                ],
+                              );
+                            }
+
+                            return Row(
+                              children: [
+                                Expanded(
+                                  child: _buildCounterCard(
+                                    label: l10n.mistakesLabel,
+                                    value: _mistakes,
+                                    color: Colors.red.shade700,
+                                    onDecrement: _mistakes > 0 && _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _mistakes--);
+                                          }
+                                        : null,
+                                    onIncrement: _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _mistakes++);
+                                          }
+                                        : null,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _buildCounterCard(
+                                    label: l10n.hesitationsLabel,
+                                    value: _hesitations,
+                                    color: Colors.orange.shade800,
+                                    onDecrement: _hesitations > 0 && _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _hesitations--);
+                                          }
+                                        : null,
+                                    onIncrement: _isEditable
+                                        ? () {
+                                            HapticFeedback.selectionClick();
+                                            setState(() => _hesitations++);
+                                          }
+                                        : null,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 20),
@@ -578,11 +630,15 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
     return Expanded(
       child: ChoiceChip(
         label: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-              fontSize: 13,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 13,
+              ),
+              maxLines: 1,
             ),
           ),
         ),
@@ -659,23 +715,31 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                grade.labelAr,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : grade.color,
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  grade.labelAr,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : grade.color,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  maxLines: 1,
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                '${grade.score} د',
-                style: TextStyle(
-                  color: isSelected
-                      ? Colors.white.withValues(alpha: 0.85)
-                      : Colors.grey.shade700,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${grade.score} د',
+                  style: TextStyle(
+                    color: isSelected
+                        ? Colors.white.withValues(alpha: 0.85)
+                        : Colors.grey.shade700,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
                 ),
               ),
             ],
@@ -693,7 +757,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
     required VoidCallback? onIncrement,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: AppTheme.surfaceWarm,
         borderRadius: BorderRadius.circular(12),
@@ -701,39 +765,59 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
       ),
       child: Column(
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: AppTheme.primaryGreenDark,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.primaryGreenDark,
+              ),
+              maxLines: 1,
             ),
           ),
           const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton.filledTonal(
-                iconSize: 20,
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: onDecrement,
-                icon: const Icon(Icons.remove_rounded),
-              ),
-              Text(
-                '$value',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton.filledTonal(
+                  iconSize: 20,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  onPressed: onDecrement,
+                  icon: const Icon(Icons.remove_rounded),
                 ),
-              ),
-              IconButton.filledTonal(
-                iconSize: 20,
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                onPressed: onIncrement,
-                icon: const Icon(Icons.add_rounded),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(
+                    '$value',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: color,
+                    ),
+                  ),
+                ),
+                IconButton.filledTonal(
+                  iconSize: 20,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                  onPressed: onIncrement,
+                  icon: const Icon(Icons.add_rounded),
+                ),
+              ],
+            ),
           ),
         ],
       ),

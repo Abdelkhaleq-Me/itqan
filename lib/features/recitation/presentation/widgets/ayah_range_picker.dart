@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 class AyahRangePicker extends StatefulWidget {
   final QuranRepository quranRepo;
@@ -101,6 +102,7 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
   Future<void> _pickSurahAndAyah({required bool isStart}) async {
     if (!widget.enabled) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final currentAyahId = isStart ? _fromAyahId : _toAyahId;
     final currentAyah = widget.quranRepo.getAyahById(currentAyahId);
 
@@ -121,14 +123,14 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
             final surah = widget.quranRepo.getSurah(selectedSurahNo);
 
             return SafeArea(
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      isStart ? 'اختيار بداية النطاق' : 'اختيار نهاية النطاق',
+                      isStart ? l10n.pickRangeStart : l10n.pickRangeEnd,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -141,9 +143,9 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                     // Surah Dropdown
                     DropdownButtonFormField<int>(
                       initialValue: selectedSurahNo,
-                      decoration: const InputDecoration(
-                        labelText: 'السورة',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: l10n.surahDropdownLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       items: surahs
                           .map(
@@ -180,26 +182,34 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                               : null,
                           icon: const Icon(Icons.remove_rounded),
                         ),
-                        const SizedBox(width: 16),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 24,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppTheme.surfaceWarm,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
-                          ),
-                          child: Text(
-                            'الآية $selectedAyahNo من ${surah.ayahCount}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppTheme.surfaceWarm,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey.shade300),
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.ayahOfTotalLabel(
+                                  selectedAyahNo,
+                                  surah.ayahCount,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 12),
                         IconButton.filledTonal(
                           iconSize: 24,
                           onPressed: selectedAyahNo < surah.ayahCount
@@ -224,7 +234,7 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                       onPressed: () {
                         Navigator.pop(ctx, (selectedSurahNo, selectedAyahNo));
                       },
-                      child: const Text('تأكيد الاختيار'),
+                      child: Text(l10n.confirmSelection),
                     ),
                   ],
                 ),
@@ -257,6 +267,7 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
     final toSurah = widget.quranRepo.getSurah(toAyah.surahNo);
 
     final ayahsCount = widget.quranRepo.getAyahsCount(_fromAyahId, _toAyahId);
+    final l10n = AppLocalizations.of(context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -266,10 +277,14 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
           children: [
             Expanded(
               child: ChoiceChip(
-                label: const Center(
-                  child: Text(
-                    'بالأثمان (الوحدة الميدانية)',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                label: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.rangeModeThumn,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                    ),
                   ),
                 ),
                 selected: _isThumnMode,
@@ -281,10 +296,14 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
             const SizedBox(width: 8),
             Expanded(
               child: ChoiceChip(
-                label: const Center(
-                  child: Text(
-                    'بالسورة والآيات',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                label: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      l10n.rangeModeSurahAyah,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                    ),
                   ),
                 ),
                 selected: !_isThumnMode,
@@ -336,15 +355,15 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.play_arrow_rounded,
                                     size: 16,
                                     color: AppTheme.primaryGreen,
                                   ),
                                   const SizedBox(width: 4),
-                                  const Text(
-                                    'مِن',
-                                    style: TextStyle(
+                                  Text(
+                                    l10n.rangeFromPrefix,
+                                    style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.grey,
@@ -353,12 +372,16 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                fromSurah.nameAr,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryGreenDark,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  fromSurah.nameAr,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primaryGreenDark,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -404,15 +427,15 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                             children: [
                               Row(
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.stop_rounded,
                                     size: 16,
                                     color: AppTheme.primaryGreen,
                                   ),
                                   const SizedBox(width: 4),
-                                  const Text(
-                                    'إِلَى',
-                                    style: TextStyle(
+                                  Text(
+                                    l10n.rangeToPrefix,
+                                    style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       color: Colors.grey,
@@ -421,12 +444,16 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                                 ],
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                toSurah.nameAr,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.primaryGreenDark,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Text(
+                                  toSurah.nameAr,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.primaryGreenDark,
+                                  ),
                                 ),
                               ),
                               Text(
@@ -490,26 +517,29 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
             children: [
               IconButton.filledTonal(
                 iconSize: 22,
-                tooltip: 'الثمن السابق',
+                tooltip: l10n.thumnPreviousTooltip,
                 onPressed: widget.enabled && fromAyah.thumn > 1
                     ? () => _selectThumn(fromAyah.thumn - 1)
                     : null,
                 icon: const Icon(Icons.arrow_forward_ios_rounded),
               ),
               Expanded(
-                child: Text(
-                  'الثمن رقم ${fromAyah.thumn} من 480',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.primaryGreenDark,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    l10n.thumnNavigationLabel(fromAyah.thumn),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.primaryGreenDark,
+                    ),
                   ),
                 ),
               ),
               IconButton.filledTonal(
                 iconSize: 22,
-                tooltip: 'الثمن التالي',
+                tooltip: l10n.thumnNextTooltip,
                 onPressed: widget.enabled && fromAyah.thumn < 480
                     ? () => _selectThumn(fromAyah.thumn + 1)
                     : null,
@@ -529,28 +559,28 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
           children: [
             ActionChip(
               avatar: const Icon(Icons.add_rounded, size: 18),
-              label: const Text(
-                '+ ثُمُن واحد',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              label: Text(
+                l10n.actionAddOneThumn,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               onPressed: widget.enabled ? _addThumn : null,
             ),
             ActionChip(
               avatar: const Icon(Icons.add_rounded, size: 18),
-              label: const Text(
-                '+ رُبُع (ثمنان)',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              label: Text(
+                l10n.actionAddTwoThumns,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               onPressed: widget.enabled ? _addTwoThumns : null,
             ),
             ActionChip(
               avatar: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('+ 5 آيات'),
+              label: Text(l10n.actionAddFiveAyahs),
               onPressed: widget.enabled ? () => _addAyahs(5) : null,
             ),
             ActionChip(
               avatar: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('+ 10 آيات'),
+              label: Text(l10n.actionAddTenAyahs),
               onPressed: widget.enabled ? () => _addAyahs(10) : null,
             ),
           ],

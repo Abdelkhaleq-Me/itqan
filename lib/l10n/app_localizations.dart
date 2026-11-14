@@ -2943,6 +2943,270 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المظهر والعرض'**
   String get adminMoreTheme;
+
+  /// اسم المدرسة في الشاشة الترحيبية
+  ///
+  /// In ar, this message translates to:
+  /// **'مدرسة الشيخ الحاج عبد الحي داحيا'**
+  String get welcomeSchoolName;
+
+  /// الترحم على الشيخ الحاج عبد الحي داحيا
+  ///
+  /// In ar, this message translates to:
+  /// **'رحمه الله تعالى'**
+  String get welcomeSchoolHonorific;
+
+  /// الوصف الترحيبي للمدرسة القرآنية
+  ///
+  /// In ar, this message translates to:
+  /// **'للتعليم القرآني — رواية ورش عن نافع'**
+  String get welcomeSchoolSubtitle;
+
+  /// تسمية قسم إسناد الحلقات عند إنشاء معلم جديد
+  ///
+  /// In ar, this message translates to:
+  /// **'إسناد الحلقات للمعلم (اختياري، حد أقصى حلقتين)'**
+  String get assignClassesWhenCreatingLabel;
+
+  /// تنبيه للمعلم عند عدم وجود حلقة مسندة له
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم إسناد أي حلقة لحسابك بعد. يرجى مراجعة إدارة المدرسة لإسناد حلقة قبل تسجيل الطلبة.'**
+  String get noAssignedClassWarning;
+
+  /// رسالة تأكيد إعادة تعيين كلمة سر المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'هل تريد إنشاء كلمة سر مؤقتة جديدة للمعلم: {name}؟ سيُلزم بتغييرها عند أول دخول.'**
+  String confirmResetTeacherPassword(String name);
+
+  /// مؤشر إعادة تعيين كلمة سر المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري إعادة تعيين كلمة السر...'**
+  String get resettingTeacherPassword;
+
+  /// عنوان كلمة السر المؤقتة الجديدة
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر المؤقتة الجديدة:'**
+  String get newTempPasswordLabel;
+
+  /// تلميح زر خيارات المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات المعلم'**
+  String get teacherOptionsTooltip;
+
+  /// تسمية اسم المعلم متبوعة بنقطتين
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المعلم: '**
+  String get teacherNameColonLabel;
+
+  /// تسمية اسم المستخدم متبوعة بنقطتين
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم: '**
+  String get usernameColonLabel;
+
+  /// تسمية كلمة السر المؤقتة متبوعة بنقطتين
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر المؤقتة: '**
+  String get tempPasswordColonLabel;
+
+  /// نص مشاركة بيانات حساب المعلم الجديد
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات دخول تطبيق إتقان:\nالمعلم: {name}\nاسم المستخدم: {username}\nكلمة السر المؤقتة: {password}'**
+  String credentialsShareBody(String name, String username, String password);
+
+  /// خطأ تحقق صيغة اسم المستخدم
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن يكون 3-30 حرفاً إنجليزياً أو أرقام'**
+  String get usernameAlphanumericError;
+
+  /// رسالة عدم كفاية البيانات لرسم منحنى الجودة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بيانات كافية لرسم منحنى الجودة لهذا الطالب'**
+  String get insufficientQualityData;
+
+  /// رسالة عدم وجود تسميعات مسجلة في الأسبوع المحدد
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تسميعات مسجلة في هذا الأسبوع'**
+  String get noRecitationsThisWeek;
+
+  /// عنوان قسم الإدارة المدرسية في لوحة التحكم
+  ///
+  /// In ar, this message translates to:
+  /// **'الإدارة المدرسية'**
+  String get schoolManagementTitle;
+
+  /// وصف خيار التقارير في الإدارة المدرسية
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير يومية، أسبوعية وشاملة'**
+  String get schoolManagementSubtitleReports;
+
+  /// وصف خيار الحلقات في الإدارة المدرسية
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الحلقات والطبقات ومستوياتها'**
+  String get schoolManagementSubtitleClasses;
+
+  /// وصف خيار المعلمين في الإدارة المدرسية
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة حسابات المعلمين، وتعيين الحلقات'**
+  String get schoolManagementSubtitleTeachers;
+
+  /// زر تحديث البيانات
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث البيانات'**
+  String get refreshDataAction;
+
+  /// رسالة عدم وجود طلبة في الحلقة المحددة
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يتم تعيين أي طلبة لهذه الحلقة بعد'**
+  String get noStudentsAssignedToClass;
+
+  /// نص المستوى مع رقم المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {level}'**
+  String levelOrderText(int level);
+
+  /// تلميح زر خيارات الحلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get classOptionsTooltip;
+
+  /// رسالة خطأ عند اختيار نطاق آيات غير سليم
+  ///
+  /// In ar, this message translates to:
+  /// **'نطاق الآيات غير صحيح (يجب أن يكون بين 1 و 6214 وآية البداية تسبق النهاية)'**
+  String get invalidAyahRangeError;
+
+  /// خيار فلترة يشمل جميع الحلقات المسندة للمعلم الحالي
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع حلقاتي'**
+  String get filterAllMyClasses;
+
+  /// تنبيه يظهر في صفحة التقارير للمعلم الذي لا يملك حلقات مسندة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حلقات مسندة إليك حالياً لعرض تقاريرها'**
+  String get noAssignedClassesReport;
+
+  /// رسالة تنبيه في مصفوفة الحضور عندما لا يكون المعلم قد حدد حلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى تحديد إحدى حلقاتك من القائمة أعلاه لعرض جدول الحضور'**
+  String get selectClassForMatrixTeacher;
+
+  /// نمط اختيار النطاق بالأثمان
+  ///
+  /// In ar, this message translates to:
+  /// **'بالأثمان'**
+  String get rangeModeThumn;
+
+  /// نمط اختيار النطاق بالسورة والآيات
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسورة والآيات'**
+  String get rangeModeSurahAyah;
+
+  /// نص شريط التنقل بين الأثمان
+  ///
+  /// In ar, this message translates to:
+  /// **'الثمن رقم {number} من 480'**
+  String thumnNavigationLabel(int number);
+
+  /// تلميح زر الثمن السابق
+  ///
+  /// In ar, this message translates to:
+  /// **'الثمن السابق'**
+  String get thumnPreviousTooltip;
+
+  /// تلميح زر الثمن التالي
+  ///
+  /// In ar, this message translates to:
+  /// **'الثمن التالي'**
+  String get thumnNextTooltip;
+
+  /// بادئة بداية النطاق
+  ///
+  /// In ar, this message translates to:
+  /// **'مِن'**
+  String get rangeFromPrefix;
+
+  /// بادئة نهاية النطاق
+  ///
+  /// In ar, this message translates to:
+  /// **'إِلَى'**
+  String get rangeToPrefix;
+
+  /// عنوان اختيار بداية النطاق
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار بداية النطاق'**
+  String get pickRangeStart;
+
+  /// عنوان اختيار نهاية النطاق
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار نهاية النطاق'**
+  String get pickRangeEnd;
+
+  /// زر تأكيد الاختيار في النافذة المنبثقة
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الاختيار'**
+  String get confirmSelection;
+
+  /// تسمية حقل اختيار السورة
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get surahDropdownLabel;
+
+  /// تسمية عداد الآيات في السورة
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية {current} من {total}'**
+  String ayahOfTotalLabel(int current, int total);
+
+  /// زر إضافة ثمن واحد
+  ///
+  /// In ar, this message translates to:
+  /// **'+ ثُمُن واحد'**
+  String get actionAddOneThumn;
+
+  /// زر إضافة ربع (ثمنان)
+  ///
+  /// In ar, this message translates to:
+  /// **'+ رُبُع (ثمنان)'**
+  String get actionAddTwoThumns;
+
+  /// زر إضافة 5 آيات
+  ///
+  /// In ar, this message translates to:
+  /// **'+ 5 آيات'**
+  String get actionAddFiveAyahs;
+
+  /// زر إضافة 10 آيات
+  ///
+  /// In ar, this message translates to:
+  /// **'+ 10 آيات'**
+  String get actionAddTenAyahs;
 }
 
 class _AppLocalizationsDelegate

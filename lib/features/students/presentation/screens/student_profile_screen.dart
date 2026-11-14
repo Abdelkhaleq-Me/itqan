@@ -4,6 +4,7 @@ import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
@@ -66,7 +67,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
       body: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => ErrorState(
-          message: err.toString().replaceAll('Exception: ', ''),
+          message: NetworkErrorMapper.toArabicMessage(err, l10n: l10n),
           onRetry: () {
             ref
                 .read(studentProfileProvider(widget.studentId).notifier)
@@ -89,7 +90,6 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                       children: [
                         // Profile Banner Card
                         AppCard(
-                          padding: const EdgeInsets.all(16),
                           child: Row(
                             children: [
                               CircleAvatar(
@@ -185,7 +185,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                                     ),
                                   );
                                   if (changed == true) {
-                                    ref
+                                    await ref
                                         .read(
                                           studentProfileProvider(
                                             widget.studentId,
@@ -282,7 +282,6 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
         children: [
           // Warsh Memorization Progress Card
           AppCard(
-            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -385,7 +384,6 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
 
           // Guardian & Personal Details Card
           AppCard(
-            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -761,56 +759,31 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
     );
   }
 
-  void _showAddNoteDialog(BuildContext context, AppLocalizations l10n) {
-    final textController = TextEditingController();
-    final theme = Theme.of(context);
-    showDialog(
+  Future<void> _showAddNoteDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final text = await showDialog<String>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: Text(l10n.addNoteTitle),
-          content: TextField(
-            controller: textController,
-            maxLines: 4,
-            decoration: InputDecoration(
-              hintText: l10n.noteBodyHint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-              ),
-              onPressed: () async {
-                final text = textController.text.trim();
-                if (text.isNotEmpty) {
-                  Navigator.of(ctx).pop();
-                  await ref
-                      .read(studentProfileProvider(widget.studentId).notifier)
-                      .addNote(text);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(l10n.noteAddedSuccess),
-                        backgroundColor: theme.colorScheme.primary,
-                      ),
-                    );
-                  }
-                }
-              },
-              child: Text(l10n.save),
-            ),
-          ],
-        );
-      },
+      builder: (ctx) => const _AddStudentNoteDialog(),
     );
+
+    if (!mounted) return;
+
+    if (text != null && text.isNotEmpty) {
+      await ref
+          .read(studentProfileProvider(widget.studentId).notifier)
+          .addNote(text);
+      if (context.mounted) {
+        final theme = Theme.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.noteAddedSuccess),
+            backgroundColor: theme.colorScheme.primary,
+          ),
+        );
+      }
+    }
   }
 
   Widget _buildMetricTile(
@@ -850,17 +823,22 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
             style: TextStyle(color: colorScheme.onSurfaceVariant, fontSize: 13),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: 13,
-              color: colorScheme.onSurface,
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: colorScheme.onSurface,
+              ),
             ),
           ),
         ],
@@ -974,5 +952,64 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant _SliverTabBarDelegate oldDelegate) {
     return oldDelegate.tabBar != tabBar;
+  }
+}
+
+class _AddStudentNoteDialog extends StatefulWidget {
+  const _AddStudentNoteDialog();
+
+  @override
+  State<_AddStudentNoteDialog> createState() => _AddStudentNoteDialogState();
+}
+
+class _AddStudentNoteDialogState extends State<_AddStudentNoteDialog> {
+  late final TextEditingController _textController;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    return AlertDialog(
+      title: Text(l10n.addNoteTitle),
+      content: TextField(
+        controller: _textController,
+        maxLines: 4,
+        autofocus: true,
+        decoration: InputDecoration(
+          hintText: l10n.noteBodyHint,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: theme.colorScheme.primary,
+          ),
+          onPressed: () {
+            final text = _textController.text.trim();
+            if (text.isNotEmpty) {
+              Navigator.of(context).pop(text);
+            }
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
   }
 }
