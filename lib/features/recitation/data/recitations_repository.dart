@@ -89,8 +89,8 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
       return (res as List<dynamic>)
           .map((item) => RecitationModel.fromMap(item as Map<String, dynamic>))
           .toList();
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل استرجاع سجلات التسميع');
@@ -108,7 +108,7 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
 
       if (res == null) return null;
       return RecitationModel.fromMap(res);
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
@@ -136,7 +136,7 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
 
       if (res == null) return null;
       return RecitationModel.fromMap(res);
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
@@ -154,7 +154,7 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
         return (res['last_new_ayah_id'] as num).toInt();
       }
       return null;
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }
@@ -189,8 +189,8 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
           .single();
 
       return RecitationModel.fromMap(res);
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل تسجيل التسميع');
@@ -210,8 +210,8 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
           .single();
 
       return RecitationModel.fromMap(res);
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل تحديث سجل التسميع');
@@ -222,8 +222,8 @@ class SupabaseRecitationsRepository implements RecitationsRepository {
   Future<void> deleteRecitation(String id) async {
     try {
       await _client.from('recitations').delete().eq('id', id);
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل حذف سجل التسميع');

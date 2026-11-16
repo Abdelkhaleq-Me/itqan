@@ -11,6 +11,9 @@ import 'package:itqan/core/export/export_manager.dart';
 import 'package:itqan/core/export/pdf_export_service.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
+import 'package:itqan/features/auth/domain/models/user_role.dart';
+import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
+import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/reports/domain/models/period_summary_model.dart';
 import 'package:itqan/features/reports/presentation/providers/reports_provider.dart';
@@ -26,6 +29,63 @@ class ReportsScreen extends ConsumerStatefulWidget {
 
 class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   bool _showAttendanceMatrix = false;
+  bool _didAutoSelectTeacherClass = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final authState = ref.read(authNotifierProvider);
+      final isTeacher = authState.profile?.role == UserRole.teacher;
+      final assignedClassesAsync = ref.read(teacherAssignedClassesProvider);
+      final filterState = ref.read(reportsFilterProvider);
+      assignedClassesAsync.whenData((classList) {
+        _ensureTeacherValidClassSelection(classList, filterState, isTeacher);
+      });
+    });
+  }
+
+  void _ensureTeacherValidClassSelection(
+    List<ClassModel> assignedClasses,
+    ReportsFilterState filterState,
+    bool isTeacher,
+  ) {
+    if (!isTeacher || assignedClasses.isEmpty) return;
+
+    final currentId = filterState.selectedClassId;
+    final isValidAssigned =
+        currentId != null && assignedClasses.any((c) => c.id == currentId);
+
+    if (assignedClasses.length == 1 && !isValidAssigned) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          ref
+              .read(reportsFilterProvider.notifier)
+              .setClassFilter(assignedClasses.first.id);
+        }
+      });
+    } else if (assignedClasses.length > 1) {
+      if (!_didAutoSelectTeacherClass && currentId == null) {
+        _didAutoSelectTeacherClass = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ref
+                .read(reportsFilterProvider.notifier)
+                .setClassFilter(assignedClasses.first.id);
+          }
+        });
+      } else if (currentId != null && !isValidAssigned) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ref
+                .read(reportsFilterProvider.notifier)
+                .setClassFilter(assignedClasses.first.id);
+          }
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +93,24 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final authState = ref.watch(authNotifierProvider);
+    final isTeacher = authState.profile?.role == UserRole.teacher;
     final filterState = ref.watch(reportsFilterProvider);
-    final filterNotifier = ref.read(reportsFilterProvider.notifier);
-    final classesState = ref.watch(classesNotifierProvider);
+    final classesState = ref.watch(teacherAssignedClassesProvider);
     final summaryAsync = ref.watch(periodSummaryProvider);
+
+    ref.listen<AsyncValue<List<ClassModel>>>(teacherAssignedClassesProvider, (
+      previous,
+      next,
+    ) {
+      next.whenData((classList) {
+        _ensureTeacherValidClassSelection(
+          classList,
+          ref.read(reportsFilterProvider),
+          isTeacher,
+        );
+      });
+    });
 
     final (fromDate, toDate) = filterState.dateBounds;
     final dateRangeStr = DatePeriodHelper.formatDateRange(fromDate, toDate);
@@ -45,19 +119,20 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(
         title: Text(l10n.reportsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.teacherActivityTitle,
-            icon: const Icon(Icons.manage_accounts_rounded),
-            onPressed: () => context.push(AppRoutes.teacherActivityReport),
-          ),
+          if (!isTeacher)
+            IconButton(
+              tooltip: l10n.teacherActivityTitle,
+              icon: const Icon(Icons.manage_accounts_rounded),
+              onPressed: () => context.push(AppRoutes.teacherActivityReport),
+            ),
           PopupMenuButton<String>(
             tooltip: 'تصدير التقرير',
             icon: const Icon(Icons.share_rounded),
             onSelected: (val) async {
               if (val == 'excel') {
-                _exportExcel(summaryAsync.valueOrNull, l10n);
+                await _exportExcel(summaryAsync.valueOrNull, l10n);
               } else if (val == 'pdf') {
-                _exportPdf(summaryAsync.valueOrNull, l10n);
+                await _exportPdf(summaryAsync.valueOrNull, l10n);
               }
             },
             itemBuilder: (context) => [
@@ -98,24 +173,27 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   context: context,
                   label: l10n.tabDay,
                   isSelected: filterState.periodType == ReportPeriodType.day,
-                  onTap: () =>
-                      filterNotifier.setPeriodType(ReportPeriodType.day),
+                  onTap: () => ref
+                      .read(reportsFilterProvider.notifier)
+                      .setPeriodType(ReportPeriodType.day),
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodSegment(
                   context: context,
                   label: l10n.tabWeek,
                   isSelected: filterState.periodType == ReportPeriodType.week,
-                  onTap: () =>
-                      filterNotifier.setPeriodType(ReportPeriodType.week),
+                  onTap: () => ref
+                      .read(reportsFilterProvider.notifier)
+                      .setPeriodType(ReportPeriodType.week),
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodSegment(
                   context: context,
                   label: l10n.tabMonth,
                   isSelected: filterState.periodType == ReportPeriodType.month,
-                  onTap: () =>
-                      filterNotifier.setPeriodType(ReportPeriodType.month),
+                  onTap: () => ref
+                      .read(reportsFilterProvider.notifier)
+                      .setPeriodType(ReportPeriodType.month),
                 ),
                 const Spacer(),
                 // View Switcher (Summary vs Matrix)
@@ -155,15 +233,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 IconButton(
                   icon: const Icon(Icons.chevron_right_rounded),
                   tooltip: 'الفترة السابقة',
-                  onPressed: () => filterNotifier.previousPeriod(),
+                  onPressed: () =>
+                      ref.read(reportsFilterProvider.notifier).previousPeriod(),
                 ),
                 InkWell(
-                  onTap: () => _pickCustomRange(
-                    context,
-                    filterNotifier,
-                    fromDate,
-                    toDate,
-                  ),
+                  onTap: () => _pickCustomRange(context, fromDate, toDate),
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -196,7 +270,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded),
                   tooltip: 'الفترة التالية',
-                  onPressed: () => filterNotifier.nextPeriod(),
+                  onPressed: () =>
+                      ref.read(reportsFilterProvider.notifier).nextPeriod(),
                 ),
               ],
             ),
@@ -209,8 +284,53 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               loading: () => const SizedBox.shrink(),
               error: (_, _) => const SizedBox.shrink(),
               data: (classList) {
+                if (isTeacher && classList.isEmpty) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.absentDarkContainer
+                          : AppColors.absentLight,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          color: isDark
+                              ? const Color(0xFFFF8A80)
+                              : AppColors.absent,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.noAssignedClassesReport,
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: isDark
+                                  ? const Color(0xFFFF8A80)
+                                  : AppColors.absent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                final safeSelectedClassId = (isTeacher && classList.length == 1)
+                    ? classList.first.id
+                    : (classList.any((c) => c.id == filterState.selectedClassId)
+                          ? filterState.selectedClassId
+                          : null);
+
                 return DropdownButtonFormField<String?>(
-                  initialValue: filterState.selectedClassId,
+                  key: ValueKey(safeSelectedClassId),
+                  initialValue: safeSelectedClassId,
                   decoration: InputDecoration(
                     labelText: l10n.filterClass,
                     isDense: true,
@@ -223,10 +343,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ),
                   ),
                   items: [
-                    DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text(l10n.filterAllClasses),
-                    ),
+                    if (!isTeacher)
+                      DropdownMenuItem<String?>(
+                        child: Text(l10n.filterAllClasses),
+                      )
+                    else if (classList.length > 1)
+                      DropdownMenuItem<String?>(
+                        child: Text(l10n.filterAllMyClasses),
+                      ),
                     ...classList.map((c) {
                       return DropdownMenuItem<String?>(
                         value: c.id,
@@ -234,9 +358,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                       );
                     }),
                   ],
-                  onChanged: (val) {
-                    filterNotifier.setClassFilter(val);
-                  },
+                  onChanged: (isTeacher && classList.length == 1)
+                      ? null
+                      : (val) {
+                          ref
+                              .read(reportsFilterProvider.notifier)
+                              .setClassFilter(val);
+                        },
                 );
               },
             ),
@@ -251,6 +379,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     fromDate,
                     toDate,
                     l10n,
+                    isTeacher,
                   )
                 : _buildSummaryContent(
                     context,
@@ -356,7 +485,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     padding: const EdgeInsets.all(24),
                     child: Center(
                       child: Text(
-                        'لا توجد سجلات أداء مسجلة في هذه الفترة',
+                        l10n.emptyPeriodPerformance,
                         style: TextStyle(color: colorScheme.onSurfaceVariant),
                       ),
                     ),
@@ -380,14 +509,18 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  st.fullName,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.onSurface,
+                                Expanded(
+                                  child: Text(
+                                    st.fullName,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.onSurface,
+                                    ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 8,
@@ -403,7 +536,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                     ),
                                   ),
                                   child: Text(
-                                    'معدل: ${st.avgScore}',
+                                    l10n.reportAverageScore(
+                                      st.avgScore.toString(),
+                                    ),
                                     style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
@@ -426,14 +561,21 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'حضور: ${st.presentAttendance}/${st.totalAttendance} (${st.attendanceRate.toStringAsFixed(0)}%)',
+                                  l10n.reportAttendanceRatio(
+                                    st.presentAttendance,
+                                    st.totalAttendance,
+                                    st.attendanceRate.toStringAsFixed(0),
+                                  ),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                                 Text(
-                                  'تسميع: ${st.recitationsCount} (${st.newAyahs} آية جديدة)',
+                                  l10n.reportRecitationsCount(
+                                    st.recitationsCount,
+                                    st.newAyahs,
+                                  ),
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: colorScheme.onSurfaceVariant,
@@ -460,6 +602,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     DateTime fromDate,
     DateTime toDate,
     AppLocalizations l10n,
+    bool isTeacher,
   ) {
     if (filterState.selectedClassId == null) {
       return Center(
@@ -470,10 +613,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             children: [
               const Icon(Icons.school_rounded, size: 48, color: Colors.grey),
               const SizedBox(height: 12),
-              const Text(
-                'يرجى اختيار حلقة من القائمة أعلاه لعرض جدول الحضور',
+              Text(
+                isTeacher
+                    ? l10n.selectClassForMatrixTeacher
+                    : 'يرجى اختيار حلقة من القائمة أعلاه لعرض جدول الحضور',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14),
               ),
             ],
           ),
@@ -597,7 +742,6 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Future<void> _pickCustomRange(
     BuildContext context,
-    ReportsFilterNotifier filterNotifier,
     DateTime fromDate,
     DateTime toDate,
   ) async {
@@ -608,8 +752,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       initialDateRange: DateTimeRange(start: fromDate, end: toDate),
     );
 
-    if (picked != null) {
-      filterNotifier.setCustomRange(picked.start, picked.end);
+    if (picked != null && context.mounted) {
+      ref
+          .read(reportsFilterProvider.notifier)
+          .setCustomRange(picked.start, picked.end);
     }
   }
 

@@ -88,23 +88,21 @@ void main() {
       createdAt: DateTime.now(),
     );
 
-    final class1 = const ClassModel(
+    const class1 = ClassModel(
       id: 'cls-1',
       name: 'حلقة عقبة ابن نافع',
       levelOrder: 1,
       assignedTeacherIds: ['TEACHER-UUID-1'], // Test case insensitivity
-      isActive: true,
     );
 
-    final class2 = const ClassModel(
+    const class2 = ClassModel(
       id: 'cls-2',
       name: 'حلقة خالد بن الوليد',
       levelOrder: 2,
       assignedTeacherIds: ['other-teacher-uuid'],
-      isActive: true,
     );
 
-    final archivedClass = const ClassModel(
+    const archivedClass = ClassModel(
       id: 'cls-3',
       name: 'حلقة معطلة',
       levelOrder: 3,
@@ -165,7 +163,9 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      var initial = await container.read(teacherAssignedClassesProvider.future);
+      final initial = await container.read(
+        teacherAssignedClassesProvider.future,
+      );
       expect(initial.length, 1);
 
       // Admin assigns a second class to the teacher in the database

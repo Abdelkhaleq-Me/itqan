@@ -37,6 +37,42 @@ void main() {
       );
       expect(friDays, 0);
     });
+
+    test(
+      'decrements expected school days when holidays fall on a school day',
+      () {
+        final from = DateTime(2026, 11, 8); // Sunday = 0
+        final to = DateTime(2026, 11, 14); // Saturday = 6
+        // Standard days = 5 (Sun, Mon, Tue, Wed, Thu)
+        // Holiday on Tuesday Nov 10
+        final holidays = {DateTime(2026, 11, 10)};
+
+        final days = calculateExpectedSchoolDays(
+          fromDate: from,
+          toDate: to,
+          schoolDays: [0, 1, 2, 3, 4],
+          holidays: holidays,
+        );
+
+        expect(days, 4);
+      },
+    );
+
+    test('does not decrement when holiday falls on weekend/non-school day', () {
+      final from = DateTime(2026, 11, 8);
+      final to = DateTime(2026, 11, 14);
+      // Holiday on Friday Nov 13 (non-school day)
+      final holidays = {DateTime(2026, 11, 13)};
+
+      final days = calculateExpectedSchoolDays(
+        fromDate: from,
+        toDate: to,
+        schoolDays: [0, 1, 2, 3, 4],
+        holidays: holidays,
+      );
+
+      expect(days, 5);
+    });
   });
 
   group('TeacherActivityModel & Status', () {

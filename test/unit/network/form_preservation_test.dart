@@ -7,6 +7,7 @@ import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
+import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/students/data/students_repository.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
@@ -23,6 +24,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<UserProfile> signIn({
     required String username,
     required String password,
+    UserRole? expectedRole,
   }) => throw UnimplementedError();
 
   @override
@@ -129,8 +131,7 @@ void main() {
       id: 'student-123',
       classId: 'class-1',
       fullName: 'عبد الرحمن بن مسعود',
-      birthDate: DateTime(2014, 5, 1),
-      status: StudentStatus.active,
+      birthDate: DateTime(2014, 5),
       createdAt: DateTime.now(),
     );
 

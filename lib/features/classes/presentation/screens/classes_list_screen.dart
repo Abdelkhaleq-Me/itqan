@@ -6,10 +6,12 @@ import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/app_search_field.dart';
 import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/widgets/empty_state_widget.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/classes/presentation/screens/class_form_dialog.dart';
+import 'package:itqan/features/teachers/presentation/providers/teachers_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class ClassesListScreen extends ConsumerWidget {
@@ -88,7 +90,7 @@ class ClassesListScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        err.toString().replaceAll('Exception: ', ''),
+                        NetworkErrorMapper.toArabicMessage(err, l10n: l10n),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16,
@@ -179,7 +181,6 @@ class _ClassCard extends ConsumerWidget {
     final levelTextColor = isDark ? const Color(0xFF81C784) : AppColors.present;
 
     return AppCard(
-      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -196,7 +197,7 @@ class _ClassCard extends ConsumerWidget {
                   ),
                 ),
                 child: Text(
-                  'المستوى ${classModel.levelOrder}',
+                  l10n.levelOrderText(classModel.levelOrder),
                   style: TextStyle(
                     color: levelTextColor,
                     fontWeight: FontWeight.bold,
@@ -250,7 +251,7 @@ class _ClassCard extends ConsumerWidget {
                   Icons.more_vert_rounded,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                tooltip: 'خيارات',
+                tooltip: l10n.classOptionsTooltip,
                 itemBuilder: (ctx) => [
                   PopupMenuItem(
                     value: 'edit',
@@ -292,7 +293,7 @@ class _ClassCard extends ConsumerWidget {
                 ],
                 onSelected: (val) async {
                   if (val == 'edit') {
-                    ClassFormDialog.show(context, classModel: classModel);
+                    await ClassFormDialog.show(context, classModel: classModel);
                   } else if (val == 'archive') {
                     final confirmed = await showDialog<bool>(
                       context: context,
@@ -325,6 +326,7 @@ class _ClassCard extends ConsumerWidget {
                       await ref
                           .read(classesNotifierProvider.notifier)
                           .toggleClassActive(classModel.id, false);
+                      ref.invalidate(teachersNotifierProvider);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -366,6 +368,7 @@ class _ClassCard extends ConsumerWidget {
                       await ref
                           .read(classesNotifierProvider.notifier)
                           .toggleClassActive(classModel.id, true);
+                      ref.invalidate(teachersNotifierProvider);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(

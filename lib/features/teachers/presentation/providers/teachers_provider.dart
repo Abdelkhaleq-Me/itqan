@@ -78,6 +78,8 @@ class TeachersNotifier extends AsyncNotifier<List<TeacherModel>> {
     final repository = ref.read(teachersRepositoryProvider);
     await repository.toggleTeacherActive(id: id, isActive: isActive);
     await refresh();
+    ref.invalidate(classesNotifierProvider);
+    ref.invalidate(teacherAssignedClassesProvider);
   }
 
   Future<String> resetTeacherPassword({

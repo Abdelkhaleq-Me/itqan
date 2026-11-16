@@ -5,9 +5,11 @@ import { verifyAdminCaller } from '../_shared/auth.ts';
 function generateRandomPassword(length = 10): string {
   const chars =
     'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789!@#$%';
+  const randomBytes = new Uint32Array(length);
+  crypto.getRandomValues(randomBytes);
   let result = '';
   for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+    result += chars[randomBytes[i] % chars.length];
   }
   return result;
 }

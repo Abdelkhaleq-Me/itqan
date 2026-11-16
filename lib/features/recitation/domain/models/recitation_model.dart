@@ -108,7 +108,7 @@ class RecitationModel {
     );
   }
 
-  Map<String, dynamic> toMap({String? actorId}) {
+  Map<String, dynamic> toMap() {
     final dateStr =
         '${sessionDate.year.toString().padLeft(4, '0')}-${sessionDate.month.toString().padLeft(2, '0')}-${sessionDate.day.toString().padLeft(2, '0')}';
 
@@ -153,17 +153,20 @@ class RecitationModel {
           note == other.note;
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      studentId.hashCode ^
-      classId.hashCode ^
-      sessionDate.hashCode ^
-      session.hashCode ^
-      kind.hashCode ^
-      fromAyahId.hashCode ^
-      toAyahId.hashCode ^
-      grade.hashCode ^
-      mistakes.hashCode ^
-      hesitations.hashCode ^
-      note.hashCode;
+  int get hashCode => Object.hash(
+    id,
+    studentId,
+    classId,
+    sessionDate.year,
+    sessionDate.month,
+    sessionDate.day,
+    session,
+    kind,
+    fromAyahId,
+    toAyahId,
+    grade,
+    mistakes,
+    hesitations,
+    note,
+  );
 }

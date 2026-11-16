@@ -4,6 +4,7 @@ import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/brand_logo.dart';
+import 'package:itqan/core/design_system/widgets/maghribi_text.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -43,25 +44,41 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
 
-                    // App Name
-                    Text(
-                      l10n.appName,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.displayLarge.copyWith(
+                    // School Name in Maghrebi Mabsut font (الخط المغربي المبسوط)
+                    // Rendered with subtle stroke for authentic calligraphy nib weight
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: MaghribiText(
+                        text: l10n.welcomeSchoolName,
+                        fontSize: 32,
+                        strokeWidth: 0.9,
                         color: colorScheme.primary,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
 
-                    // Tagline
+                    // Honorific (رحمه الله تعالى) in Maghrebi Mabsut font
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: MaghribiText(
+                        text: l10n.welcomeSchoolHonorific,
+                        fontSize: 20,
+                        strokeWidth: 0.65,
+                        color: isDark
+                            ? const Color(0xFFFFD54F)
+                            : AppColors.goldDark,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    // Quranic Education Subtitle
                     Text(
-                      l10n.welcomeTagline,
+                      l10n.welcomeSchoolSubtitle,
                       textAlign: TextAlign.center,
                       style: AppTypography.titleMedium.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
+                        fontSize: 14,
                       ),
                     ),
 

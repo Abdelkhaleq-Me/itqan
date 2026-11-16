@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:itqan/app/router/app_routes.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
@@ -21,8 +22,8 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
 
-  List<int> _schoolDays = [0, 1, 2, 3, 4];
-  int _weekStart = 0;
+  List<int> _schoolDays = [6, 0, 1, 2, 3];
+  int _weekStart = 6;
   int _editWindowDays = 3;
   int _absenceAlertStreak = 3;
   int _noRecitationAlertDays = 7;
@@ -94,7 +95,10 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
       AppSnackBar.showSuccess(context, message: l10n.settingsSavedSuccess);
     } catch (e) {
       if (!mounted) return;
-      AppSnackBar.showTopError(context, message: e.toString());
+      AppSnackBar.showTopError(
+        context,
+        message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+      );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -104,6 +108,9 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final settingsAsync = ref.watch(schoolSettingsProvider);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -137,11 +144,12 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 // Quick Navigation Hub
-                _buildQuickNavSection(context, l10n),
+                _buildQuickNavSection(context, l10n, isDark, colorScheme),
                 const SizedBox(height: 24),
 
                 // Section 1: School Identity
                 _buildSectionHeader(
+                  context: context,
                   title: 'الهوية الأساسية',
                   icon: Icons.school_rounded,
                 ),
@@ -167,6 +175,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
 
                 // Section 2: School Days & Schedule
                 _buildSectionHeader(
+                  context: context,
                   title: l10n.schoolDaysLabel,
                   icon: Icons.calendar_month_rounded,
                 ),
@@ -185,12 +194,30 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
-                            color: isSelected ? Colors.white : null,
+                            color: isSelected
+                                ? (isDark
+                                      ? colorScheme.onPrimaryContainer
+                                      : Colors.white)
+                                : colorScheme.onSurfaceVariant,
                           ),
                         ),
                         selected: isSelected,
-                        selectedColor: AppTheme.primaryGreen,
-                        checkmarkColor: Colors.white,
+                        selectedColor: isDark
+                            ? colorScheme.primaryContainer
+                            : AppTheme.primaryGreen,
+                        backgroundColor: isDark
+                            ? colorScheme.surfaceContainerHigh
+                            : null,
+                        side: BorderSide(
+                          color: isSelected
+                              ? (isDark
+                                    ? colorScheme.primary
+                                    : Colors.transparent)
+                              : colorScheme.outlineVariant,
+                        ),
+                        checkmarkColor: isDark
+                            ? colorScheme.onPrimaryContainer
+                            : Colors.white,
                         onSelected: (selected) {
                           setState(() {
                             if (selected) {
@@ -210,6 +237,9 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 // Week start dropdown
                 DropdownButtonFormField<int>(
                   initialValue: _weekStart,
+                  dropdownColor: isDark
+                      ? colorScheme.surfaceContainerHigh
+                      : Colors.white,
                   decoration: InputDecoration(
                     labelText: l10n.weekStartLabel,
                     prefixIcon: const Icon(Icons.first_page_rounded),
@@ -219,10 +249,10 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                   ),
                   items: const [
                     DropdownMenuItem(
-                      value: 0,
-                      child: Text('الأحد (الافتراضي)'),
+                      value: 6,
+                      child: Text('السبت (الافتراضي)'),
                     ),
-                    DropdownMenuItem(value: 6, child: Text('السبت')),
+                    DropdownMenuItem(value: 0, child: Text('الأحد')),
                     DropdownMenuItem(value: 1, child: Text('الإثنين')),
                   ],
                   onChanged: (val) {
@@ -233,12 +263,14 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
 
                 // Section 3: Rules & Limits
                 _buildSectionHeader(
+                  context: context,
                   title: 'قواعد التعديل والتنبيهات',
                   icon: Icons.tune_rounded,
                 ),
                 const SizedBox(height: 12),
 
                 _buildStepperCard(
+                  context: context,
                   title: l10n.editWindowDaysLabel,
                   subtitle: 'يُسمح للمعلم بتعديل وحذف سجلاته خلال هذه المدة فقط، بعدها يصبح التعديل للمدير حصراً.',
                   value: _editWindowDays,
@@ -249,6 +281,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 const SizedBox(height: 12),
 
                 _buildStepperCard(
+                  context: context,
                   title: l10n.absenceAlertStreakLabel,
                   subtitle: 'يظهر تنبيه في لوحة المدير عند غياب الطالب لعدد متتابع من الأيام.',
                   value: _absenceAlertStreak,
@@ -259,6 +292,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 const SizedBox(height: 12),
 
                 _buildStepperCard(
+                  context: context,
                   title: l10n.noRecitationAlertDaysLabel,
                   subtitle: 'يظهر تنبيه في لوحة المدير عند مرور هذا العدد من الأيام دون تسميع جديد.',
                   value: _noRecitationAlertDays,
@@ -269,19 +303,36 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 const SizedBox(height: 12),
 
                 Card(
+                  elevation: 0,
+                  color: isDark ? colorScheme.surfaceContainerHigh : null,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
+                    side: isDark
+                        ? BorderSide(color: colorScheme.outlineVariant)
+                        : BorderSide.none,
                   ),
                   child: SwitchListTile(
                     title: Text(
                       l10n.excusedCountsAsAbsentLabel,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'عند التفعيل، تُحسب جلسة «بعذر» ضمن نسب الغياب بدلاً من استثنائها',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     value: _excusedCountsAsAbsent,
-                    activeTrackColor: AppTheme.primaryGreen,
+                    activeTrackColor: isDark
+                        ? colorScheme.primaryContainer
+                        : AppTheme.primaryGreen,
+                    activeThumbColor: isDark
+                        ? colorScheme.primary
+                        : Colors.white,
                     onChanged: (v) =>
                         setState(() => _excusedCountsAsAbsent = v),
                   ),
@@ -294,19 +345,25 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                   child: FilledButton.icon(
                     onPressed: _isSaving ? null : _handleSave,
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.primaryGreen,
-                      foregroundColor: Colors.white,
+                      backgroundColor: isDark
+                          ? colorScheme.primary
+                          : AppTheme.primaryGreen,
+                      foregroundColor: isDark
+                          ? colorScheme.onPrimary
+                          : Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     icon: _isSaving
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: isDark
+                                  ? colorScheme.onPrimary
+                                  : Colors.white,
                             ),
                           )
                         : const Icon(Icons.check_circle_rounded),
@@ -328,48 +385,67 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
     );
   }
 
-  Widget _buildSectionHeader({required String title, required IconData icon}) {
+  Widget _buildSectionHeader({
+    required BuildContext context,
+    required String title,
+    required IconData icon,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final color = isDark
+        ? theme.colorScheme.primary
+        : AppTheme.primaryGreenDark;
     return Row(
       children: [
-        Icon(icon, color: AppTheme.primaryGreenDark, size: 22),
+        Icon(icon, color: color, size: 22),
         const SizedBox(width: 8),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: AppTheme.primaryGreenDark,
+            color: color,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildQuickNavSection(BuildContext context, AppLocalizations l10n) {
+  Widget _buildQuickNavSection(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool isDark,
+    ColorScheme colorScheme,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildNavTile(
+          context: context,
           icon: Icons.beach_access_rounded,
           title: l10n.holidaysTitle,
           subtitle: l10n.holidaysSubtitle,
-          color: Colors.teal.shade700,
+          accentColor: isDark ? const Color(0xFF4DD0E1) : Colors.teal.shade700,
           onTap: () => context.push(AppRoutes.adminSettingsHolidays),
         ),
         const SizedBox(height: 10),
         _buildNavTile(
+          context: context,
           icon: Icons.stars_rounded,
           title: l10n.gradeScaleTitle,
           subtitle: l10n.gradeScaleSubtitle,
-          color: Colors.amber.shade900,
+          accentColor: isDark ? const Color(0xFFFFB74D) : Colors.amber.shade900,
           onTap: () => context.push(AppRoutes.adminSettingsGrades),
         ),
         const SizedBox(height: 10),
         _buildNavTile(
+          context: context,
           icon: Icons.history_edu_rounded,
           title: l10n.auditLogTitle,
           subtitle: l10n.auditLogSubtitle,
-          color: Colors.indigo.shade700,
+          accentColor: isDark
+              ? const Color(0xFF9FA8DA)
+              : Colors.indigo.shade700,
           onTap: () => context.push(AppRoutes.adminAuditLog),
         ),
       ],
@@ -377,45 +453,70 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
   }
 
   Widget _buildNavTile({
+    required BuildContext context,
     required IconData icon,
     required String title,
     required String subtitle,
-    required Color color,
+    required Color accentColor,
     required VoidCallback onTap,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+
     return Card(
       elevation: 0,
-      color: color.withValues(alpha: 0.08),
+      color: isDark
+          ? colorScheme.surfaceContainerHigh
+          : accentColor.withValues(alpha: 0.08),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: color.withValues(alpha: 0.2)),
+        side: BorderSide(
+          color: isDark
+              ? accentColor.withValues(alpha: 0.3)
+              : accentColor.withValues(alpha: 0.2),
+        ),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
-          backgroundColor: color,
+          backgroundColor: isDark
+              ? accentColor.withValues(alpha: 0.18)
+              : accentColor,
           radius: 20,
-          child: Icon(icon, color: Colors.white, size: 20),
+          child: Icon(
+            icon,
+            color: isDark ? accentColor : Colors.white,
+            size: 20,
+          ),
         ),
         title: Text(
           title,
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: color,
+            color: accentColor,
             fontSize: 15,
           ),
         ),
         subtitle: Text(
           subtitle,
-          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+          style: TextStyle(
+            fontSize: 12,
+            color: isDark ? colorScheme.onSurfaceVariant : Colors.grey.shade700,
+          ),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+        trailing: Icon(
+          Icons.arrow_forward_ios_rounded,
+          size: 16,
+          color: colorScheme.onSurfaceVariant,
+        ),
         onTap: onTap,
       ),
     );
   }
 
   Widget _buildStepperCard({
+    required BuildContext context,
     required String title,
     required String subtitle,
     required int value,
@@ -423,8 +524,19 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
     required int max,
     required ValueChanged<int> onChanged,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 0,
+      color: isDark ? colorScheme.surfaceContainerHigh : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: isDark
+            ? BorderSide(color: colorScheme.outlineVariant)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
@@ -435,15 +547,19 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -451,25 +567,34 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
             const SizedBox(width: 12),
             Container(
               decoration: BoxDecoration(
-                border: Border.all(color: Colors.grey.shade300),
+                color: isDark ? colorScheme.surfaceContainer : null,
+                border: Border.all(
+                  color: isDark
+                      ? colorScheme.outlineVariant
+                      : Colors.grey.shade300,
+                ),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
                 children: [
                   IconButton(
                     icon: const Icon(Icons.remove),
+                    color: colorScheme.onSurface,
                     onPressed: value > min ? () => onChanged(value - 1) : null,
                   ),
                   Text(
                     value.toString(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
-                      color: AppTheme.primaryGreenDark,
+                      color: isDark
+                          ? colorScheme.primary
+                          : AppTheme.primaryGreenDark,
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.add),
+                    color: colorScheme.onSurface,
                     onPressed: value < max ? () => onChanged(value + 1) : null,
                   ),
                 ],

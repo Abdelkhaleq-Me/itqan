@@ -116,6 +116,22 @@ abstract final class AppTouchTargets {
 /// Typography scale with comfortable Arabic line-heights (>= 1.5 for body)
 abstract final class AppTypography {
   static const String fontFamily = 'Tajawal';
+  static const String fontFamilyMaghribi = 'BouazziMaghribi';
+
+  /// Maghrebi Mabsut calligraphy style (الخط المغربي المبسوط)
+  static const TextStyle maghribiDisplay = TextStyle(
+    fontFamily: fontFamilyMaghribi,
+    fontSize: 28.0,
+    fontWeight: FontWeight.normal,
+    height: 1.45,
+  );
+
+  static const TextStyle maghribiTitle = TextStyle(
+    fontFamily: fontFamilyMaghribi,
+    fontSize: 22.0,
+    fontWeight: FontWeight.normal,
+    height: 1.45,
+  );
 
   static const TextStyle displayLarge = TextStyle(
     fontFamily: fontFamily,

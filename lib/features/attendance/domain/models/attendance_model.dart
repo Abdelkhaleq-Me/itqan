@@ -91,7 +91,7 @@ class AttendanceModel {
     );
   }
 
-  Map<String, dynamic> toMap({String? actorId}) {
+  Map<String, dynamic> toMap() {
     final dateStr =
         '${sessionDate.year.toString().padLeft(4, '0')}-${sessionDate.month.toString().padLeft(2, '0')}-${sessionDate.day.toString().padLeft(2, '0')}';
 
@@ -126,12 +126,15 @@ class AttendanceModel {
           note == other.note;
 
   @override
-  int get hashCode =>
-      id.hashCode ^
-      studentId.hashCode ^
-      classId.hashCode ^
-      sessionDate.hashCode ^
-      session.hashCode ^
-      status.hashCode ^
-      note.hashCode;
+  int get hashCode => Object.hash(
+    id,
+    studentId,
+    classId,
+    sessionDate.year,
+    sessionDate.month,
+    sessionDate.day,
+    session,
+    status,
+    note,
+  );
 }

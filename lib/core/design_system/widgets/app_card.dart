@@ -64,7 +64,6 @@ class _AppCardState extends State<AppCard> {
         borderRadius: effectiveRadius,
         border: Border.all(
           color: widget.borderColor ?? theme.colorScheme.outline,
-          width: 1.0,
         ),
       ),
       child: Material(

@@ -12,6 +12,7 @@ import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/design_system/widgets/section_header.dart';
 import 'package:itqan/core/design_system/widgets/stat_tile.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
@@ -65,6 +66,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
   Future<void> _refresh() async {
     await ref.read(teacherAssignedClassesProvider.notifier).refresh();
+    if (!mounted) return;
     final updatedClasses = ref.read(teacherAssignedClassesProvider).value ?? [];
     if (updatedClasses.isNotEmpty) {
       if (_selectedClassId == null ||
@@ -164,13 +166,11 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                       // Welcome & Date Banner
                       AppCard(
                         onTap: () => context.push(AppRoutes.profile),
-                        padding: const EdgeInsets.all(16),
                         child: Row(
                           children: [
                             Avatar(
                               name: profile?.fullName ?? l10n.roleTeacher,
                               imageUrl: profile?.avatarUrl,
-                              radius: 24,
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -188,7 +188,9 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    dateFormat.format(DateTime.now()),
+                                    dateFormat.format(
+                                      DatePeriodHelper.schoolToday(),
+                                    ),
                                     style: AppTypography.bodySmall.copyWith(
                                       color: colorScheme.onSurfaceVariant,
                                     ),
@@ -447,7 +449,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   ? '${AppRoutes.attendance}?classId=$classId'
                                   : AppRoutes.attendance,
                             );
-                            _refresh();
+                            await _refresh();
                           },
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
@@ -635,11 +637,13 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                 const SliverToBoxAdapter(child: SizedBox.shrink())
               else if (todayState.isLoading)
                 const SliverFillRemaining(
+                  hasScrollBody: false,
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (todayState.errorMessage != null &&
                   todayState.items.isEmpty)
                 SliverFillRemaining(
+                  hasScrollBody: false,
                   child: ErrorState(
                     message: todayState.errorMessage ?? l10n.errorUnknown,
                     onRetry: _refresh,
@@ -647,6 +651,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                 )
               else if (todayState.items.isEmpty)
                 SliverFillRemaining(
+                  hasScrollBody: false,
                   child: EmptyState(
                     title: l10n.noStudentsInClass,
                     icon: Icons.people_outline_rounded,
@@ -672,7 +677,11 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                             recitation!.fromAyahId,
                             recitation.toAyahId,
                           );
-                        } catch (_) {}
+                        } catch (e) {
+                          debugPrint(
+                            'TeacherTodayScreen formatAyahRange error: $e',
+                          );
+                        }
                       }
 
                       return Padding(
@@ -721,45 +730,77 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                     ),
                                     const SizedBox(height: 2),
                                     if (hasRecited) ...[
-                                      Row(
-                                        children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 8,
-                                              vertical: 2,
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 4,
+                                        children: item.recitations.map((r) {
+                                          return InkWell(
+                                            borderRadius: BorderRadius.circular(
+                                              6,
                                             ),
-                                            decoration: BoxDecoration(
-                                              color: recitation!
-                                                  .grade
-                                                  .backgroundColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                            ),
-                                            child: Text(
-                                              '${recitation.grade.labelAr} (${recitation.grade.score} د)',
-                                              style: TextStyle(
-                                                color: recitation.grade.color,
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.bold,
+                                            onTap: () async {
+                                              final classId =
+                                                  _selectedClassId ??
+                                                  student.classId ??
+                                                  '';
+                                              final res = await context.push(
+                                                '/recitations/edit/${r.id}?studentId=${student.id}&classId=$classId&studentName=${Uri.encodeComponent(student.fullName)}',
+                                              );
+                                              if (res == true && mounted) {
+                                                await _refresh();
+                                              }
+                                            },
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 3,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: r.grade.backgroundColor,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                border: Border.all(
+                                                  color: r.grade.color
+                                                      .withValues(alpha: 0.35),
+                                                ),
                                               ),
-                                            ),
-                                          ),
-                                          if (rangeText.isNotEmpty) ...[
-                                            const SizedBox(width: 6),
-                                            Expanded(
-                                              child: Text(
-                                                rangeText,
-                                                style: AppTypography.bodySmall
-                                                    .copyWith(
-                                                      color: colorScheme
-                                                          .onSurfaceVariant,
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    '${r.kind.labelAr} • ${r.grade.labelAr}',
+                                                    style: TextStyle(
+                                                      color: r.grade.color,
+                                                      fontSize: 11,
+                                                      fontWeight:
+                                                          FontWeight.bold,
                                                     ),
-                                                overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                  const SizedBox(width: 3),
+                                                  Icon(
+                                                    Icons.edit_outlined,
+                                                    size: 11,
+                                                    color: r.grade.color,
+                                                  ),
+                                                ],
                                               ),
                                             ),
-                                          ],
-                                        ],
+                                          );
+                                        }).toList(),
                                       ),
+                                      if (rangeText.isNotEmpty) ...[
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          rangeText,
+                                          style: AppTypography.bodySmall
+                                              .copyWith(
+                                                color: colorScheme
+                                                    .onSurfaceVariant,
+                                              ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
                                     ] else ...[
                                       Text(
                                         l10n.notRecitedToday,
@@ -774,7 +815,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
 
                               const SizedBox(width: 8),
 
-                              // Action: Recite or Edit Button (Touch target >= 48dp)
+                              // Action: Recite or Add Additional / Edit Buttons (Touch target >= 48dp)
                               if (!hasRecited)
                                 FilledButton.icon(
                                   style: FilledButton.styleFrom(
@@ -797,7 +838,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                       '${AppRoutes.recitationNew}?studentId=${student.id}&classId=$classId&studentName=${Uri.encodeComponent(student.fullName)}',
                                     );
                                     if (res == true) {
-                                      _refresh();
+                                      await _refresh();
                                     }
                                   },
                                   icon: const Icon(
@@ -812,25 +853,63 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   ),
                                 )
                               else
-                                IconButton(
-                                  tooltip: l10n.editRecitationTitle,
-                                  iconSize: 24,
-                                  icon: Icon(
-                                    Icons.edit_note_rounded,
-                                    color: colorScheme.primary,
-                                  ),
-                                  onPressed: () async {
-                                    final classId =
-                                        _selectedClassId ??
-                                        student.classId ??
-                                        '';
-                                    final res = await context.push(
-                                      '/recitations/edit/${recitation!.id}?studentId=${student.id}&classId=$classId&studentName=${Uri.encodeComponent(student.fullName)}',
-                                    );
-                                    if (res == true) {
-                                      _refresh();
-                                    }
-                                  },
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: 'تسجيل تسميع إضافي (مراجعة)',
+                                      style: IconButton.styleFrom(
+                                        minimumSize: const Size(
+                                          AppTouchTargets.minTarget,
+                                          AppTouchTargets.minTarget,
+                                        ),
+                                        foregroundColor: colorScheme.primary,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.add_circle_outline_rounded,
+                                        size: 22,
+                                      ),
+                                      onPressed: () async {
+                                        final classId =
+                                            _selectedClassId ??
+                                            student.classId ??
+                                            '';
+                                        final res = await context.push(
+                                          '${AppRoutes.recitationNew}?studentId=${student.id}&classId=$classId&studentName=${Uri.encodeComponent(student.fullName)}',
+                                        );
+                                        if (res == true) {
+                                          await _refresh();
+                                        }
+                                      },
+                                    ),
+                                    IconButton(
+                                      tooltip: l10n.editRecitationTitle,
+                                      style: IconButton.styleFrom(
+                                        minimumSize: const Size(
+                                          AppTouchTargets.minTarget,
+                                          AppTouchTargets.minTarget,
+                                        ),
+                                        foregroundColor:
+                                            colorScheme.onSurfaceVariant,
+                                      ),
+                                      icon: const Icon(
+                                        Icons.edit_note_rounded,
+                                        size: 24,
+                                      ),
+                                      onPressed: () async {
+                                        final classId =
+                                            _selectedClassId ??
+                                            student.classId ??
+                                            '';
+                                        final res = await context.push(
+                                          '/recitations/edit/${recitation!.id}?studentId=${student.id}&classId=$classId&studentName=${Uri.encodeComponent(student.fullName)}',
+                                        );
+                                        if (res == true) {
+                                          await _refresh();
+                                        }
+                                      },
+                                    ),
+                                  ],
                                 ),
                             ],
                           ),
@@ -858,7 +937,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                   assignedClass: selectedClass,
                 );
                 if (res == true) {
-                  _refresh();
+                  await _refresh();
                 }
               },
               backgroundColor: colorScheme.primary,

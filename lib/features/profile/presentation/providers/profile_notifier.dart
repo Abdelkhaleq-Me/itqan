@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/profile/data/profile_repository.dart';
 
@@ -44,7 +45,6 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
 
   Future<bool> saveProfile({
     required String fullName,
-    required String username,
     String? phone,
     String? bio,
     String? whatsapp,
@@ -61,7 +61,6 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       final updated = await _repository.updateProfile(
         id: currentProfile.id,
         fullName: fullName,
-        username: username,
         phone: phone,
         bio: bio,
         whatsapp: whatsapp,
@@ -75,7 +74,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: NetworkErrorMapper.toArabicMessage(e),
       );
       return false;
     }
@@ -103,7 +102,9 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       final updated = await _repository.updateProfile(
         id: currentProfile.id,
         fullName: currentProfile.fullName,
-        username: currentProfile.username,
+        phone: currentProfile.phone,
+        bio: currentProfile.bio,
+        whatsapp: currentProfile.whatsapp,
         avatarUrl: avatarUrl,
       );
       _ref.read(authNotifierProvider.notifier).updateCurrentProfile(updated);
@@ -115,7 +116,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     } catch (e) {
       state = state.copyWith(
         isUploadingAvatar: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: NetworkErrorMapper.toArabicMessage(e),
       );
       return null;
     }
@@ -129,6 +130,14 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     );
     try {
       await _repository.changePassword(newPassword: newPassword);
+      final currentProfile = _ref.read(authNotifierProvider).profile;
+      if (currentProfile != null && currentProfile.mustChangePassword) {
+        _ref
+            .read(authNotifierProvider.notifier)
+            .updateCurrentProfile(
+              currentProfile.copyWith(mustChangePassword: false),
+            );
+      }
       state = state.copyWith(
         isLoading: false,
         successMessage: 'تم تغيير كلمة السر بنجاح',
@@ -137,7 +146,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString().replaceAll('Exception: ', ''),
+        errorMessage: NetworkErrorMapper.toArabicMessage(e),
       );
       return false;
     }

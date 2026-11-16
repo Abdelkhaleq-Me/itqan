@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,16 +13,22 @@ import 'package:itqan/core/design_system/widgets/app_text_field.dart';
 import 'package:itqan/core/design_system/widgets/app_top_bar.dart';
 import 'package:itqan/core/design_system/widgets/avatar.dart';
 import 'package:itqan/core/design_system/widgets/section_header.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/profile/presentation/providers/profile_notifier.dart';
+import 'package:itqan/features/profile/presentation/screens/image_crop_screen.dart';
 import 'package:itqan/features/profile/presentation/widgets/change_password_dialog.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
-  const ProfileScreen({super.key});
+  final ImagePicker? imagePicker;
+  final Future<Uint8List?> Function(BuildContext context, Uint8List imageBytes)?
+  imageCropper;
+
+  const ProfileScreen({super.key, this.imagePicker, this.imageCropper});
 
   @override
   ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
@@ -34,12 +42,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late final TextEditingController _whatsappController;
   late final TextEditingController _bioController;
 
-  final ImagePicker _imagePicker = ImagePicker();
+  late final ImagePicker _imagePicker;
   bool _isInit = false;
 
   @override
   void initState() {
     super.initState();
+    _imagePicker = widget.imagePicker ?? ImagePicker();
     _fullNameController = TextEditingController();
     _usernameController = TextEditingController();
     _phoneController = TextEditingController();
@@ -78,19 +87,36 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     try {
       final pickedFile = await _imagePicker.pickImage(
         source: source,
-        maxWidth: 512,
-        maxHeight: 512,
-        imageQuality: 85,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 95,
       );
 
-      if (pickedFile == null) return;
+      if (pickedFile == null || !mounted) return;
 
-      final bytes = await pickedFile.readAsBytes();
-      final ext = pickedFile.name.split('.').last;
+      final rawBytes = await pickedFile.readAsBytes();
+      if (!mounted) return;
+
+      final Uint8List? croppedBytes;
+      if (widget.imageCropper != null) {
+        croppedBytes = await widget.imageCropper!(context, rawBytes);
+      } else {
+        croppedBytes = await Navigator.of(context).push<Uint8List>(
+          MaterialPageRoute(
+            builder: (_) => ImageCropScreen(imageBytes: rawBytes),
+          ),
+        );
+      }
+
+      if (croppedBytes == null || !mounted) return;
+
+      final ext =
+          _detectImageExtension(croppedBytes) ??
+          pickedFile.name.split('.').last;
 
       final res = await ref
           .read(profileNotifierProvider.notifier)
-          .uploadAvatar(bytes: bytes, fileExtension: ext);
+          .uploadAvatar(bytes: croppedBytes, fileExtension: ext);
 
       if (mounted) {
         if (res != null) {
@@ -107,10 +133,38 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (mounted) {
         AppSnackBar.showTopError(
           context,
-          message: e.toString().replaceAll('Exception: ', ''),
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
         );
       }
     }
+  }
+
+  String? _detectImageExtension(Uint8List bytes) {
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xFF &&
+        bytes[1] == 0xD8 &&
+        bytes[2] == 0xFF) {
+      return 'jpg';
+    }
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4E &&
+        bytes[3] == 0x47) {
+      return 'png';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'webp';
+    }
+    return null;
   }
 
   void _showAvatarSourceSheet() {
@@ -166,7 +220,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         .read(profileNotifierProvider.notifier)
         .saveProfile(
           fullName: _fullNameController.text,
-          username: _usernameController.text,
           phone: _phoneController.text,
           whatsapp: _whatsappController.text,
           bio: _bioController.text,
@@ -239,6 +292,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                               name: profile.fullName,
                               imageUrl: profile.avatarUrl,
                               radius: 48,
+                              onTap: profileState.isUploadingAvatar
+                                  ? null
+                                  : _showAvatarSourceSheet,
                             ),
                             Positioned(
                               bottom: 0,
@@ -364,7 +420,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
                 // Theme Mode Selection Card
                 AppCard(
-                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -389,21 +444,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       const SizedBox(height: 12),
                       SegmentedButton<ThemeMode>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(
                             value: ThemeMode.system,
-                            icon: Icon(Icons.brightness_auto_rounded),
-                            label: Text('تلقائي'),
+                            icon: const Icon(Icons.brightness_auto_rounded),
+                            label: Text(l10n.themeModeAutoShort),
                           ),
                           ButtonSegment(
                             value: ThemeMode.light,
-                            icon: Icon(Icons.wb_sunny_rounded),
-                            label: Text('فاتح'),
+                            icon: const Icon(Icons.wb_sunny_rounded),
+                            label: Text(l10n.themeModeLightShort),
                           ),
                           ButtonSegment(
                             value: ThemeMode.dark,
-                            icon: Icon(Icons.nights_stay_rounded),
-                            label: Text('داكن'),
+                            icon: const Icon(Icons.nights_stay_rounded),
+                            label: Text(l10n.themeModeDarkShort),
                           ),
                         ],
                         selected: {currentThemeMode},
@@ -424,7 +479,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 8),
 
                 AppCard(
-                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
                       AppTextField(
@@ -446,17 +500,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         controller: _usernameController,
                         labelText: l10n.usernameLabel,
                         prefixIcon: const Icon(Icons.alternate_email_rounded),
-                        validator: (val) {
-                          if (val == null || val.trim().isEmpty) {
-                            return l10n.errorRequiredField;
-                          }
-                          final clean = val.trim();
-                          if (!RegExp(r'^[a-zA-Z0-9_]{3,30}$')
-                              .hasMatch(clean)) {
-                            return l10n.errorInvalidUsernameFormat;
-                          }
-                          return null;
-                        },
+                        enabled: false,
+                        helperText: 'اسم المستخدم هو معرّف تسجيل الدخول ولا يمكن تعديله',
                       ),
                       const SizedBox(height: 14),
                       AppTextField(
@@ -494,11 +539,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 const SizedBox(height: 8),
 
                 AppCard(
-                  padding: const EdgeInsets.all(16),
                   child: AppButton.outlined(
                     label: l10n.changePasswordTitle,
                     icon: const Icon(Icons.lock_reset_rounded),
-                    isFullWidth: true,
                     onPressed: () => ChangePasswordDialog.show(context),
                   ),
                 ),
@@ -509,7 +552,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 AppButton.filled(
                   label: l10n.saveProfileChangesButton,
                   icon: const Icon(Icons.save_rounded),
-                  isFullWidth: true,
                   isLoading: profileState.isLoading,
                   onPressed: profileState.isLoading ? null : _saveChanges,
                 ),

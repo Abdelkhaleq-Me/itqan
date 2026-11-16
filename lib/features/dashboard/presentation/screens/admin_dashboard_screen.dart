@@ -34,6 +34,11 @@ class AdminDashboardScreen extends ConsumerWidget {
         title: Text(l10n.adminDashboardTitle),
         actions: [
           IconButton(
+            tooltip: l10n.schoolSettingsTitle,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push(AppRoutes.adminSettings),
+          ),
+          IconButton(
             tooltip: l10n.profileTitle,
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => context.push(AppRoutes.profile),
@@ -72,7 +77,6 @@ class AdminDashboardScreen extends ConsumerWidget {
                 // User Profile Banner
                 AppCard(
                   onTap: () => context.push(AppRoutes.profile),
-                  padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
                       Avatar(
@@ -278,7 +282,6 @@ class AdminDashboardScreen extends ConsumerWidget {
                         if (alerts.isEmpty &&
                             m.classesWithoutAttendance.isEmpty)
                           AppCard(
-                            padding: const EdgeInsets.all(16),
                             child: Row(
                               children: [
                                 Icon(
@@ -475,7 +478,7 @@ class AdminDashboardScreen extends ConsumerWidget {
 
                 // Management Hub Section
                 SectionHeader(
-                  title: 'الإدارة المدرسية',
+                  title: l10n.schoolManagementTitle,
                   padding: const EdgeInsets.only(bottom: 12),
                 ),
 
@@ -483,7 +486,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.assessment_rounded,
                   title: l10n.reportsTitle,
-                  subtitle: 'تقارير يومية، أسبوعية وشهرية، مصفوفة الحضور وتصدير PDF/Excel',
+                  subtitle: l10n.schoolManagementSubtitleReports,
                   color: isDark
                       ? const Color(0xFFB39DDB)
                       : Colors.deepPurple.shade700,
@@ -494,7 +497,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.school_rounded,
                   title: l10n.classesManagement,
-                  subtitle: 'إدارة الحلقات والطبقات، الترتيب ونطاقات الحفظ',
+                  subtitle: l10n.schoolManagementSubtitleClasses,
                   color: isDark ? const Color(0xFF81C784) : AppColors.primary,
                   onTap: () => context.push(AppRoutes.adminClasses),
                 ),
@@ -503,7 +506,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.person_pin_rounded,
                   title: l10n.teachersManagement,
-                  subtitle: 'إدارة حسابات المعلمين، كلمات السر، وتعيين الطبقات',
+                  subtitle: l10n.schoolManagementSubtitleTeachers,
                   color: isDark
                       ? const Color(0xFF4DB6AC)
                       : Colors.teal.shade700,
@@ -542,6 +545,18 @@ class AdminDashboardScreen extends ConsumerWidget {
                       ? const Color(0xFFB0BEC5)
                       : Colors.blueGrey.shade800,
                   onTap: () => context.push(AppRoutes.attendance),
+                ),
+                const SizedBox(height: 12),
+
+                _AdminNavCard(
+                  icon: Icons.settings_rounded,
+                  title: l10n.schoolSettingsTitle,
+                  subtitle:
+                      'إعدادات المدرسة، أيام العطل، سلّم التقييم، وسجل التدقيق',
+                  color: isDark
+                      ? const Color(0xFFCE93D8)
+                      : Colors.purple.shade700,
+                  onTap: () => context.push(AppRoutes.adminSettings),
                 ),
               ],
             ),
@@ -754,15 +769,18 @@ class AdminDashboardScreen extends ConsumerWidget {
             children: [
               Icon(icon, color: accentColor, size: 18),
               const SizedBox(width: 8),
-              Text(
-                alert.title,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 13,
-                  color: accentColor,
+              Expanded(
+                child: Text(
+                  alert.title,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: accentColor,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 alert.className,
                 style: TextStyle(
@@ -791,8 +809,10 @@ class AdminDashboardScreen extends ConsumerWidget {
                     horizontal: 10,
                     vertical: 4,
                   ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  minimumSize: const Size(
+                    AppTouchTargets.minTarget,
+                    AppTouchTargets.minTarget,
+                  ),
                 ),
                 onPressed: () {
                   context.push('/students/${alert.studentId}');
@@ -811,8 +831,10 @@ class AdminDashboardScreen extends ConsumerWidget {
                       horizontal: 10,
                       vertical: 4,
                     ),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: const Size(
+                      AppTouchTargets.minTarget,
+                      AppTouchTargets.minTarget,
+                    ),
                   ),
                   onPressed: () async {
                     final changed = await showDialog<bool>(
@@ -823,8 +845,9 @@ class AdminDashboardScreen extends ConsumerWidget {
                         currentClassId: alert.classId,
                       ),
                     );
+                    if (!context.mounted) return;
                     if (changed == true) {
-                      ref.read(adminDashboardProvider.notifier).refresh();
+                      await ref.read(adminDashboardProvider.notifier).refresh();
                     }
                   },
                   child: Text(
@@ -925,7 +948,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  minimumSize: const Size(64, 38),
+                  minimumSize: const Size(64, AppTouchTargets.minTarget),
                 ),
                 child: Text(
                   l10n.reviewRequestsButton,
@@ -965,7 +988,6 @@ class _AdminNavCard extends StatelessWidget {
 
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Row(
         children: [
           CircleAvatar(

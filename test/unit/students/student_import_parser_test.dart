@@ -112,5 +112,20 @@ full_name,birth_date,guardian_name,guardian_phone,class_name
       expect(dbMap['class_id'], 'class-uuid-2');
       expect(dbMap['status'], 'active');
     });
+
+    test('does not confuse guardian name or student id headers with student full name', () {
+      const csv = '''
+رقم الطالب,اسم الطالب,حالة الطالب,اسم ولي الأمر,هاتف ولي الأمر
+101,سعد بن معاذ,نشط,معاذ بن النعمان,0555443322
+''';
+
+      final rows = StudentImportParser.parseCsvString(csv, classMap);
+
+      expect(rows.length, 1);
+      expect(rows[0].fullName, 'سعد بن معاذ');
+      expect(rows[0].guardianName, 'معاذ بن النعمان');
+      expect(rows[0].guardianPhone, '0555443322');
+      expect(rows[0].isValid, true);
+    });
   });
 }

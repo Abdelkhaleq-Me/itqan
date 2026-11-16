@@ -20,11 +20,8 @@ class AuthState {
   factory AuthState.initial() =>
       const AuthState(status: AuthStatus.initial, isLoading: true);
 
-  factory AuthState.unauthenticated({String? errorMessage}) => AuthState(
-    status: AuthStatus.unauthenticated,
-    errorMessage: errorMessage,
-    isLoading: false,
-  );
+  factory AuthState.unauthenticated({String? errorMessage}) =>
+      AuthState(status: AuthStatus.unauthenticated, errorMessage: errorMessage);
 
   factory AuthState.authenticated(
     UserProfile profile, {

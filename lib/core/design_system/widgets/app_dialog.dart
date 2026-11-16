@@ -124,7 +124,6 @@ class AppDialog extends StatelessWidget {
           [
             if (cancelLabel != null || onCancel != null)
               AppButton.text(
-                isFullWidth: false,
                 label: cancelLabel ?? 'إلغاء',
                 onPressed: () {
                   if (onCancel != null) {

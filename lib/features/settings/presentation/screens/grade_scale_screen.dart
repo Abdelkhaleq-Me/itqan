@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
@@ -20,88 +21,12 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
     GradeScaleModel grade,
     AppLocalizations l10n,
   ) async {
-    final formKey = GlobalKey<FormState>();
-    final scoreController = TextEditingController(text: grade.score.toString());
-    bool isPassing = grade.isPassing;
-
     final updated = await showDialog<GradeScaleModel>(
       context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (dialogCtx, setDialogState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              title: Row(
-                children: [
-                  const Icon(Icons.stars_rounded, color: Colors.amber),
-                  const SizedBox(width: 8),
-                  Text('تعديل مستوى: ${grade.labelAr}'),
-                ],
-              ),
-              content: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextFormField(
-                      controller: scoreController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: l10n.minScoreLabel,
-                        hintText: '0 - 100',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'يرجى إدخال الدرجة';
-                        }
-                        final num = int.tryParse(val.trim());
-                        if (num == null || num < 0 || num > 100) {
-                          return 'الدرجة يجب أن تكون بين 0 و 100';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.isPassingLabel),
-                      value: isPassing,
-                      activeTrackColor: AppTheme.primaryGreen,
-                      onChanged: (v) => setDialogState(() => isPassing = v),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(null),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryGreen,
-                  ),
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      final score = int.parse(scoreController.text.trim());
-                      Navigator.of(
-                        ctx,
-                      ).pop(grade.copyWith(score: score, isPassing: isPassing));
-                    }
-                  },
-                  child: Text(l10n.save),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (ctx) => _EditGradeDialog(grade: grade),
     );
+
+    if (!mounted) return;
 
     if (updated != null) {
       try {
@@ -114,7 +39,10 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
         }
       } catch (e) {
         if (context.mounted) {
-          AppSnackBar.showTopError(context, message: e.toString());
+          AppSnackBar.showTopError(
+            context,
+            message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+          );
         }
       }
     }
@@ -143,6 +71,10 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
           onRetry: () => ref.read(gradeScaleProvider.notifier).refresh(),
         ),
         data: (grades) {
+          final theme = Theme.of(context);
+          final isDark = theme.brightness == Brightness.dark;
+          final colorScheme = theme.colorScheme;
+
           return ListView.separated(
             padding: const EdgeInsets.all(16),
             itemCount: grades.length,
@@ -151,15 +83,44 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
               final g = grades[idx];
               final isPassing = g.isPassing;
 
+              final scoreBgColor = isPassing
+                  ? (isDark
+                        ? colorScheme.primaryContainer
+                        : AppTheme.primaryGreen.withValues(alpha: 0.1))
+                  : (isDark
+                        ? colorScheme.errorContainer
+                        : Colors.red.withValues(alpha: 0.1));
+
+              final scoreTextColor = isPassing
+                  ? (isDark ? colorScheme.primary : AppTheme.primaryGreenDark)
+                  : (isDark ? colorScheme.error : Colors.red.shade700);
+
+              final cardBorderColor = isPassing
+                  ? (isDark
+                        ? colorScheme.primary.withValues(alpha: 0.35)
+                        : AppTheme.primaryGreen.withValues(alpha: 0.3))
+                  : (isDark
+                        ? colorScheme.error.withValues(alpha: 0.35)
+                        : Colors.red.withValues(alpha: 0.3));
+
+              final badgeBgColor = isPassing
+                  ? (isDark
+                        ? colorScheme.primaryContainer.withValues(alpha: 0.8)
+                        : AppTheme.primaryGreen.withValues(alpha: 0.15))
+                  : (isDark
+                        ? colorScheme.errorContainer.withValues(alpha: 0.8)
+                        : Colors.red.withValues(alpha: 0.15));
+
+              final badgeTextColor = isPassing
+                  ? (isDark ? colorScheme.primary : AppTheme.primaryGreenDark)
+                  : (isDark ? colorScheme.error : Colors.red.shade700);
+
               return Card(
                 elevation: 0,
+                color: isDark ? colorScheme.surfaceContainerHigh : null,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(
-                    color: isPassing
-                        ? AppTheme.primaryGreen.withValues(alpha: 0.3)
-                        : Colors.red.withValues(alpha: 0.3),
-                  ),
+                  side: BorderSide(color: cardBorderColor),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -170,17 +131,13 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        backgroundColor: isPassing
-                            ? AppTheme.primaryGreen.withValues(alpha: 0.1)
-                            : Colors.red.withValues(alpha: 0.1),
+                        backgroundColor: scoreBgColor,
                         child: Text(
                           g.score.toString(),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
-                            color: isPassing
-                                ? AppTheme.primaryGreenDark
-                                : Colors.red.shade700,
+                            color: scoreTextColor,
                           ),
                         ),
                       ),
@@ -193,9 +150,10 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                               children: [
                                 Text(
                                   g.labelAr,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -205,11 +163,14 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: isPassing
-                                        ? AppTheme.primaryGreen.withValues(
-                                            alpha: 0.15,
-                                          )
-                                        : Colors.red.withValues(alpha: 0.15),
+                                    color: badgeBgColor,
+                                    border: Border.all(
+                                      color: isDark
+                                          ? badgeTextColor.withValues(
+                                              alpha: 0.4,
+                                            )
+                                          : Colors.transparent,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -217,9 +178,7 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: isPassing
-                                          ? AppTheme.primaryGreenDark
-                                          : Colors.red.shade700,
+                                      color: badgeTextColor,
                                     ),
                                   ),
                                 ),
@@ -230,7 +189,7 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                               'الرمز التقني: ${g.code} · الترتيب: ${g.sortOrder}',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade600,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -238,6 +197,7 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.edit_rounded),
+                        color: colorScheme.onSurfaceVariant,
                         tooltip: 'تعديل',
                         onPressed: () => _editGradeLevel(context, g, l10n),
                       ),
@@ -249,6 +209,125 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _EditGradeDialog extends StatefulWidget {
+  final GradeScaleModel grade;
+
+  const _EditGradeDialog({required this.grade});
+
+  @override
+  State<_EditGradeDialog> createState() => _EditGradeDialogState();
+}
+
+class _EditGradeDialogState extends State<_EditGradeDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _scoreController;
+  late bool _isPassing;
+
+  @override
+  void initState() {
+    super.initState();
+    _scoreController = TextEditingController(
+      text: widget.grade.score.toString(),
+    );
+    _isPassing = widget.grade.isPassing;
+  }
+
+  @override
+  void dispose() {
+    _scoreController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+
+    return AlertDialog(
+      backgroundColor: isDark ? colorScheme.surfaceContainerHigh : null,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Row(
+        children: [
+          const Icon(Icons.stars_rounded, color: Colors.amber),
+          const SizedBox(width: 8),
+          Text(
+            'تعديل مستوى: ${widget.grade.labelAr}',
+            style: TextStyle(color: colorScheme.onSurface),
+          ),
+        ],
+      ),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _scoreController,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: l10n.minScoreLabel,
+                hintText: '0 - 100',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) {
+                  return 'يرجى إدخال الدرجة';
+                }
+                final num = int.tryParse(val.trim());
+                if (num == null || num < 0 || num > 100) {
+                  return 'الدرجة يجب أن تكون بين 0 و 100';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.isPassingLabel,
+                style: TextStyle(color: colorScheme.onSurface),
+              ),
+              value: _isPassing,
+              activeThumbColor: isDark ? colorScheme.primary : Colors.white,
+              activeTrackColor: isDark
+                  ? colorScheme.primaryContainer
+                  : AppTheme.primaryGreen,
+              onChanged: (v) => setState(() => _isPassing = v),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: isDark
+                ? colorScheme.primary
+                : AppTheme.primaryGreen,
+            foregroundColor: isDark ? colorScheme.onPrimary : Colors.white,
+          ),
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              final score = int.parse(_scoreController.text.trim());
+              Navigator.of(
+                context,
+              ).pop(widget.grade.copyWith(score: score, isPassing: _isPassing));
+            }
+          },
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

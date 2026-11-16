@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/students/domain/models/student_quality_model.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 class StudentQualityChart extends StatefulWidget {
   final List<WeekQualityPoint> weeks;
@@ -17,12 +18,15 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     if (widget.weeks.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'لا توجد بيانات كافية لرسم منحنى الجودة',
+            l10n.insufficientQualityData,
             style: TextStyle(color: Colors.grey.shade600),
           ),
         ),
@@ -72,7 +76,7 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
                     Text(
                       selectedHasData
                           ? 'تسميعات: ${selectedPoint.recitationsCount} • أخطاء: ${selectedPoint.mistakesCount} • تردد: ${selectedPoint.hesitationsCount}'
-                          : 'لا توجد تسميعات مسجلة في هذا الأسبوع',
+                          : l10n.noRecitationsThisWeek,
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.grey.shade700,
@@ -134,6 +138,7 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
                     weeks: widget.weeks,
                     selectedIndex:
                         _selectedWeekIndex ?? (widget.weeks.length - 1),
+                    isDark: isDark,
                   ),
                 ),
               );
@@ -151,23 +156,30 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
             final isSelected =
                 (_selectedWeekIndex ?? (widget.weeks.length - 1)) == idx;
             return InkWell(
+              borderRadius: BorderRadius.circular(6),
               onTap: () => setState(() => _selectedWeekIndex = idx),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 48),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? AppTheme.primaryGreen
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '${pt.weekNumber}',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: isSelected
                         ? FontWeight.bold
                         : FontWeight.normal,
-                    color: isSelected ? Colors.white : Colors.grey.shade600,
+                    color: isSelected
+                        ? Colors.white
+                        : (isDark
+                              ? theme.colorScheme.onSurfaceVariant
+                              : Colors.grey.shade600),
                   ),
                 ),
               ),
@@ -189,20 +201,25 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
 class _QualityChartPainter extends CustomPainter {
   final List<WeekQualityPoint> weeks;
   final int selectedIndex;
+  final bool isDark;
 
-  _QualityChartPainter({required this.weeks, required this.selectedIndex});
+  _QualityChartPainter({
+    required this.weeks,
+    required this.selectedIndex,
+    required this.isDark,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (weeks.isEmpty) return;
 
-    final bottomPadding = 20.0;
+    const bottomPadding = 20.0;
     final chartHeight = size.height - bottomPadding;
     final width = size.width;
     final stepX = width / (weeks.length - 1).clamp(1, 99);
 
     final gridPaint = Paint()
-      ..color = Colors.grey.shade200
+      ..color = isDark ? const Color(0xFF2E3830) : Colors.grey.shade200
       ..strokeWidth = 1;
 
     // Draw horizontal guidelines for scores: 100, 80, 60, 40
@@ -302,7 +319,7 @@ class _QualityChartPainter extends CustomPainter {
 
         final circlePaint = Paint()..color = dotColor;
         final strokePaint = Paint()
-          ..color = Colors.white
+          ..color = isDark ? const Color(0xFF141F18) : Colors.white
           ..style = PaintingStyle.stroke
           ..strokeWidth = isSelected ? 3.0 : 1.5;
 
@@ -324,6 +341,7 @@ class _QualityChartPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _QualityChartPainter oldDelegate) {
     return oldDelegate.weeks != weeks ||
-        oldDelegate.selectedIndex != selectedIndex;
+        oldDelegate.selectedIndex != selectedIndex ||
+        oldDelegate.isDark != isDark;
   }
 }

@@ -1,0 +1,12 @@
+# Example release signing configuration for Itqan
+# Copy this file to `android/key.properties` and fill in your actual keystore details.
+# NEVER commit `android/key.properties` or keystore files (*.jks / *.keystore) to git!
+#
+# To generate a new upload key on Windows:
+# keytool -genkey -v -keystore android/app/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# storeFile path is relative to the `android/app` directory:
+storeFile=upload-keystore.jks
+storePassword=your_keystore_password
+keyAlias=upload
+keyPassword=your_key_password

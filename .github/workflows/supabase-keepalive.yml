@@ -36,6 +36,10 @@ jobs:
 
       - name: Step 3 - Dump PostgreSQL Public Schema
         run: |
+          if [ -z "${{ secrets.SUPABASE_DB_URL }}" ] || [ -z "${{ secrets.BACKUP_PASSPHRASE }}" ]; then
+            echo "::notice::SUPABASE_DB_URL or BACKUP_PASSPHRASE not set. Skipping backup step (Keep-Alive ping succeeded)."
+            exit 0
+          fi
           TIMESTAMP=$(date +'%Y%m%d_%H%M%S')
           echo "BACKUP_TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
           echo "Dumping database public schema..."
@@ -49,6 +53,10 @@ jobs:
 
       - name: Step 4 - Encrypt Database Backup with GPG (AES-256)
         run: |
+          if [ -z "$BACKUP_TIMESTAMP" ] || [ ! -f "itqan_backup_${BACKUP_TIMESTAMP}.dump" ]; then
+            echo "No dump file found. Skipping encryption."
+            exit 0
+          fi
           echo "Encrypting dump file with AES-256..."
           gpg --symmetric \
             --cipher-algo AES256 \
@@ -63,6 +71,7 @@ jobs:
           echo "Encryption complete. Unencrypted file removed."
 
       - name: Step 5 - Upload Encrypted Backup as Artifact
+        if: env.BACKUP_TIMESTAMP != ''
         uses: actions/upload-artifact@v4
         with:
           name: supabase-encrypted-backup-${{ env.BACKUP_TIMESTAMP }}

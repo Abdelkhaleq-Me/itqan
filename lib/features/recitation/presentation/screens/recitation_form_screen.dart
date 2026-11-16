@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/core/utils/error_helpers.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
@@ -14,6 +16,7 @@ import 'package:itqan/features/recitation/domain/models/grade_scale.dart';
 import 'package:itqan/features/recitation/domain/models/recitation_kind.dart';
 import 'package:itqan/features/recitation/domain/models/recitation_model.dart';
 import 'package:itqan/features/recitation/presentation/widgets/ayah_range_picker.dart';
+import 'package:itqan/features/settings/presentation/providers/settings_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class RecitationFormScreen extends ConsumerStatefulWidget {
@@ -48,7 +51,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
   int _hesitations = 0;
   final _noteController = TextEditingController();
 
-  DateTime _sessionDate = DateTime.now();
+  DateTime _sessionDate = DatePeriodHelper.schoolToday();
   int _session = 1;
   bool _isEditable = true;
   int _editWindowDays = 3;
@@ -109,8 +112,12 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
           widget.studentId,
         );
 
-        if (lastNewAyah != null && lastNewAyah < quranRepo.totalAyahs) {
-          _fromAyahId = lastNewAyah + 1;
+        if (lastNewAyah != null) {
+          if (lastNewAyah < quranRepo.totalAyahs) {
+            _fromAyahId = lastNewAyah + 1;
+          } else {
+            _fromAyahId = quranRepo.totalAyahs;
+          }
         } else {
           _fromAyahId = 1;
         }
@@ -120,10 +127,11 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
         final thumnRange = quranRepo.getThumnRange(currentThumn);
         _toAyahId = thumnRange.$2;
 
-        _sessionDate = DateTime.now();
+        _sessionDate = DatePeriodHelper.schoolToday();
         _isEditable = true;
       }
 
+      if (!mounted) return;
       setState(() => _isLoading = false);
     } catch (e) {
       if (mounted) {
@@ -267,6 +275,8 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final quranAsync = ref.watch(quranInitProvider);
 
     return Scaffold(
@@ -311,24 +321,30 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryGreen.withValues(
-                              alpha: 0.08,
-                            ),
+                            color: isDark
+                                ? theme.colorScheme.surfaceContainerHigh
+                                : AppTheme.primaryGreen.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: AppTheme.primaryGreen.withValues(
-                                alpha: 0.2,
-                              ),
+                              color: isDark
+                                  ? theme.colorScheme.outlineVariant
+                                  : AppTheme.primaryGreen.withValues(
+                                      alpha: 0.2,
+                                    ),
                             ),
                           ),
                           child: Row(
                             children: [
-                              const CircleAvatar(
+                              CircleAvatar(
                                 radius: 20,
-                                backgroundColor: AppTheme.primaryGreen,
+                                backgroundColor: isDark
+                                    ? theme.colorScheme.primaryContainer
+                                    : AppTheme.primaryGreen,
                                 child: Icon(
                                   Icons.person_rounded,
-                                  color: Colors.white,
+                                  color: isDark
+                                      ? theme.colorScheme.onPrimaryContainer
+                                      : Colors.white,
                                   size: 22,
                                 ),
                               ),
@@ -336,10 +352,10 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                               Expanded(
                                 child: Text(
                                   widget.studentName ?? 'الطالب',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryGreenDark,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
                               ),
@@ -355,15 +371,24 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                             margin: const EdgeInsets.only(bottom: 16),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.amber.shade50,
+                              color: isDark
+                                  ? const Color(0xFF3E260A)
+                                  : Colors.amber.shade50,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.amber.shade400),
+                              border: Border.all(
+                                color: isDark
+                                    ? const Color(0xFFD97706)
+                                          .withValues(alpha: 0.5)
+                                    : Colors.amber.shade400,
+                              ),
                             ),
                             child: Row(
                               children: [
                                 Icon(
                                   Icons.lock_clock_rounded,
-                                  color: Colors.amber.shade900,
+                                  color: isDark
+                                      ? const Color(0xFFFFB74D)
+                                      : Colors.amber.shade900,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
@@ -372,7 +397,9 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                                       _editWindowDays,
                                     ),
                                     style: TextStyle(
-                                      color: Colors.amber.shade900,
+                                      color: isDark
+                                          ? const Color(0xFFFFE082)
+                                          : Colors.amber.shade900,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                     ),
@@ -388,14 +415,23 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                             margin: const EdgeInsets.only(bottom: 16),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.red.shade50,
+                              color: isDark
+                                  ? AppColors.absentDarkContainer
+                                  : Colors.red.shade50,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.red.shade300),
+                              border: Border.all(
+                                color: isDark
+                                    ? const Color(0xFFEF5350)
+                                          .withValues(alpha: 0.5)
+                                    : Colors.red.shade300,
+                              ),
                             ),
                             child: Text(
                               _errorMessage!,
                               style: TextStyle(
-                                color: Colors.red.shade900,
+                                color: isDark
+                                    ? const Color(0xFFFFB4AB)
+                                    : Colors.red.shade900,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -404,10 +440,10 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                         // 1. Recitation Kind Chips
                         Text(
                           l10n.recitationKindLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryGreenDark,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -451,10 +487,10 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                         // 3. GRADE SCALE BUTTONS (5 Large Buttons for 1-Tap Grade)
                         Text(
                           l10n.gradeLabel,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryGreenDark,
+                            color: theme.colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -580,10 +616,19 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: isDark ? theme.colorScheme.surface : Colors.white,
+                      border: isDark
+                          ? Border(
+                              top: BorderSide(
+                                color: theme.colorScheme.outlineVariant,
+                              ),
+                            )
+                          : null,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.35 : 0.08,
+                          ),
                           blurRadius: 8,
                           offset: const Offset(0, -2),
                         ),
@@ -591,7 +636,8 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                     ),
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.primaryGreen,
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: theme.colorScheme.onPrimary,
                         minimumSize: const Size(double.infinity, 52),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -599,12 +645,12 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                       ),
                       onPressed: _isSaving ? null : _save,
                       icon: _isSaving
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 20,
                               height: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Colors.white,
+                                color: theme.colorScheme.onPrimary,
                               ),
                             )
                           : const Icon(Icons.check_circle_outline_rounded),
@@ -656,31 +702,108 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
   }
 
   Widget _buildGradeScaleSelector() {
+    final dynamicScores = ref.watch(gradeScaleScoresProvider);
     return Column(
       children: [
         Row(
           children: [
-            _buildGradeButton(GradeScale.excellent),
+            _buildGradeButton(
+              GradeScale.excellent,
+              GradeScale.excellent.resolveScore(dynamicScores),
+            ),
             const SizedBox(width: 8),
-            _buildGradeButton(GradeScale.veryGood),
+            _buildGradeButton(
+              GradeScale.veryGood,
+              GradeScale.veryGood.resolveScore(dynamicScores),
+            ),
             const SizedBox(width: 8),
-            _buildGradeButton(GradeScale.good),
+            _buildGradeButton(
+              GradeScale.good,
+              GradeScale.good.resolveScore(dynamicScores),
+            ),
           ],
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            _buildGradeButton(GradeScale.acceptable),
+            _buildGradeButton(
+              GradeScale.acceptable,
+              GradeScale.acceptable.resolveScore(dynamicScores),
+            ),
             const SizedBox(width: 8),
-            _buildGradeButton(GradeScale.weak),
+            _buildGradeButton(
+              GradeScale.weak,
+              GradeScale.weak.resolveScore(dynamicScores),
+            ),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildGradeButton(GradeScale grade) {
+  Color _getDarkGradeLabelColor(GradeScale grade) {
+    switch (grade) {
+      case GradeScale.excellent:
+        return const Color(0xFF81C784);
+      case GradeScale.veryGood:
+        return const Color(0xFF4DB6AC);
+      case GradeScale.good:
+        return const Color(0xFF64B5F6);
+      case GradeScale.acceptable:
+        return const Color(0xFFFFB74D);
+      case GradeScale.weak:
+        return const Color(0xFFE57373);
+    }
+  }
+
+  Color _getDarkGradeBorder(GradeScale grade) {
+    switch (grade) {
+      case GradeScale.excellent:
+        return const Color(0xFF81C784);
+      case GradeScale.veryGood:
+        return const Color(0xFF4DB6AC);
+      case GradeScale.good:
+        return const Color(0xFF64B5F6);
+      case GradeScale.acceptable:
+        return const Color(0xFFFFB74D);
+      case GradeScale.weak:
+        return const Color(0xFFEF5350);
+    }
+  }
+
+  Widget _buildGradeButton(GradeScale grade, int resolvedScore) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final isSelected = _grade == grade;
+
+    final Color buttonBg;
+    final Color borderColor;
+    final Color labelColor;
+    final Color scoreColor;
+
+    if (isDark) {
+      if (isSelected) {
+        buttonBg = grade.color;
+        borderColor = _getDarkGradeBorder(grade);
+        labelColor = Colors.white;
+        scoreColor = Colors.white.withValues(alpha: 0.85);
+      } else {
+        buttonBg = theme.colorScheme.surfaceContainerHigh;
+        borderColor = grade.color.withValues(alpha: 0.45);
+        labelColor = _getDarkGradeLabelColor(grade);
+        scoreColor = theme.colorScheme.onSurfaceVariant;
+      }
+    } else {
+      buttonBg = isSelected ? grade.color : grade.backgroundColor;
+      borderColor = isSelected
+          ? grade.color
+          : grade.color.withValues(alpha: 0.35);
+      labelColor = isSelected ? Colors.white : grade.color;
+      scoreColor = isSelected
+          ? Colors.white.withValues(alpha: 0.85)
+          : Colors.grey.shade700;
+    }
+
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -694,18 +817,15 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           decoration: BoxDecoration(
-            color: isSelected ? grade.color : grade.backgroundColor,
+            color: buttonBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected
-                  ? grade.color
-                  : grade.color.withValues(alpha: 0.35),
-              width: isSelected ? 2.5 : 1,
-            ),
+            border: Border.all(color: borderColor, width: isSelected ? 2.5 : 1),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: grade.color.withValues(alpha: 0.3),
+                      color: (isDark ? borderColor : grade.color).withValues(
+                        alpha: 0.35,
+                      ),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -720,7 +840,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                 child: Text(
                   grade.labelAr,
                   style: TextStyle(
-                    color: isSelected ? Colors.white : grade.color,
+                    color: labelColor,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -731,11 +851,9 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '${grade.score} د',
+                  '$resolvedScore د',
                   style: TextStyle(
-                    color: isSelected
-                        ? Colors.white.withValues(alpha: 0.85)
-                        : Colors.grey.shade700,
+                    color: scoreColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -756,12 +874,27 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
     required VoidCallback? onDecrement,
     required VoidCallback? onIncrement,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final effectiveNumberColor = isDark
+        ? (color == Colors.red.shade700
+              ? const Color(0xFFEF5350)
+              : const Color(0xFFFFB74D))
+        : color;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceWarm,
+        color: isDark
+            ? theme.colorScheme.surfaceContainerHigh
+            : AppTheme.surfaceWarm,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade300),
+        border: Border.all(
+          color: isDark
+              ? theme.colorScheme.outlineVariant
+              : Colors.grey.shade300,
+        ),
       ),
       child: Column(
         children: [
@@ -769,10 +902,10 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
             fit: BoxFit.scaleDown,
             child: Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: AppTheme.primaryGreenDark,
+                color: theme.colorScheme.onSurface,
               ),
               maxLines: 1,
             ),
@@ -788,8 +921,8 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                   padding: EdgeInsets.zero,
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: AppTouchTargets.minTarget,
+                    minHeight: AppTouchTargets.minTarget,
                   ),
                   onPressed: onDecrement,
                   icon: const Icon(Icons.remove_rounded),
@@ -801,7 +934,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: color,
+                      color: effectiveNumberColor,
                     ),
                   ),
                 ),
@@ -810,8 +943,8 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                   padding: EdgeInsets.zero,
                   visualDensity: VisualDensity.compact,
                   constraints: const BoxConstraints(
-                    minWidth: 44,
-                    minHeight: 44,
+                    minWidth: AppTouchTargets.minTarget,
+                    minHeight: AppTouchTargets.minTarget,
                   ),
                   onPressed: onIncrement,
                   icon: const Icon(Icons.add_rounded),

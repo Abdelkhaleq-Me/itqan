@@ -75,7 +75,7 @@ class _DesignGalleryScreenState extends ConsumerState<DesignGalleryScreen> {
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Row(
                     children: [
-                      const BrandLogo(size: 64, showOuterGlow: true),
+                      const BrandLogo(showOuterGlow: true),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
                         child: Column(
@@ -223,28 +223,28 @@ class _DesignGalleryScreenState extends ConsumerState<DesignGalleryScreen> {
               title: 'بطاقات الإحصائيات (StatTile & ProgressRing)',
               subtitle: 'أرقام كبيرة وعريضة وحلقات إنجاز متحركة',
             ),
-            Row(
+            const Row(
               children: [
                 Expanded(
                   child: StatTile(
                     label: 'نسبة الحضور',
                     value: '94%',
                     subtitle: '28 من 30 طالباً',
-                    trailingWidget: const ProgressRing(
+                    trailingWidget: ProgressRing(
                       progress: 0.94,
                       size: 40,
                       strokeWidth: 4,
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.md),
+                SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: StatTile(
                     label: 'سَمَّعوا اليوم',
                     value: '18',
                     subtitle: 'من أصل 24 طالباً',
                     accentColor: AppColors.gold,
-                    leadingIcon: const Icon(
+                    leadingIcon: Icon(
                       Icons.menu_book_rounded,
                       color: AppColors.gold,
                     ),
@@ -291,7 +291,6 @@ class _DesignGalleryScreenState extends ConsumerState<DesignGalleryScreen> {
               name: 'ياسين بن عبد الرحمن',
               subtitle: 'الحزب 12 · سورة المائدة · الثمن 3',
               isSelectionMode: _isSelectionMode,
-              isSelected: false,
               trailing: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,

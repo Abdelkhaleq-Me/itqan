@@ -19,6 +19,7 @@ export 'widgets/error_state.dart';
 export 'widgets/filter_chips_bar.dart';
 export 'widgets/form_section.dart';
 export 'widgets/grade_tile.dart';
+export 'widgets/maghribi_text.dart';
 export 'widgets/progress_ring.dart';
 export 'widgets/section_header.dart';
 export 'widgets/skeleton_list.dart';

@@ -96,7 +96,6 @@ void main() {
         id: 'std-4',
         fullName: 'صالح',
         classId: 'cls-1',
-        status: StudentStatus.active,
       );
 
       final moved = model.copyWith(

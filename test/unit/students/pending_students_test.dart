@@ -93,12 +93,7 @@ void main() {
           classId: 'cls-1',
           status: StudentStatus.pendingApproval,
         ),
-        const StudentModel(
-          id: 'std-2',
-          fullName: 'طالب نشط',
-          classId: 'cls-1',
-          status: StudentStatus.active,
-        ),
+        const StudentModel(id: 'std-2', fullName: 'طالب نشط', classId: 'cls-1'),
       ];
 
       container = ProviderContainer(

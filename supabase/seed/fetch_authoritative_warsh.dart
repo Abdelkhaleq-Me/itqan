@@ -177,7 +177,7 @@ void main() async {
     final text = item['aya_text'] as String;
 
     final hasMark = text.contains('۞');
-    final isStartingSurah = (ano == 1 && thumnStartingSurahs.contains(sno));
+    final isStartingSurah = ano == 1 && thumnStartingSurahs.contains(sno);
 
     if (hasMark || isStartingSurah) {
       boundaryAids.add(aid);

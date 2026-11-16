@@ -56,3 +56,8 @@ android/key.properties
 *.keystore
 *.dump
 *.dump.gpg
+
+# Archives & Temporary files
+*.zip
+supabase/.temp/
+

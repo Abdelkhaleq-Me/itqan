@@ -32,7 +32,9 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kThemeModeKey, mode.name);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Failed to save themeMode: $e');
+    }
   }
 
   Future<void> toggleTheme() async {
@@ -63,6 +65,8 @@ abstract final class RolePreferenceService {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_kLastRoleKey, role);
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Failed to save lastRole: $e');
+    }
   }
 }

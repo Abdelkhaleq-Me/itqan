@@ -6,9 +6,6 @@ import 'package:itqan/app/router/redirect_guard.dart';
 import 'package:itqan/core/design_system/gallery/design_gallery_screen.dart';
 import 'package:itqan/features/attendance/presentation/screens/attendance_screen.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
-import 'package:itqan/features/recitation/presentation/screens/recitation_form_screen.dart';
-import 'package:itqan/features/reports/presentation/screens/reports_screen.dart';
-import 'package:itqan/features/students/presentation/screens/student_profile_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/change_password_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/welcome_screen.dart';
@@ -16,14 +13,17 @@ import 'package:itqan/features/classes/presentation/screens/classes_list_screen.
 import 'package:itqan/features/dashboard/presentation/screens/admin_dashboard_screen.dart';
 import 'package:itqan/features/dashboard/presentation/screens/teacher_today_screen.dart';
 import 'package:itqan/features/profile/presentation/screens/profile_screen.dart';
-import 'package:itqan/features/students/presentation/screens/student_import_screen.dart';
-import 'package:itqan/features/students/presentation/screens/students_list_screen.dart';
-import 'package:itqan/features/teachers/presentation/screens/teachers_list_screen.dart';
+import 'package:itqan/features/recitation/presentation/screens/recitation_form_screen.dart';
+import 'package:itqan/features/reports/presentation/screens/reports_screen.dart';
 import 'package:itqan/features/reports/presentation/screens/teacher_activity_report_screen.dart';
 import 'package:itqan/features/settings/presentation/screens/audit_log_screen.dart';
 import 'package:itqan/features/settings/presentation/screens/grade_scale_screen.dart';
 import 'package:itqan/features/settings/presentation/screens/holidays_screen.dart';
 import 'package:itqan/features/settings/presentation/screens/school_settings_screen.dart';
+import 'package:itqan/features/students/presentation/screens/student_import_screen.dart';
+import 'package:itqan/features/students/presentation/screens/student_profile_screen.dart';
+import 'package:itqan/features/students/presentation/screens/students_list_screen.dart';
+import 'package:itqan/features/teachers/presentation/screens/teachers_list_screen.dart';
 
 /// Listenable that notifies [GoRouter] whenever [authNotifierProvider] emits a new state.
 class RouterRefreshNotifier extends ChangeNotifier {
@@ -37,13 +37,15 @@ class RouterRefreshNotifier extends ChangeNotifier {
 }
 
 final routerRefreshNotifierProvider = Provider<RouterRefreshNotifier>((ref) {
-  return RouterRefreshNotifier(ref);
+  final notifier = RouterRefreshNotifier(ref);
+  ref.onDispose(notifier.dispose);
+  return notifier;
 });
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = ref.watch(routerRefreshNotifierProvider);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: AppRoutes.welcome,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
@@ -172,4 +174,6 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });

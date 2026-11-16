@@ -26,6 +26,9 @@ class AppUpdateDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final release = updateInfo.release!;
     final isMandatory = updateInfo.isMandatory;
@@ -79,7 +82,9 @@ class AppUpdateDialog extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                    color: isDark
+                        ? colorScheme.surfaceContainerHighest
+                        : Colors.grey.shade100,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
@@ -89,15 +94,19 @@ class AppUpdateDialog extends StatelessWidget {
                         l10n.currentVersionLabel(updateInfo.currentVersion),
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey.shade700,
+                          color: isDark
+                              ? colorScheme.onSurfaceVariant
+                              : Colors.grey.shade700,
                         ),
                       ),
                       Text(
                         l10n.newVersionLabel(release.versionName),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryGreenDark,
+                          color: isDark
+                              ? colorScheme.primary
+                              : AppTheme.primaryGreenDark,
                         ),
                       ),
                     ],

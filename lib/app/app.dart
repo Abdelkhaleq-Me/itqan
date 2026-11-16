@@ -5,6 +5,7 @@ import 'package:itqan/app/router/app_router.dart';
 import 'package:itqan/core/design_system/theme_provider.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/widgets/offline_banner_widget.dart';
+import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/app_update/presentation/widgets/app_update_checker_gate.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
@@ -13,6 +14,9 @@ class ItqanApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Eagerly initialize Quran repository in background without rebuilding MaterialApp
+    ref.listen(quranInitProvider, (_, _) {});
+
     final router = ref.watch(goRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
 

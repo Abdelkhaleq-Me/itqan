@@ -19,12 +19,14 @@ final studentSearchQueryProvider = StateProvider<String>((ref) => '');
 /// Set of selected student IDs for bulk operations
 final selectedStudentIdsProvider = StateProvider<Set<String>>((ref) => {});
 
-/// Pagination indicators for students list
-final studentsHasMoreProvider = StateProvider<bool>((ref) => true);
-final studentsLoadingMoreProvider = StateProvider<bool>((ref) => false);
-
 class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
   static const int pageSize = 25;
+
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+
+  bool get hasMore => _hasMore;
+  bool get isLoadingMore => _isLoadingMore;
 
   @override
   FutureOr<List<StudentModel>> build() async {
@@ -33,6 +35,7 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
     final statusFilter = ref.watch(studentStatusFilterProvider);
     final searchQuery = ref.watch(studentSearchQueryProvider);
 
+    _isLoadingMore = false;
     final initialList = await repository.fetchStudents(
       classId: classFilter,
       status: statusFilter,
@@ -41,23 +44,16 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
       offset: 0,
     );
 
-    Future.microtask(() {
-      ref.read(studentsHasMoreProvider.notifier).state =
-          initialList.length == pageSize;
-      ref.read(studentsLoadingMoreProvider.notifier).state = false;
-    });
-
+    _hasMore = initialList.length == pageSize;
     return initialList;
   }
 
   Future<void> loadMore() async {
     final current = state.valueOrNull;
-    final hasMore = ref.read(studentsHasMoreProvider);
-    final isLoadingMore = ref.read(studentsLoadingMoreProvider);
 
-    if (current == null || !hasMore || isLoadingMore) return;
+    if (current == null || !_hasMore || _isLoadingMore) return;
 
-    ref.read(studentsLoadingMoreProvider.notifier).state = true;
+    _isLoadingMore = true;
 
     try {
       final repository = ref.read(studentsRepositoryProvider);
@@ -73,13 +69,19 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
         offset: current.length,
       );
 
-      ref.read(studentsHasMoreProvider.notifier).state =
-          nextList.length == pageSize;
+      // Check if filters changed during the network request
+      if (classFilter != ref.read(studentClassFilterProvider) ||
+          statusFilter != ref.read(studentStatusFilterProvider) ||
+          searchQuery != ref.read(studentSearchQueryProvider)) {
+        return;
+      }
+
+      _hasMore = nextList.length == pageSize;
       state = AsyncData([...current, ...nextList]);
     } catch (_) {
       // Ignore error to keep existing data
     } finally {
-      ref.read(studentsLoadingMoreProvider.notifier).state = false;
+      _isLoadingMore = false;
     }
   }
 
@@ -102,9 +104,8 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
         offset: 0,
       );
 
-      ref.read(studentsHasMoreProvider.notifier).state =
-          list.length == pageSize;
-      ref.read(studentsLoadingMoreProvider.notifier).state = false;
+      _hasMore = list.length == pageSize;
+      _isLoadingMore = false;
       return list;
     });
 

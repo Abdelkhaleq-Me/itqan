@@ -13,7 +13,7 @@ class SchoolSettingsModel {
     this.id = 1,
     required this.schoolName,
     required this.schoolDays,
-    this.weekStart = 0,
+    this.weekStart = 6,
     this.sessionsPerDay = 1,
     this.editWindowDays = 3,
     this.absenceAlertStreak = 3,
@@ -26,14 +26,15 @@ class SchoolSettingsModel {
       if (raw is List) {
         return raw.map((e) => (e as num).toInt()).toList();
       }
-      return [0, 1, 2, 3, 4];
+      return [6, 0, 1, 2, 3];
     }
 
     return SchoolSettingsModel(
       id: (map['id'] as num?)?.toInt() ?? 1,
-      schoolName: map['school_name'] as String? ?? 'المدرسة القرآنية',
+      schoolName:
+          map['school_name'] as String? ?? 'مدرسة الشيخ الحاج عبدالحي داحيا',
       schoolDays: parseDays(map['school_days']),
-      weekStart: (map['week_start'] as num?)?.toInt() ?? 0,
+      weekStart: (map['week_start'] as num?)?.toInt() ?? 6,
       sessionsPerDay: (map['sessions_per_day'] as num?)?.toInt() ?? 1,
       editWindowDays: (map['edit_window_days'] as num?)?.toInt() ?? 3,
       absenceAlertStreak: (map['absence_alert_streak'] as num?)?.toInt() ?? 3,

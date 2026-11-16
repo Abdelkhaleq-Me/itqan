@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itqan/core/design_system/app_theme.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/auth/domain/models/auth_state.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
@@ -130,6 +131,7 @@ void main() {
     String studentId = 'student_1',
     String classId = 'class_1',
     String studentName = 'عبد الرحمن الجزائري',
+    bool isDark = false,
   }) {
     return ProviderScope(
       overrides: [
@@ -146,7 +148,7 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: const [Locale('ar')],
-        theme: AppTheme.lightTheme,
+        theme: isDark ? AppTheme.darkTheme : AppTheme.lightTheme,
         home: RecitationFormScreen(
           studentId: studentId,
           classId: classId,
@@ -364,6 +366,44 @@ void main() {
         // Close bottom sheet
         await tester.tap(find.text('تأكيد الاختيار'));
         await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets(
+      'renders correctly in dark mode without overflow and with dark theme surfaces',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1400));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        await tester.pumpWidget(createWidget(isDark: true));
+        await tester.pumpAndSettle();
+
+        expect(find.text('تسجيل التسميع'), findsOneWidget);
+        expect(find.text('عبد الرحمن الجزائري'), findsOneWidget);
+        expect(find.text('نوع التسميع'), findsOneWidget);
+        expect(find.text('درجة التقييم'), findsOneWidget);
+        expect(find.text('الأخطاء'), findsOneWidget);
+        expect(find.text('التردد'), findsOneWidget);
+        expect(find.text('حفظ التسميع'), findsOneWidget);
+
+        // Verify the main card has dark background
+        final cardFinder = find.byType(Card);
+        expect(cardFinder, findsOneWidget);
+        final card = tester.widget<Card>(cardFinder);
+        expect(card.color, AppColors.surfaceCardDark);
+
+        // Verify selecting grade scale in dark mode
+        final goodGradeFinder = find.text('جيد');
+        expect(goodGradeFinder, findsOneWidget);
+        await tester.tap(goodGradeFinder);
+        await tester.pumpAndSettle();
+
+        // Save recitation in dark mode
+        await tester.tap(find.text('حفظ التسميع'));
+        await tester.pumpAndSettle();
+
+        expect(fakeRecitationsRepo.lastCreated, isNotNull);
+        expect(fakeRecitationsRepo.lastCreated!.grade, GradeScale.good);
       },
     );
   });

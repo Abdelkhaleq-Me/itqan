@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/core/design_system/tokens.dart';
@@ -10,10 +13,10 @@ import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/teachers/domain/models/teacher_model.dart';
 import 'package:itqan/features/teachers/presentation/providers/teachers_provider.dart';
 import 'package:itqan/features/teachers/presentation/screens/assign_classes_dialog.dart';
-import 'package:itqan/features/teachers/presentation/screens/reset_teacher_password_dialog.dart';
 import 'package:itqan/features/teachers/presentation/screens/teacher_detail_dialog.dart';
 import 'package:itqan/features/teachers/presentation/screens/teacher_form_dialog.dart';
 import 'package:itqan/l10n/app_localizations.dart';
@@ -87,7 +90,7 @@ class TeachersListScreen extends ConsumerWidget {
             child: teachersAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, _) => ErrorState(
-                message: err.toString().replaceAll('Exception: ', ''),
+                message: NetworkErrorMapper.toArabicMessage(err, l10n: l10n),
                 onRetry: () =>
                     ref.read(teachersNotifierProvider.notifier).refresh(),
               ),
@@ -149,7 +152,150 @@ class TeachersListScreen extends ConsumerWidget {
     WidgetRef ref,
     TeacherModel teacher,
   ) async {
-    await ResetTeacherPasswordDialog.show(context, teacher);
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.resetPassword),
+        content: Text(l10n.confirmResetTeacherPassword(teacher.fullName)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(80, AppTouchTargets.minTarget),
+            ),
+            child: Text(l10n.cancel),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: colorScheme.primary,
+              foregroundColor: colorScheme.onPrimary,
+              minimumSize: const Size(80, AppTouchTargets.minTarget),
+            ),
+            child: Text(l10n.confirm),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      // 1. Show immediate progress dialog
+      unawaited(
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (ctx) => PopScope(
+            canPop: false,
+            child: Center(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 28,
+                    vertical: 24,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.resettingTeacherPassword,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      try {
+        final tempPass = await ref
+            .read(teachersNotifierProvider.notifier)
+            .resetTeacherPassword(id: teacher.id);
+
+        if (context.mounted) {
+          // Dismiss progress dialog
+          Navigator.of(context, rootNavigator: true).pop();
+
+          // Show success dialog with temporary password
+          await showDialog(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(l10n.passwordResetSuccess),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.newTempPasswordLabel),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: SelectableText(
+                      tempPass,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.error,
+                        fontSize: 16,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Clipboard.setData(ClipboardData(text: tempPass));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.credentialsCopied),
+                        backgroundColor: colorScheme.primary,
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  label: Text(l10n.copyCredentials),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(120, AppTouchTargets.minTarget),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colorScheme.primary,
+                    foregroundColor: colorScheme.onPrimary,
+                    minimumSize: const Size(80, AppTouchTargets.minTarget),
+                  ),
+                  child: Text(l10n.close),
+                ),
+              ],
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+          AppSnackBar.showTopError(
+            context,
+            message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+          );
+        }
+      }
+    }
   }
 
   Future<void> _handleToggleActive(
@@ -174,11 +320,9 @@ class TeachersListScreen extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(NetworkErrorMapper.toArabicMessage(e, l10n: l10n)),
-            backgroundColor: AppColors.danger,
-          ),
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
         );
       }
     }
@@ -205,7 +349,6 @@ class _TeacherCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return AppCard(
-      padding: const EdgeInsets.all(16),
       onTap: () => TeacherDetailDialog.show(context, teacher),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,7 +418,7 @@ class _TeacherCard extends StatelessWidget {
                   Icons.more_vert_rounded,
                   color: colorScheme.onSurfaceVariant,
                 ),
-                tooltip: 'خيارات المعلم',
+                tooltip: l10n.teacherOptionsTooltip,
                 itemBuilder: (ctx) => [
                   PopupMenuItem(
                     value: 'view_details',
@@ -283,7 +426,7 @@ class _TeacherCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.contact_phone_outlined, size: 20),
                         const SizedBox(width: 8),
-                        Text(l10n.viewTeacherContact),
+                        Expanded(child: Text(l10n.viewTeacherContact)),
                       ],
                     ),
                   ),
@@ -293,7 +436,7 @@ class _TeacherCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.edit_outlined, size: 20),
                         const SizedBox(width: 8),
-                        Text(l10n.editTeacher),
+                        Expanded(child: Text(l10n.editTeacher)),
                       ],
                     ),
                   ),
@@ -303,7 +446,7 @@ class _TeacherCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.class_outlined, size: 20),
                         const SizedBox(width: 8),
-                        Text(l10n.assignClasses),
+                        Expanded(child: Text(l10n.assignClasses)),
                       ],
                     ),
                   ),
@@ -313,7 +456,7 @@ class _TeacherCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.lock_reset_rounded, size: 20),
                         const SizedBox(width: 8),
-                        Text(l10n.resetPassword),
+                        Expanded(child: Text(l10n.resetPassword)),
                       ],
                     ),
                   ),
@@ -331,14 +474,16 @@ class _TeacherCard extends StatelessWidget {
                               : colorScheme.primary,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          teacher.isActive
-                              ? l10n.disableAccount
-                              : l10n.enableAccount,
-                          style: TextStyle(
-                            color: teacher.isActive
-                                ? AppColors.danger
-                                : colorScheme.primary,
+                        Expanded(
+                          child: Text(
+                            teacher.isActive
+                                ? l10n.disableAccount
+                                : l10n.enableAccount,
+                            style: TextStyle(
+                              color: teacher.isActive
+                                  ? AppColors.danger
+                                  : colorScheme.primary,
+                            ),
                           ),
                         ),
                       ],
@@ -388,7 +533,6 @@ class _TeacherCard extends StatelessWidget {
 
           // Assigned classes section
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(
                 Icons.school_outlined,

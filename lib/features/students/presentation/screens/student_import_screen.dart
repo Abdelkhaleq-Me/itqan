@@ -2,8 +2,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
-import 'package:itqan/features/classes/data/classes_repository.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
+import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/students/data/students_repository.dart';
 import 'package:itqan/features/students/domain/models/student_import_row.dart';
 import 'package:itqan/features/students/domain/services/student_import_parser.dart';
@@ -27,23 +29,9 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
   bool _isImporting = false;
   _ImportFilter _currentFilter = _ImportFilter.all;
 
-  Map<String, String> _classNameToIdMap = {};
-
-  @override
-  void initState() {
-    super.initState();
-    _loadClassesMap();
-  }
-
-  Future<void> _loadClassesMap() async {
-    try {
-      final classes = await ref.read(classesRepositoryProvider).fetchClasses();
-      final map = <String, String>{};
-      for (final c in classes) {
-        map[c.name] = c.id;
-      }
-      if (mounted) setState(() => _classNameToIdMap = map);
-    } catch (_) {}
+  Future<Map<String, String>> _getClassMap() async {
+    final classes = await ref.read(teacherAssignedClassesProvider.future);
+    return {for (final c in classes) c.name: c.id};
   }
 
   Future<void> _pickFile() async {
@@ -60,12 +48,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
       final bytes = await file.readAsBytes();
       if (bytes.isEmpty) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(l10n.errorParsingFile),
-              backgroundColor: Colors.red.shade700,
-            ),
-          );
+          AppSnackBar.showTopError(context, message: l10n.errorParsingFile);
         }
         return;
       }
@@ -75,13 +58,14 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
         _fileName = file.name;
       });
 
+      final classMap = await _getClassMap();
       final ext = file.extension?.toLowerCase() ?? '';
       List<StudentImportRow> rows;
 
       if (ext == 'csv') {
-        rows = StudentImportParser.parseCsvBytes(bytes, _classNameToIdMap);
+        rows = StudentImportParser.parseCsvBytes(bytes, classMap);
       } else {
-        rows = StudentImportParser.parseExcelBytes(bytes, _classNameToIdMap);
+        rows = StudentImportParser.parseExcelBytes(bytes, classMap);
       }
 
       if (mounted) {
@@ -94,11 +78,9 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isParsing = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.errorParsingFile),
-            backgroundColor: Colors.red.shade700,
-          ),
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
         );
       }
     }
@@ -118,7 +100,8 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
           .bulkImportStudents(insertData);
 
       if (mounted) {
-        ref.read(studentsNotifierProvider.notifier).refresh();
+        await ref.read(studentsNotifierProvider.notifier).refresh();
+        if (!mounted) return;
 
         await showDialog(
           context: context,
@@ -159,11 +142,9 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isImporting = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(e.toString().replaceAll('Exception: ', '')),
-            backgroundColor: Colors.red.shade700,
-          ),
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
         );
       }
     }
@@ -171,6 +152,8 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final validCount = _parsedRows.where((r) => r.isValid).length;
     final errorCount = _parsedRows.where((r) => !r.isValid).length;
@@ -230,7 +213,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
                             Text(
                               l10n.importInstructionsBody,
                               style: TextStyle(
-                                color: Colors.grey.shade800,
+                                color: colorScheme.onSurfaceVariant,
                                 fontSize: 14,
                                 height: 1.4,
                               ),
@@ -288,7 +271,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
           ] else ...[
             // File summary and stats bar
             Container(
-              color: Colors.white,
+              color: colorScheme.surface,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Column(
                 children: [
@@ -331,8 +314,8 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
                     children: [
                       _StatChip(
                         label: l10n.totalRows(_parsedRows.length),
-                        color: Colors.grey.shade700,
-                        bgColor: Colors.grey.shade100,
+                        color: colorScheme.onSurfaceVariant,
+                        bgColor: colorScheme.surfaceContainerHighest,
                       ),
                       const SizedBox(width: 8),
                       _StatChip(
@@ -362,7 +345,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
                           labelStyle: TextStyle(
                             color: _currentFilter == _ImportFilter.all
                                 ? Colors.white
-                                : Colors.black87,
+                                : colorScheme.onSurface,
                           ),
                           onSelected: (_) => setState(
                             () => _currentFilter = _ImportFilter.all,
@@ -376,7 +359,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
                           labelStyle: TextStyle(
                             color: _currentFilter == _ImportFilter.valid
                                 ? Colors.white
-                                : Colors.black87,
+                                : colorScheme.onSurface,
                           ),
                           onSelected: (_) => setState(
                             () => _currentFilter = _ImportFilter.valid,
@@ -390,7 +373,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
                           labelStyle: TextStyle(
                             color: _currentFilter == _ImportFilter.errors
                                 ? Colors.white
-                                : Colors.black87,
+                                : colorScheme.onSurface,
                           ),
                           onSelected: (_) => setState(
                             () => _currentFilter = _ImportFilter.errors,
@@ -421,7 +404,7 @@ class _StudentImportScreenState extends ConsumerState<StudentImportScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surface,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.08),
@@ -500,7 +483,9 @@ class _InstructionItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isRequired ? FontWeight.bold : FontWeight.normal,
-                color: isRequired ? AppTheme.primaryGreenDark : Colors.black87,
+                color: isRequired
+                    ? AppTheme.primaryGreenDark
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
@@ -548,6 +533,8 @@ class _ImportRowCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('yyyy/MM/dd');
 
@@ -556,7 +543,9 @@ class _ImportRowCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
         side: BorderSide(
-          color: row.isValid ? Colors.grey.shade200 : Colors.red.shade200,
+          color: row.isValid
+              ? colorScheme.outlineVariant
+              : colorScheme.error.withValues(alpha: 0.5),
           width: row.isValid ? 1 : 1.5,
         ),
       ),
@@ -574,7 +563,7 @@ class _ImportRowCard extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade200,
+                    color: colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -582,7 +571,7 @@ class _ImportRowCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: Colors.grey.shade800,
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),

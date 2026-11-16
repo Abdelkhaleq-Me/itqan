@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/classes/data/classes_repository.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
@@ -41,7 +42,6 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
   List<ClassModel>? _activeClasses;
   bool _isLoadingClasses = true;
   bool _isSubmitting = false;
-  String? _errorMessage;
 
   bool get _isEditing => widget.student != null;
 
@@ -95,11 +95,11 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _birthDate ?? DateTime(now.year - 10, 1, 1),
-      firstDate: DateTime(now.year - 90, 1, 1),
+      initialDate: _birthDate ?? DateTime(now.year - 10),
+      firstDate: DateTime(now.year - 90),
       lastDate: now,
     );
-    if (picked != null) {
+    if (picked != null && mounted) {
       setState(() => _birthDate = picked);
     }
   }
@@ -107,10 +107,7 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    setState(() => _isSubmitting = true);
     final l10n = AppLocalizations.of(context)!;
 
     final student = StudentModel(
@@ -146,26 +143,23 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
           SnackBar(
             content: Text(l10n.studentSavedSuccess),
             backgroundColor: AppTheme.primaryGreen,
-            behavior: SnackBarBehavior.floating,
           ),
         );
         Navigator.of(context).pop(true);
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
-        });
+        setState(() => _isSubmitting = false);
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final dateFormat = DateFormat('yyyy/MM/dd');
 
@@ -182,47 +176,6 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_errorMessage != null) ...[
-                Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF3E1C1C)
-                        : colorScheme.errorContainer,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isDark
-                          ? const Color(0xFFEF5350).withValues(alpha: 0.5)
-                          : colorScheme.error.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.error_outline_rounded,
-                        color: isDark
-                            ? const Color(0xFFEF5350)
-                            : colorScheme.onErrorContainer,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _errorMessage!,
-                          style: TextStyle(
-                            color: isDark
-                                ? const Color(0xFFFFCDD2)
-                                : colorScheme.onErrorContainer,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
@@ -261,8 +214,8 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
                         : l10n.birthDateHint,
                     style: TextStyle(
                       color: _birthDate != null
-                          ? Colors.black87
-                          : Colors.grey.shade600,
+                          ? Theme.of(context).colorScheme.onSurface
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -278,7 +231,6 @@ class _StudentFormDialogState extends ConsumerState<StudentFormDialog> {
                 ),
                 items: [
                   DropdownMenuItem<String?>(
-                    value: null,
                     child: Text(
                       l10n.unassignedClass,
                       style: TextStyle(color: Colors.grey.shade700),

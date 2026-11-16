@@ -68,12 +68,11 @@ void main() {
         studentId: 'stud-456',
         classId: 'cls-789',
         sessionDate: testDate,
-        session: 1,
         status: AttendanceStatus.late,
         note: ' تأخر 10 دقائق ',
       );
 
-      final map = model.toMap(actorId: 'usr-999');
+      final map = model.toMap();
 
       expect(map['id'], 'att-123');
       expect(map['student_id'], 'stud-456');
@@ -91,7 +90,6 @@ void main() {
         studentId: 's1',
         classId: 'c1',
         sessionDate: testDate,
-        status: AttendanceStatus.present,
       );
 
       final updated = model.copyWith(
@@ -103,6 +101,26 @@ void main() {
       expect(updated.classId, 'c1');
       expect(updated.status, AttendanceStatus.excused);
       expect(updated.note, 'إجازة');
+    });
+
+    test('equality and hashCode match when fields are equal regardless of sessionDate time', () {
+      final a1 = AttendanceModel(
+        id: 'att-1',
+        studentId: 's1',
+        classId: 'c1',
+        sessionDate: DateTime(2026, 11, 10, 8, 30),
+        status: AttendanceStatus.late,
+      );
+      final a2 = AttendanceModel(
+        id: 'att-1',
+        studentId: 's1',
+        classId: 'c1',
+        sessionDate: DateTime(2026, 11, 10, 15, 45),
+        status: AttendanceStatus.late,
+      );
+
+      expect(a1 == a2, isTrue);
+      expect(a1.hashCode, equals(a2.hashCode));
     });
   });
 

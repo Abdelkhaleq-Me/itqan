@@ -24,6 +24,13 @@ abstract final class DatePeriodHelper {
     'السبت',
   ];
 
+  /// Returns the current date in Algeria timezone (Africa/Algiers, UTC+1),
+  /// matching PostgreSQL's `public.school_today()`.
+  static DateTime schoolToday() {
+    final algiersNow = DateTime.now().toUtc().add(const Duration(hours: 1));
+    return DateTime(algiersNow.year, algiersNow.month, algiersNow.day);
+  }
+
   /// Calculates the start and end [DateTime] for the week containing [date],
   /// adhering to [weekStart] where 0 = Sunday, 1 = Monday, ..., 6 = Saturday.
   static (DateTime, DateTime) getWeekBounds(DateTime date, int weekStart) {
@@ -39,7 +46,7 @@ abstract final class DatePeriodHelper {
 
   /// Calculates the start and end of the month containing [date].
   static (DateTime, DateTime) getMonthBounds(DateTime date) {
-    final start = DateTime(date.year, date.month, 1);
+    final start = DateTime(date.year, date.month);
     final end = DateTime(date.year, date.month + 1, 0);
     return (start, end);
   }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itqan/app/app.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
+import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sp;
 
 class FakeAuthRepository implements AuthRepository {
@@ -16,6 +17,7 @@ class FakeAuthRepository implements AuthRepository {
   Future<UserProfile> signIn({
     required String username,
     required String password,
+    UserRole? expectedRole,
   }) async {
     throw UnimplementedError();
   }
@@ -45,7 +47,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify WelcomeScreen branding and role choices
-    expect(find.textContaining('إِتْقَان'), findsWidgets);
+    expect(
+      find.textContaining('مدرسة الشيخ الحاج عبد الحي داحيا'),
+      findsWidgets,
+    );
     expect(find.textContaining('الدخول كمدير'), findsWidgets);
     expect(find.textContaining('الدخول كمعلم'), findsWidgets);
 

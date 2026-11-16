@@ -105,11 +105,10 @@ void main() {
         toAyahId: 30,
         grade: GradeScale.good,
         mistakes: 2,
-        hesitations: 0,
         note: ' يحتاج مراجعة ',
       );
 
-      final map = model.toMap(actorId: 'usr-1');
+      final map = model.toMap();
 
       expect(map['id'], 'rec-123');
       expect(map['student_id'], 'stud-001');
@@ -155,6 +154,28 @@ void main() {
         ),
         throwsAssertionError,
       );
+    });
+
+    test('equality and hashCode match when fields are equal regardless of sessionDate time', () {
+      final r1 = RecitationModel(
+        id: 'rec-1',
+        studentId: 's1',
+        classId: 'c1',
+        sessionDate: DateTime(2026, 11, 10, 9, 30),
+        fromAyahId: 10,
+        toAyahId: 20,
+      );
+      final r2 = RecitationModel(
+        id: 'rec-1',
+        studentId: 's1',
+        classId: 'c1',
+        sessionDate: DateTime(2026, 11, 10, 14, 15),
+        fromAyahId: 10,
+        toAyahId: 20,
+      );
+
+      expect(r1 == r2, isTrue);
+      expect(r1.hashCode, equals(r2.hashCode));
     });
   });
 }

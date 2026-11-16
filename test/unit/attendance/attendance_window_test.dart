@@ -6,7 +6,7 @@ void main() {
     final now = DateTime(2026, 11, 10, 10, 30); // Tuesday Nov 10, 2026
 
     test('admin can always edit regardless of date or window', () {
-      final oldDate = DateTime(2026, 10, 1); // Over a month ago
+      final oldDate = DateTime(2026, 10); // Over a month ago
       final result = isAttendanceEditable(
         sessionDate: oldDate,
         isAdmin: true,

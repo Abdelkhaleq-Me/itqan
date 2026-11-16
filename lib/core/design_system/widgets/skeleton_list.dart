@@ -107,10 +107,7 @@ class SkeletonList extends StatelessWidget {
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color,
           borderRadius: AppRadii.lg,
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outline,
-            width: 1.0,
-          ),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
         ),
         child: const Row(
           children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/students/data/student_profile_repository.dart';
@@ -169,10 +170,11 @@ class _PromoteStudentsDialogState extends ConsumerState<PromoteStudentsDialog> {
                       );
                     }
                   } catch (e) {
+                    if (!mounted) return;
                     setState(() {
-                      _errorMessage = e.toString().replaceFirst(
-                        'Exception: ',
-                        '',
+                      _errorMessage = NetworkErrorMapper.toArabicMessage(
+                        e,
+                        l10n: l10n,
                       );
                       _isLoading = false;
                     });

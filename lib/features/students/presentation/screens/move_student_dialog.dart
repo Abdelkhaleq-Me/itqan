@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/classes/data/classes_repository.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/students/presentation/providers/students_provider.dart';
@@ -52,7 +53,6 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
   List<ClassModel>? _activeClasses;
   bool _isLoadingClasses = true;
   bool _isSubmitting = false;
-  String? _errorMessage;
 
   bool get _isBulk => widget.bulkStudentIds != null;
 
@@ -83,10 +83,7 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
   Future<void> _submit() async {
     if (_selectedClassId == null) return;
 
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
+    setState(() => _isSubmitting = true);
     final l10n = AppLocalizations.of(context)!;
 
     try {
@@ -102,7 +99,6 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
             SnackBar(
               content: Text(l10n.studentsBulkMovedSuccess(count)),
               backgroundColor: AppTheme.primaryGreen,
-              behavior: SnackBarBehavior.floating,
             ),
           );
           Navigator.of(context).pop(true);
@@ -119,7 +115,6 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
             SnackBar(
               content: Text(l10n.studentMovedSuccess),
               backgroundColor: AppTheme.primaryGreen,
-              behavior: SnackBarBehavior.floating,
             ),
           );
           Navigator.of(context).pop(true);
@@ -127,19 +122,17 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
-        });
+        setState(() => _isSubmitting = false);
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final titleText = _isBulk
         ? l10n.moveStudentsBulk
@@ -157,47 +150,6 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_errorMessage != null) ...[
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF3E1C1C)
-                          : colorScheme.errorContainer,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0xFFEF5350).withValues(alpha: 0.5)
-                            : colorScheme.error.withValues(alpha: 0.5),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.error_outline_rounded,
-                          color: isDark
-                              ? const Color(0xFFEF5350)
-                              : colorScheme.onErrorContainer,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _errorMessage!,
-                            style: TextStyle(
-                              color: isDark
-                                  ? const Color(0xFFFFCDD2)
-                                  : colorScheme.onErrorContainer,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
                 if (_isBulk) ...[
                   Text(
                     'سيتم نقل ${widget.bulkStudentIds!.length} طالباً إلى الطبقة المحددة أدناه:',

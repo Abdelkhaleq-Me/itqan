@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 /// Modern search input field with rounded pill shape and integrated clear action.
 class AppSearchField extends StatefulWidget {
@@ -9,6 +12,7 @@ class AppSearchField extends StatefulWidget {
   final VoidCallback? onClear;
   final String hintText;
   final bool autofocus;
+  final Duration debounceDuration;
 
   const AppSearchField({
     super.key,
@@ -18,6 +22,7 @@ class AppSearchField extends StatefulWidget {
     this.onClear,
     this.hintText = 'بحث...',
     this.autofocus = false,
+    this.debounceDuration = const Duration(milliseconds: 300),
   });
 
   @override
@@ -27,6 +32,7 @@ class AppSearchField extends StatefulWidget {
 class _AppSearchFieldState extends State<AppSearchField> {
   late final TextEditingController _controller;
   bool _hasText = false;
+  Timer? _debounceTimer;
 
   @override
   void initState() {
@@ -43,8 +49,23 @@ class _AppSearchFieldState extends State<AppSearchField> {
     }
   }
 
+  void _onTextChanged(String text) {
+    if (widget.onChanged == null) return;
+    if (widget.debounceDuration == Duration.zero) {
+      widget.onChanged!(text);
+      return;
+    }
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(widget.debounceDuration, () {
+      if (mounted) {
+        widget.onChanged!(text);
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     if (widget.controller == null) {
       _controller.dispose();
     } else {
@@ -61,7 +82,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
     return TextField(
       controller: _controller,
       autofocus: widget.autofocus,
-      onChanged: widget.onChanged,
+      onChanged: _onTextChanged,
       onSubmitted: widget.onSubmitted,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
@@ -70,9 +91,10 @@ class _AppSearchFieldState extends State<AppSearchField> {
         suffixIcon: _hasText
             ? IconButton(
                 icon: const Icon(Icons.close_rounded, size: 20),
-                tooltip: 'مسح',
+                tooltip: AppLocalizations.of(context)?.clearAction ?? 'مسح',
                 onPressed: () {
                   _controller.clear();
+                  _debounceTimer?.cancel();
                   widget.onChanged?.call('');
                   widget.onClear?.call();
                 },

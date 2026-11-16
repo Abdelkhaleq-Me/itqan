@@ -43,6 +43,7 @@ class SupabaseClassesRepository implements ClassesRepository {
     target_to_ayah_id,
     is_active,
     created_at,
+    students(count),
     class_teachers(teacher_id, profiles(full_name))
   ''';
 
@@ -52,7 +53,10 @@ class SupabaseClassesRepository implements ClassesRepository {
     String? searchQuery,
   }) async {
     try {
-      var query = _client.from('classes').select(_selectQuery);
+      var query = _client
+          .from('classes')
+          .select(_selectQuery)
+          .eq('students.status', 'active');
 
       if (isActive != null) {
         query = query.eq('is_active', isActive);
@@ -65,28 +69,12 @@ class SupabaseClassesRepository implements ClassesRepository {
       final response = await query.order('level_order', ascending: true);
       final rawList = response as List<dynamic>;
 
-      // Fetch student counts per class to populate studentsCount
-      final countsResponse = await _client
-          .from('students')
-          .select('class_id')
-          .eq('status', 'active');
-      final countsMap = <String, int>{};
-      for (final row in countsResponse as List<dynamic>) {
-        final cid = row['class_id']?.toString();
-        if (cid != null && cid.isNotEmpty) {
-          countsMap[cid] = (countsMap[cid] ?? 0) + 1;
-        }
-      }
-
       return rawList.map((item) {
-        final classModel = ClassModel.fromJson(item as Map<String, dynamic>);
-        return classModel.copyWith(
-          studentsCount: countsMap[classModel.id] ?? 0,
-        );
+        return ClassModel.fromJson(item as Map<String, dynamic>);
       }).toList();
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
-    } catch (e) {
+    } on PostgrestException {
+      rethrow;
+    } catch (_) {
       throw Exception('فشل جلب قائمة الطبقات. يرجى التحقق من الاتصال.');
     }
   }
@@ -121,7 +109,7 @@ class SupabaseClassesRepository implements ClassesRepository {
       if (e.code == '23505' || e.message.contains('unique')) {
         throw Exception('يوجد بالفعل طبقة بهذا الاسم');
       }
-      throw Exception(e.message);
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل إنشاء الطبقة');
@@ -143,8 +131,8 @@ class SupabaseClassesRepository implements ClassesRepository {
         'name': name.trim(),
         'level_order': levelOrder,
         'description': description?.trim(),
-        'target_from_ayah_id': targetFromAyahId,
-        'target_to_ayah_id': targetToAyahId,
+        'target_from_ayah_id': ?targetFromAyahId,
+        'target_to_ayah_id': ?targetToAyahId,
         'is_active': ?isActive,
       };
 
@@ -160,7 +148,7 @@ class SupabaseClassesRepository implements ClassesRepository {
       if (e.code == '23505' || e.message.contains('unique')) {
         throw Exception('يوجد بالفعل طبقة بهذا الاسم');
       }
-      throw Exception(e.message);
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل تحديث بيانات الطبقة');
@@ -174,9 +162,9 @@ class SupabaseClassesRepository implements ClassesRepository {
           .from('classes')
           .update({'is_active': isActive})
           .eq('id', id);
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
-    } catch (e) {
+    } on PostgrestException {
+      rethrow;
+    } catch (_) {
       throw Exception('فشل تغيير حالة الطبقة');
     }
   }
@@ -187,12 +175,13 @@ class SupabaseClassesRepository implements ClassesRepository {
       final response = await _client
           .from('classes')
           .select(_selectQuery)
+          .eq('students.status', 'active')
           .eq('id', id)
           .maybeSingle();
 
       if (response == null) return null;
       return ClassModel.fromJson(response);
-    } catch (e) {
+    } catch (_) {
       return null;
     }
   }

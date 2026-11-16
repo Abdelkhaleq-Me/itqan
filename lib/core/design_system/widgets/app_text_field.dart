@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 /// Form text field with built-in validation error display,
 /// clear buttons, password obscure toggles, and correct keyboard types.
@@ -91,13 +92,17 @@ class _AppTextFieldState extends State<AppTextField> {
               : Icons.visibility_outlined,
           size: 20,
         ),
-        tooltip: _obscureText ? 'إظهار كلمة السر' : 'إخفاء كلمة السر',
+        tooltip: _obscureText
+            ? (AppLocalizations.of(context)?.showPasswordTooltip ??
+                  'إظهار كلمة السر')
+            : (AppLocalizations.of(context)?.hidePasswordTooltip ??
+                  'إخفاء كلمة السر'),
         onPressed: () => setState(() => _obscureText = !_obscureText),
       );
     } else if (widget.showClear && _hasText && widget.enabled) {
       effectiveSuffix = IconButton(
         icon: const Icon(Icons.close_rounded, size: 20),
-        tooltip: 'مسح',
+        tooltip: AppLocalizations.of(context)?.clearAction ?? 'مسح',
         onPressed: () {
           _controller.clear();
           widget.onChanged?.call('');

@@ -68,16 +68,25 @@ class ReportsFilterState {
 }
 
 class ReportsFilterNotifier extends Notifier<ReportsFilterState> {
+  bool _disposed = false;
+
   @override
   ReportsFilterState build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
     _loadWeekStart();
-    return ReportsFilterState(anchorDate: DateTime.now());
+    return ReportsFilterState(anchorDate: DatePeriodHelper.schoolToday());
   }
 
   Future<void> _loadWeekStart() async {
-    final repo = ref.read(reportsRepositoryProvider);
-    final ws = await repo.fetchSchoolWeekStart();
-    state = state.copyWith(schoolWeekStart: ws);
+    try {
+      final repo = ref.read(reportsRepositoryProvider);
+      final ws = await repo.fetchSchoolWeekStart();
+      if (_disposed) return;
+      state = state.copyWith(schoolWeekStart: ws);
+    } catch (_) {
+      // Retain default schoolWeekStart (0 = Sunday) if offline or in tests
+    }
   }
 
   void setPeriodType(ReportPeriodType type) {
@@ -99,7 +108,6 @@ class ReportsFilterNotifier extends Notifier<ReportsFilterState> {
           anchorDate: DateTime(
             state.anchorDate.year,
             state.anchorDate.month - 1,
-            1,
           ),
         );
       case ReportPeriodType.custom:
@@ -122,7 +130,6 @@ class ReportsFilterNotifier extends Notifier<ReportsFilterState> {
           anchorDate: DateTime(
             state.anchorDate.year,
             state.anchorDate.month + 1,
-            1,
           ),
         );
       case ReportPeriodType.custom:

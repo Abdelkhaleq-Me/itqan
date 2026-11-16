@@ -12,7 +12,7 @@ class StudentImportParser {
     if (csvString.trim().isEmpty) return [];
 
     // Use Csv with autoDetect
-    final csvCodec = Csv(autoDetect: true, skipEmptyLines: true);
+    final csvCodec = Csv();
     final rows = csvCodec.decode(csvString);
 
     return parseRawRows(rows, classNameToIdMap);
@@ -111,37 +111,68 @@ class StudentImportParser {
       if (h.contains('phone') ||
           h.contains('هاتف') ||
           h.contains('موبايل') ||
-          h.contains('جوال')) {
+          h.contains('جوال') ||
+          h.contains('رقم الولي')) {
         colGuardianPhone = c;
-      } else if (h.contains('full_name') ||
-          h.contains('fullname') ||
-          h.contains('الاسم') ||
-          h.contains('الطالب')) {
-        colFullName = c;
+      } else if (h.contains('guardian') ||
+          h.contains('ولي') ||
+          h.contains('الولي') ||
+          h.contains('الأمر') ||
+          h.contains('الاب') ||
+          h.contains('الأب')) {
+        colGuardianName = c;
       } else if (h.contains('birth') ||
           h.contains('تاريخ') ||
           h.contains('الميلاد') ||
           h.contains('الازدياد')) {
         colBirthDate = c;
-      } else if (h.contains('guardian') ||
-          h.contains('ولي') ||
-          h.contains('الولي') ||
-          h.contains('الأمر')) {
-        colGuardianName = c;
       } else if (h.contains('class') ||
           h.contains('الطبقة') ||
           h.contains('الصف') ||
-          h.contains('الحلقة')) {
+          h.contains('الحلقة') ||
+          h.contains('فوج')) {
         colClassName = c;
+      } else if ((h.contains('full_name') ||
+              h.contains('fullname') ||
+              h.contains('الاسم') ||
+              h.contains('اسم الطالب') ||
+              h.contains('الطالب')) &&
+          !h.contains('رقم') &&
+          !h.contains('حالة')) {
+        colFullName = c;
       }
     }
 
-    // Default column fallback if header was not matched by keyword
-    if (colFullName == -1 && headerRow.isNotEmpty) colFullName = 0;
-    if (colBirthDate == -1 && headerRow.length > 1) colBirthDate = 1;
-    if (colGuardianName == -1 && headerRow.length > 2) colGuardianName = 2;
-    if (colGuardianPhone == -1 && headerRow.length > 3) colGuardianPhone = 3;
-    if (colClassName == -1 && headerRow.length > 4) colClassName = 4;
+    // Default column fallback if NO header was matched by keyword (e.g. raw headerless data)
+    final anyHeaderMatched =
+        colFullName != -1 ||
+        colBirthDate != -1 ||
+        colGuardianName != -1 ||
+        colGuardianPhone != -1 ||
+        colClassName != -1;
+
+    if (!anyHeaderMatched) {
+      if (headerRow.isNotEmpty) colFullName = 0;
+      if (headerRow.length > 1) colBirthDate = 1;
+      if (headerRow.length > 2) colGuardianName = 2;
+      if (headerRow.length > 3) colGuardianPhone = 3;
+      if (headerRow.length > 4) colClassName = 4;
+    } else if (colFullName == -1) {
+      // If some headers matched but student full name was unmapped,
+      // fallback to the first unclaimed column
+      final claimed = {
+        colBirthDate,
+        colGuardianName,
+        colGuardianPhone,
+        colClassName,
+      };
+      for (int c = 0; c < headerRow.length; c++) {
+        if (!claimed.contains(c)) {
+          colFullName = c;
+          break;
+        }
+      }
+    }
 
     // Build normalized class lookup map (trimmed lowercase name -> id)
     final normalizedClassMap = <String, String>{};

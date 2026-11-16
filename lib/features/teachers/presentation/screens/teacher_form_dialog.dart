@@ -176,7 +176,7 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
                     Row(
                       children: [
                         Text(
-                          'اسم المعلم: ',
+                          l10n.teacherNameColonLabel,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurfaceVariant,
@@ -194,7 +194,7 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
                     Row(
                       children: [
                         Text(
-                          'اسم المستخدم: ',
+                          l10n.usernameColonLabel,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurfaceVariant,
@@ -215,7 +215,7 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
                     Row(
                       children: [
                         Text(
-                          'كلمة السر المؤقتة: ',
+                          l10n.tempPasswordColonLabel,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurfaceVariant,
@@ -247,8 +247,11 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
           actions: [
             OutlinedButton.icon(
               onPressed: () {
-                final text =
-                    'بيانات دخول تطبيق إتقان:\nالمعلم: $fullName\nاسم المستخدم: $username\nكلمة السر المؤقتة: $tempPassword';
+                final text = l10n.credentialsShareBody(
+                  fullName,
+                  username,
+                  tempPassword,
+                );
                 Clipboard.setData(ClipboardData(text: text));
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -370,7 +373,7 @@ class _TeacherFormDialogState extends ConsumerState<TeacherFormDialog> {
                     final clean = val.trim().toLowerCase();
                     final regex = RegExp(r'^[a-z0-9_]{3,30}$');
                     if (!regex.hasMatch(clean)) {
-                      return 'يجب أن يكون 3-30 حرفاً إنجليزياً أو أرقام';
+                      return l10n.usernameAlphanumericError;
                     }
                     return null;
                   },

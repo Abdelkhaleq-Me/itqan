@@ -31,11 +31,17 @@ void main() {
       expect(model.excusedCountsAsAbsent, isTrue);
     });
 
+    test('parses defaults correctly when map is empty', () {
+      final model = SchoolSettingsModel.fromMap({});
+      expect(model.schoolName, 'مدرسة الشيخ الحاج عبدالحي داحيا');
+      expect(model.weekStart, 6);
+      expect(model.schoolDays, [6, 0, 1, 2, 3]);
+    });
+
     test('serializes toMap accurately', () {
       const model = SchoolSettingsModel(
         schoolName: 'مدرسة الإتقان',
         schoolDays: [0, 1, 2, 3],
-        editWindowDays: 3,
       );
 
       final map = model.toMap();

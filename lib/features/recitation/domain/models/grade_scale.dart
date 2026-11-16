@@ -50,4 +50,13 @@ enum GradeScale {
         return const Color(0xFFFFEBEE);
     }
   }
+
+  /// Resolves the score dynamically from database configurations if provided,
+  /// falling back to the hardcoded default score.
+  int resolveScore([Map<String, int>? dynamicScores]) {
+    if (dynamicScores != null && dynamicScores.containsKey(code)) {
+      return dynamicScores[code]!;
+    }
+    return score;
+  }
 }

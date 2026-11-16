@@ -2422,6 +2422,42 @@ abstract class AppLocalizations {
   /// **'اختيار من المعرض'**
   String get chooseFromGalleryAction;
 
+  /// عنوان شاشة قص الصورة الشخصية
+  ///
+  /// In ar, this message translates to:
+  /// **'قص الصورة الشخصية'**
+  String get cropImageTitle;
+
+  /// تلميح توضيحي لقص الصورة المربعة
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب وحدد الجزء المربع المطلوب إظهاره من الصورة'**
+  String get cropImageHint;
+
+  /// زر تأكيد قص الصورة
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد القص'**
+  String get confirmCropAction;
+
+  /// رسالة معالجة قص الصورة
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري معالجة الصورة...'**
+  String get cropProcessing;
+
+  /// رسالة خطأ عند فشل قص الصورة
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر قص الصورة، يرجى المحاولة مرة أخرى'**
+  String get cropFailedError;
+
+  /// زر إعادة ضبط مساحة القص
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة التعيين'**
+  String get resetCropAction;
+
   /// رسالة نجاح حفظ الملف الشخصي
   ///
   /// In ar, this message translates to:
@@ -3207,6 +3243,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'+ 10 آيات'**
   String get actionAddTenAyahs;
+
+  /// دليل خريطة الحفظ: حزب مكتمل
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتمل (8/8)'**
+  String get mapLegendCompleted;
+
+  /// دليل خريطة الحفظ: حزب قيد الحفظ
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد الحفظ (1-7)'**
+  String get mapLegendInProgress;
+
+  /// دليل خريطة الحفظ: حزب غير مبدوء
+  ///
+  /// In ar, this message translates to:
+  /// **'غير مبدوء'**
+  String get mapLegendNotStarted;
+
+  /// وحدة الآية
+  ///
+  /// In ar, this message translates to:
+  /// **'آية'**
+  String get unitAyah;
+
+  /// وحدة الثمن
+  ///
+  /// In ar, this message translates to:
+  /// **'ثمن'**
+  String get unitThumn;
+
+  /// وحدة الحزب
+  ///
+  /// In ar, this message translates to:
+  /// **'حزب'**
+  String get unitHizb;
+
+  /// وحدة الصفحة
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة'**
+  String get unitPage;
+
+  /// زر المسح
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get clearAction;
+
+  /// تلميح زر الإغلاق
+  ///
+  /// In ar, this message translates to:
+  /// **'إغلاق'**
+  String get closeTooltip;
+
+  /// نص تلميح البحث
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث...'**
+  String get searchHint;
+
+  /// تلميح إظهار كلمة السر
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة السر'**
+  String get showPasswordTooltip;
+
+  /// تلميح إخفاء كلمة السر
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة السر'**
+  String get hidePasswordTooltip;
+
+  /// المظهر التلقائي مختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get themeModeAutoShort;
+
+  /// المظهر الفاتح مختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتح'**
+  String get themeModeLightShort;
+
+  /// المظهر الداكن مختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'داكن'**
+  String get themeModeDarkShort;
+
+  /// تسمية ولي الأمر
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي الأمر'**
+  String get guardianLabel;
+
+  /// تسمية تاريخ التسجيل
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ التسجيل'**
+  String get enrollmentDate;
+
+  /// عرض معدل الطالب في التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'معدل: {score}'**
+  String reportAverageScore(String score);
+
+  /// عرض نسبة الحضور في التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور: {present}/{total} ({rate}%)'**
+  String reportAttendanceRatio(int present, int total, String rate);
+
+  /// عرض عدد التسميعات والآيات الجديدة في التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميع: {count} ({ayahs} آية جديدة)'**
+  String reportRecitationsCount(int count, int ayahs);
+
+  /// رسالة عدم وجود سجلات أداء في تقرير الفترة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد سجلات أداء مسجلة في هذه الفترة'**
+  String get emptyPeriodPerformance;
+
+  /// تسمية الثمن والربع في تفاصيل الحزب
+  ///
+  /// In ar, this message translates to:
+  /// **'الثمن {thumn} • الربع {rub}'**
+  String thumnAndRubLabel(int thumn, int rub);
+
+  /// نص النطاق الزمني غير المحدد في سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'كامل الفترة الزمنية'**
+  String get allTimeRange;
+
+  /// تلميح زر إلغاء تصفية التاريخ في سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء تصفية التاريخ'**
+  String get clearDateFilter;
+
+  /// تسمية الفترة المخصصة في التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get periodCustom;
 }
 
 class _AppLocalizationsDelegate

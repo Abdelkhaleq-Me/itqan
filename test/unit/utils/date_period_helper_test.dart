@@ -49,14 +49,14 @@ void main() {
     test('calculates correct start and end for November (30 days)', () {
       final date = DateTime(2026, 11, 15);
       final (start, end) = DatePeriodHelper.getMonthBounds(date);
-      expect(start, DateTime(2026, 11, 1));
+      expect(start, DateTime(2026, 11));
       expect(end, DateTime(2026, 11, 30));
     });
 
     test('calculates correct start and end for February in non-leap year (28 days)', () {
       final date = DateTime(2025, 2, 10);
       final (start, end) = DatePeriodHelper.getMonthBounds(date);
-      expect(start, DateTime(2025, 2, 1));
+      expect(start, DateTime(2025, 2));
       expect(end, DateTime(2025, 2, 28));
     });
 
@@ -65,7 +65,7 @@ void main() {
       () {
         final date = DateTime(2028, 2, 10);
         final (start, end) = DatePeriodHelper.getMonthBounds(date);
-        expect(start, DateTime(2028, 2, 1));
+        expect(start, DateTime(2028, 2));
         expect(end, DateTime(2028, 2, 29));
       },
     );
@@ -82,10 +82,7 @@ void main() {
         DatePeriodHelper.formatArabic(DateTime(2026, 11, 10)),
         '10 نوفمبر 2026',
       );
-      expect(
-        DatePeriodHelper.formatArabic(DateTime(2026, 1, 1)),
-        '1 يناير 2026',
-      );
+      expect(DatePeriodHelper.formatArabic(DateTime(2026)), '1 يناير 2026');
     });
 
     test('formatDateRange formats single month and across months', () {
@@ -113,6 +110,20 @@ void main() {
       expect(DatePeriodHelper.getDayNameAr(DateTime(2026, 11, 12)), 'الخميس');
       expect(DatePeriodHelper.getDayNameAr(DateTime(2026, 11, 13)), 'الجمعة');
       expect(DatePeriodHelper.getDayNameAr(DateTime(2026, 11, 14)), 'السبت');
+    });
+
+    test('schoolToday returns date-only normalized to Algiers timezone', () {
+      final today = DatePeriodHelper.schoolToday();
+      expect(today.hour, 0);
+      expect(today.minute, 0);
+      expect(today.second, 0);
+      expect(today.millisecond, 0);
+
+      // Must match UTC+1 calculation
+      final algiersNow = DateTime.now().toUtc().add(const Duration(hours: 1));
+      expect(today.year, algiersNow.year);
+      expect(today.month, algiersNow.month);
+      expect(today.day, algiersNow.day);
     });
   });
 }

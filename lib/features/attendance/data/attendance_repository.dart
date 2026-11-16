@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -56,8 +57,8 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
       return (res as List<dynamic>)
           .map((item) => AttendanceModel.fromMap(item as Map<String, dynamic>))
           .toList();
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل استرجاع سجلات الحضور');
@@ -86,15 +87,33 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
   Future<void> batchUpsertAttendance(List<AttendanceModel> records) async {
     if (records.isEmpty) return;
 
+    final today = DatePeriodHelper.schoolToday();
+    for (final r in records) {
+      final targetDate = DateTime(
+        r.sessionDate.year,
+        r.sessionDate.month,
+        r.sessionDate.day,
+      );
+      if (targetDate.isAfter(today)) {
+        throw Exception('لا يمكن تسجيل أو تقييم الحضور لتاريخ في المستقبل');
+      }
+    }
+
     try {
-      final payload = records.map((r) => r.toMap()).toList();
+      final payload = records.map((r) {
+        final map = r.toMap();
+        map.remove(
+          'id',
+        ); // Ensure uniform keys across all objects in batch upsert
+        return map;
+      }).toList();
 
       // One batch upsert on unique(student_id, session_date, session)
       await _client
           .from('attendance')
           .upsert(payload, onConflict: 'student_id,session_date,session');
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل حفظ سجل الحضور');
@@ -105,8 +124,8 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
   Future<void> deleteAttendance(String id) async {
     try {
       await _client.from('attendance').delete().eq('id', id);
-    } on PostgrestException catch (e) {
-      throw Exception(e.message);
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل حذف سجل الحضور');
@@ -121,7 +140,7 @@ bool isAttendanceEditable({
   required int editWindowDays,
   DateTime? now,
 }) {
-  final currentDate = now ?? DateTime.now();
+  final currentDate = now ?? DatePeriodHelper.schoolToday();
   final today = DateTime(currentDate.year, currentDate.month, currentDate.day);
   final targetDate = DateTime(
     sessionDate.year,

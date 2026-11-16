@@ -121,9 +121,9 @@ class SupabaseReportsRepository implements ReportsRepository {
             .map((e) => (e as num).toInt())
             .toList();
       }
-      return [0, 1, 2, 3, 4];
+      return [6, 0, 1, 2, 3];
     } catch (_) {
-      return [0, 1, 2, 3, 4];
+      return [6, 0, 1, 2, 3];
     }
   }
 
@@ -136,9 +136,9 @@ class SupabaseReportsRepository implements ReportsRepository {
           .eq('id', 1)
           .maybeSingle();
 
-      return (res?['week_start'] as num?)?.toInt() ?? 0;
-    } catch (e) {
-      return 0; // Default Sunday
+      return (res?['week_start'] as num?)?.toInt() ?? 6;
+    } catch (_) {
+      return 6; // Default Saturday
     }
   }
 }

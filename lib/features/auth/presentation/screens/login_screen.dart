@@ -8,6 +8,8 @@ import 'package:itqan/core/design_system/widgets/app_button.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/app_text_field.dart';
 import 'package:itqan/core/design_system/widgets/brand_logo.dart';
+import 'package:itqan/core/design_system/widgets/maghribi_text.dart';
+import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
@@ -57,9 +59,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
+    final expectedRole = UserRole.fromString(_selectedRole);
     final success = await ref
         .read(authNotifierProvider.notifier)
-        .signIn(username, password);
+        .signIn(username, password, expectedRole: expectedRole);
 
     if (success) {
       await RolePreferenceService.saveLastRole(_selectedRole);
@@ -99,6 +102,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         : Icons.school_rounded;
 
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'العودة',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutes.welcome);
+            }
+          },
+        ),
+      ),
+      extendBodyBehindAppBar: true,
       body: BrandTessellationDecoration(
         patternColor: isDark ? colorScheme.primary : AppColors.headerEmerald,
         opacity: isDark ? 0.04 : 0.02,
@@ -114,33 +133,45 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Header with App Branding
+                      // Header with School Branding
                       Center(
                         child: BrandLogo(
-                          size: 64,
+                          size: 56,
                           color: colorScheme.primary,
                           accentColor: AppColors.gold,
                           showOuterGlow: true,
                         ),
                       ),
                       const SizedBox(height: 12),
-                      Text(
-                        l10n.appName,
-                        textAlign: TextAlign.center,
-                        style: AppTypography.displayMedium.copyWith(
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: MaghribiText(
+                          text: l10n.welcomeSchoolName,
+                          fontSize: 28,
                           color: colorScheme.primary,
-                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: MaghribiText(
+                          text: l10n.welcomeSchoolHonorific,
+                          fontSize: 17,
+                          strokeWidth: 0.6,
+                          color: isDark
+                              ? const Color(0xFFFFD54F)
+                              : AppColors.goldDark,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
                       Text(
-                        l10n.welcomeTagline,
+                        l10n.welcomeSchoolSubtitle,
                         textAlign: TextAlign.center,
                         style: AppTypography.bodySmall.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
 
                       // Card container for form
                       AppCard(
@@ -214,17 +245,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               alignment: Alignment.centerLeft,
                               child: TextButton.icon(
                                 style: TextButton.styleFrom(
-                                  padding: EdgeInsets.zero,
-                                  minimumSize: Size.zero,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpacing.sm,
+                                    vertical: AppSpacing.xs,
+                                  ),
+                                  minimumSize: const Size(
+                                    AppTouchTargets.minTarget,
+                                    AppTouchTargets.minTarget,
+                                  ),
                                 ),
                                 onPressed: () {
-                                  if (context.canPop()) {
-                                    context.pop();
-                                  } else {
-                                    context.go(AppRoutes.welcome);
-                                  }
+                                  setState(() {
+                                    _selectedRole = _selectedRole == 'admin'
+                                        ? 'teacher'
+                                        : 'admin';
+                                  });
+                                  ref
+                                      .read(authNotifierProvider.notifier)
+                                      .clearError();
+                                  ScaffoldMessenger.of(context)
+                                      .hideCurrentSnackBar();
                                 },
                                 icon: const Icon(
                                   Icons.swap_horiz_rounded,
@@ -298,7 +338,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               labelText: l10n.usernameLabel,
                               hintText: l10n.usernameHint,
                               prefixIcon: const Icon(Icons.person_outline),
-                              textInputAction: TextInputAction.next,
                               validator: (val) {
                                 if (val == null || val.trim().isEmpty) {
                                   return l10n.errorRequiredField;

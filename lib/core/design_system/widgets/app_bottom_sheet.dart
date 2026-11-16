@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 /// Standard modal bottom sheet for «إِتْقَان» with drag handle and 24dp top radius.
 class AppBottomSheet extends StatelessWidget {
@@ -112,7 +113,9 @@ class AppBottomSheet extends StatelessWidget {
                     else if (isDismissible)
                       IconButton(
                         icon: const Icon(Icons.close_rounded, size: 20),
-                        tooltip: 'إغلاق',
+                        tooltip:
+                            AppLocalizations.of(context)?.closeTooltip ??
+                            'إغلاق',
                         onPressed: () => Navigator.of(context).maybePop(),
                       ),
                   ],

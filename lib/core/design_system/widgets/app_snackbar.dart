@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:itqan/core/design_system/tokens.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 enum AppSnackbarType { success, error, warning, info }
 
@@ -43,7 +44,10 @@ abstract final class AppSnackbar {
         ),
         action: onUndo != null
             ? SnackBarAction(
-                label: undoLabel ?? 'تراجع',
+                label:
+                    undoLabel ??
+                    AppLocalizations.of(context)?.undoAction ??
+                    'تراجع',
                 textColor: fgColor,
                 onPressed: onUndo,
               )
@@ -84,7 +88,7 @@ abstract final class AppSnackbar {
   }
 
   static void showInfo(BuildContext context, {required String message}) {
-    show(context, message: message, type: AppSnackbarType.info);
+    show(context, message: message);
   }
 
   static (Color, Color, IconData) _resolveStyle(AppSnackbarType type) {

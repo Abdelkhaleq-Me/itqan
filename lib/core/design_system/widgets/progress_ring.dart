@@ -31,7 +31,7 @@ class ProgressRing extends StatelessWidget {
         trackColor ?? theme.colorScheme.surfaceContainerHighest;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    Widget ring = SizedBox(
+    final Widget ring = SizedBox(
       width: size,
       height: size,
       child: Stack(

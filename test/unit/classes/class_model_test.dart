@@ -63,7 +63,6 @@ void main() {
         description: 'وصف اختباري',
         targetFromAyahId: 10,
         targetToAyahId: 100,
-        isActive: true,
       );
 
       final map = model.toMap();

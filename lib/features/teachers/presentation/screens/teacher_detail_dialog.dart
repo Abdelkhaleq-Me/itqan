@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/features/teachers/domain/models/teacher_model.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -113,16 +113,16 @@ class TeacherDetailDialog extends StatelessWidget {
             ],
 
             // Assigned Classes
-            if (teacher.assignedClasses.isNotEmpty) ...[
-              Text(
-                l10n.assignedClassesTitle,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
-                ),
+            Text(
+              l10n.assignedClassesTitle,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: colorScheme.primary,
               ),
-              const SizedBox(height: 6),
+            ),
+            const SizedBox(height: 6),
+            if (teacher.assignedClasses.isNotEmpty)
               Wrap(
                 spacing: 6,
                 runSpacing: 4,
@@ -142,9 +142,22 @@ class TeacherDetailDialog extends StatelessWidget {
                     ),
                   );
                 }).toList(),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text(
+                  l10n.noClassesAssigned,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark
+                        ? const Color(0xFFFFB74D)
+                        : Colors.orange.shade800,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
-              const SizedBox(height: 16),
-            ],
+            const SizedBox(height: 16),
 
             // Quick Contact Buttons
             Row(
@@ -162,12 +175,12 @@ class TeacherDetailDialog extends StatelessWidget {
                     icon: const Icon(Icons.call, size: 18),
                     label: Text(l10n.callTeacherButton),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryGreen,
-                      foregroundColor: Colors.white,
+                      backgroundColor: colorScheme.primary,
+                      foregroundColor: colorScheme.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      minimumSize: const Size(0, 44),
+                      minimumSize: const Size(0, AppTouchTargets.minTarget),
                     ),
                   ),
                 ),
@@ -197,7 +210,7 @@ class TeacherDetailDialog extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      minimumSize: const Size(0, 44),
+                      minimumSize: const Size(0, AppTouchTargets.minTarget),
                     ),
                   ),
                 ),

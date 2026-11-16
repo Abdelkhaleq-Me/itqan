@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/export/excel_export_service.dart';
 import 'package:itqan/core/export/export_manager.dart';
 import 'package:itqan/core/export/pdf_export_service.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/core/widgets/empty_state_widget.dart';
@@ -17,49 +19,69 @@ class TeacherActivityReportScreen extends ConsumerWidget {
   const TeacherActivityReportScreen({super.key});
 
   Future<void> _exportExcel(
+    BuildContext context,
     TeacherActivityReportData? data,
     AppLocalizations l10n,
   ) async {
     if (data == null || data.teachers.isEmpty) return;
 
-    final bytes = ExcelExportService.exportTeacherActivity(
-      teachers: data.teachers,
-      expectedSchoolDays: data.expectedSchoolDays,
-      fromDate: data.fromDate,
-      toDate: data.toDate,
-    );
+    try {
+      final bytes = ExcelExportService.exportTeacherActivity(
+        teachers: data.teachers,
+        expectedSchoolDays: data.expectedSchoolDays,
+        fromDate: data.fromDate,
+        toDate: data.toDate,
+      );
 
-    final filename =
-        'نشاط_المعلمين_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.xlsx';
+      final filename =
+          'نشاط_المعلمين_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.xlsx';
 
-    await ExportManager.shareExcel(
-      bytes: bytes,
-      filename: filename,
-      subject: l10n.teacherActivityTitle,
-    );
+      await ExportManager.shareExcel(
+        bytes: bytes,
+        filename: filename,
+        subject: l10n.teacherActivityTitle,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+        );
+      }
+    }
   }
 
   Future<void> _exportPdf(
+    BuildContext context,
     TeacherActivityReportData? data,
     AppLocalizations l10n,
   ) async {
     if (data == null || data.teachers.isEmpty) return;
 
-    final bytes = await PdfExportService.generateTeacherActivityPdf(
-      teachers: data.teachers,
-      expectedSchoolDays: data.expectedSchoolDays,
-      fromDate: data.fromDate,
-      toDate: data.toDate,
-    );
+    try {
+      final bytes = await PdfExportService.generateTeacherActivityPdf(
+        teachers: data.teachers,
+        expectedSchoolDays: data.expectedSchoolDays,
+        fromDate: data.fromDate,
+        toDate: data.toDate,
+      );
 
-    final filename =
-        'نشاط_المعلمين_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.pdf';
+      final filename =
+          'نشاط_المعلمين_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.pdf';
 
-    await ExportManager.sharePdf(
-      bytes: bytes,
-      filename: filename,
-      subject: l10n.teacherActivityTitle,
-    );
+      await ExportManager.sharePdf(
+        bytes: bytes,
+        filename: filename,
+        subject: l10n.teacherActivityTitle,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        AppSnackBar.showTopError(
+          context,
+          message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+        );
+      }
+    }
   }
 
   @override
@@ -69,7 +91,6 @@ class TeacherActivityReportScreen extends ConsumerWidget {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final filterState = ref.watch(reportsFilterProvider);
-    final filterNotifier = ref.read(reportsFilterProvider.notifier);
     final reportAsync = ref.watch(teacherActivityReportProvider);
 
     final (fromDate, toDate) = filterState.dateBounds;
@@ -84,9 +105,9 @@ class TeacherActivityReportScreen extends ConsumerWidget {
             onSelected: (val) async {
               final data = reportAsync.valueOrNull;
               if (val == 'excel') {
-                await _exportExcel(data, l10n);
+                await _exportExcel(context, data, l10n);
               } else if (val == 'pdf') {
-                await _exportPdf(data, l10n);
+                await _exportPdf(context, data, l10n);
               }
             },
             itemBuilder: (context) => [
@@ -126,16 +147,18 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                   context: context,
                   label: l10n.tabWeek,
                   isSelected: filterState.periodType == ReportPeriodType.week,
-                  onTap: () =>
-                      filterNotifier.setPeriodType(ReportPeriodType.week),
+                  onTap: () => ref
+                      .read(reportsFilterProvider.notifier)
+                      .setPeriodType(ReportPeriodType.week),
                 ),
                 const SizedBox(width: 8),
                 _buildPeriodSegment(
                   context: context,
                   label: l10n.tabMonth,
                   isSelected: filterState.periodType == ReportPeriodType.month,
-                  onTap: () =>
-                      filterNotifier.setPeriodType(ReportPeriodType.month),
+                  onTap: () => ref
+                      .read(reportsFilterProvider.notifier)
+                      .setPeriodType(ReportPeriodType.month),
                 ),
                 const Spacer(),
                 // Date picker button
@@ -148,18 +171,23 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                         end: toDate,
                       ),
                       firstDate: DateTime(2024),
-                      lastDate: DateTime.now(),
+                      lastDate: DatePeriodHelper.schoolToday(),
                       locale: const Locale('ar'),
                     );
-                    if (picked != null) {
-                      filterNotifier.setCustomRange(picked.start, picked.end);
+                    if (picked != null && context.mounted) {
+                      ref
+                          .read(reportsFilterProvider.notifier)
+                          .setCustomRange(picked.start, picked.end);
                     }
                   },
                   icon: const Icon(Icons.calendar_month_rounded, size: 16),
-                  label: const Text('مخصص', style: TextStyle(fontSize: 12)),
+                  label: Text(
+                    l10n.periodCustom,
+                    style: const TextStyle(fontSize: 12),
+                  ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    minimumSize: const Size(64, 38),
+                    minimumSize: const Size(64, AppTouchTargets.minTarget),
                   ),
                 ),
               ],
@@ -178,7 +206,8 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                 IconButton(
                   icon: const Icon(Icons.chevron_right_rounded),
                   tooltip: 'الفترة السابقة',
-                  onPressed: () => filterNotifier.previousPeriod(),
+                  onPressed: () =>
+                      ref.read(reportsFilterProvider.notifier).previousPeriod(),
                 ),
                 Text(
                   DatePeriodHelper.formatDateRange(fromDate, toDate),
@@ -190,7 +219,8 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded),
                   tooltip: 'الفترة التالية',
-                  onPressed: () => filterNotifier.nextPeriod(),
+                  onPressed: () =>
+                      ref.read(reportsFilterProvider.notifier).nextPeriod(),
                 ),
               ],
             ),
@@ -239,7 +269,6 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                         : 'لا يوجد نشاط سابق';
 
                     return AppCard(
-                      padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

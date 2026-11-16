@@ -52,23 +52,36 @@ class StudentProfileState {
   }
 }
 
+final qualityWeeksFilterProvider = StateProvider.autoDispose<int>((ref) => 12);
+
 class StudentProfileNotifier
     extends AutoDisposeFamilyAsyncNotifier<StudentProfileState, String> {
   @override
   Future<StudentProfileState> build(String arg) async {
     final repo = ref.watch(studentProfileRepositoryProvider);
+    final weeks = ref.watch(qualityWeeksFilterProvider);
     final student = await repo.fetchStudentById(arg);
     if (student == null) {
       throw Exception('لم يتم العثور على الطالب');
     }
 
-    final progress = await repo.fetchStudentProgress(arg);
-    final quality = await repo.fetchStudentQuality(arg, weeks: 12);
-    final history = await repo.fetchStudentClassHistory(arg);
-    final notes = await repo.fetchStudentNotes(arg);
-    final attendance = await repo.fetchStudentAttendance(arg);
-    final recitations = await repo.fetchStudentRecitations(arg);
-    final memorizedRanges = await repo.fetchStudentMemorizedRanges(arg);
+    final (
+      progress,
+      quality,
+      history,
+      notes,
+      attendance,
+      recitations,
+      memorizedRanges,
+    ) = await (
+      repo.fetchStudentProgress(arg),
+      repo.fetchStudentQuality(arg, weeks: weeks),
+      repo.fetchStudentClassHistory(arg),
+      repo.fetchStudentNotes(arg),
+      repo.fetchStudentAttendance(arg),
+      repo.fetchStudentRecitations(arg),
+      repo.fetchStudentMemorizedRanges(arg),
+    ).wait;
 
     return StudentProfileState(
       student: student,

@@ -11,6 +11,7 @@ import 'package:itqan/core/design_system/widgets/attendance_chip.dart';
 import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
@@ -55,14 +56,14 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
           .read(attendanceProvider.notifier)
           .initialize(
             classId: _selectedClassId!,
-            date: widget.initialDate ?? DateTime.now(),
+            date: widget.initialDate ?? DatePeriodHelper.schoolToday(),
           );
     }
   }
 
   Future<void> _handleSaveAttendance() async {
-    HapticFeedback.mediumImpact();
     final l10n = AppLocalizations.of(context)!;
+    await HapticFeedback.mediumImpact();
     final success = await ref
         .read(attendanceProvider.notifier)
         .saveAttendance();
@@ -83,7 +84,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
   }
 
   Future<void> _pickDate(DateTime currentDate) async {
-    final now = DateTime.now();
+    final now = DatePeriodHelper.schoolToday();
     final picked = await showDatePicker(
       context: context,
       initialDate: currentDate.isAfter(now) ? now : currentDate,
@@ -92,8 +93,10 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       locale: const Locale('ar'),
     );
 
+    if (!mounted) return;
+
     if (picked != null) {
-      ref.read(attendanceProvider.notifier).changeDate(picked);
+      await ref.read(attendanceProvider.notifier).changeDate(picked);
     }
   }
 
@@ -150,39 +153,15 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     String studentName,
     String? currentNote,
   ) async {
-    final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController(text: currentNote ?? '');
-
     final result = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          '${l10n.attendanceNoteDialogTitle}: $studentName',
-          style: AppTypography.titleMedium.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: TextField(
-          controller: controller,
-          maxLines: 3,
-          autofocus: true,
-          decoration: InputDecoration(
-            hintText: l10n.attendanceNoteHint,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
-            child: Text(l10n.save),
-          ),
-        ],
+      builder: (_) => _AttendanceNoteDialog(
+        studentName: studentName,
+        initialNote: currentNote,
       ),
     );
+
+    if (!mounted) return;
 
     if (result != null) {
       ref.read(attendanceProvider.notifier).setNote(studentId, result);
@@ -214,13 +193,21 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
               .read(attendanceProvider.notifier)
               .initialize(
                 classId: nextClasses.first.id,
-                date: widget.initialDate ?? DateTime.now(),
+                date: widget.initialDate ?? DatePeriodHelper.schoolToday(),
               );
         }
       }
     });
 
     final dateFormat = DateFormat('EEEE d MMMM yyyy', 'ar');
+    final schoolToday = DatePeriodHelper.schoolToday();
+    final normalizedDate = DateTime(
+      attendanceState.date.year,
+      attendanceState.date.month,
+      attendanceState.date.day,
+    );
+    final isTodayOrFuture = !normalizedDate.isBefore(schoolToday);
+    final isFutureDate = normalizedDate.isAfter(schoolToday);
 
     return Scaffold(
       appBar: AppTopBar(
@@ -236,7 +223,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                     alpha: isDark ? 0.25 : 0.12,
                   ),
                   foregroundColor: colorScheme.primary,
-                  minimumSize: const Size(48, 40),
+                  minimumSize: const Size(48, AppTouchTargets.minTarget),
                 ),
                 onPressed: () {
                   HapticFeedback.mediumImpact();
@@ -358,21 +345,23 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                       ),
                       IconButton(
                         icon: const Icon(Icons.chevron_left_rounded),
-                        tooltip: l10n.nextDay,
-                        onPressed: () {
-                          final nextDay = attendanceState.date.add(
-                            const Duration(days: 1),
-                          );
-                          ref
-                              .read(attendanceProvider.notifier)
-                              .changeDate(nextDay);
-                        },
+                        tooltip: isTodayOrFuture ? null : l10n.nextDay,
+                        onPressed: isTodayOrFuture
+                            ? null
+                            : () {
+                                final nextDay = attendanceState.date.add(
+                                  const Duration(days: 1),
+                                );
+                                ref
+                                    .read(attendanceProvider.notifier)
+                                    .changeDate(nextDay);
+                              },
                       ),
                       TextButton(
                         onPressed: () {
                           ref
                               .read(attendanceProvider.notifier)
-                              .changeDate(DateTime.now());
+                              .changeDate(DatePeriodHelper.schoolToday());
                         },
                         child: Text(
                           l10n.todayButton,
@@ -385,8 +374,52 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                     ],
                   ),
 
-                  // Edit Window Expired Alert
-                  if (!attendanceState.isEditable)
+                  // Future Date Warning Alert
+                  if (isFutureDate)
+                    Container(
+                      margin: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? const Color(0xFF331414)
+                            : Colors.red.shade50,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isDark
+                              ? const Color(0xFFEF5350).withValues(alpha: 0.3)
+                              : Colors.red.shade300,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.block_rounded,
+                            size: 18,
+                            color: isDark
+                                ? const Color(0xFFEF5350)
+                                : Colors.red.shade800,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.errorFutureDate,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: isDark
+                                    ? const Color(0xFFFFCDD2)
+                                    : Colors.red.shade900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  // Edit Window Expired Alert (Past dates older than edit window)
+                  else if (!attendanceState.isEditable)
                     Container(
                       margin: const EdgeInsets.only(top: 8),
                       padding: const EdgeInsets.symmetric(
@@ -604,7 +637,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                   _loadData();
                 },
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('تحديث البيانات'),
+                label: Text(l10n.refreshDataAction),
               ),
             ],
           ),
@@ -624,7 +657,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
       return EmptyState(
         icon: Icons.people_outline_rounded,
         title: l10n.noStudentsInClass,
-        subtitle: 'لم يتم تعيين أي طلبة لهذه الحلقة بعد',
+        subtitle: l10n.noStudentsAssignedToClass,
       );
     }
 
@@ -802,6 +835,62 @@ class _SummaryChip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AttendanceNoteDialog extends StatefulWidget {
+  final String studentName;
+  final String? initialNote;
+
+  const _AttendanceNoteDialog({required this.studentName, this.initialNote});
+
+  @override
+  State<_AttendanceNoteDialog> createState() => _AttendanceNoteDialogState();
+}
+
+class _AttendanceNoteDialogState extends State<_AttendanceNoteDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialNote ?? '');
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(
+        '${l10n.attendanceNoteDialogTitle}: ${widget.studentName}',
+        style: AppTypography.titleMedium.copyWith(fontWeight: FontWeight.bold),
+      ),
+      content: TextField(
+        controller: _controller,
+        maxLines: 3,
+        autofocus: true,
+        decoration: InputDecoration(
+          hintText: l10n.attendanceNoteHint,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

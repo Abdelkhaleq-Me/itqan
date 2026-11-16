@@ -44,10 +44,7 @@ class StatusChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: AppRadii.sm,
-            border: Border.all(
-              color: color.withValues(alpha: 0.35),
-              width: 1.0,
-            ),
+            border: Border.all(color: color.withValues(alpha: 0.35)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

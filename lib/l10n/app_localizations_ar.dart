@@ -1299,6 +1299,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get chooseFromGalleryAction => 'اختيار من المعرض';
 
   @override
+  String get cropImageTitle => 'قص الصورة الشخصية';
+
+  @override
+  String get cropImageHint => 'اسحب وحدد الجزء المربع المطلوب إظهاره من الصورة';
+
+  @override
+  String get confirmCropAction => 'تأكيد القص';
+
+  @override
+  String get cropProcessing => 'جاري معالجة الصورة...';
+
+  @override
+  String get cropFailedError => 'تعذر قص الصورة، يرجى المحاولة مرة أخرى';
+
+  @override
+  String get resetCropAction => 'إعادة التعيين';
+
+  @override
   String get profileSavedSuccess => 'تم حفظ تعديلات الملف الشخصي بنجاح';
 
   @override
@@ -1735,4 +1753,87 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get actionAddTenAyahs => '+ 10 آيات';
+
+  @override
+  String get mapLegendCompleted => 'مكتمل (8/8)';
+
+  @override
+  String get mapLegendInProgress => 'قيد الحفظ (1-7)';
+
+  @override
+  String get mapLegendNotStarted => 'غير مبدوء';
+
+  @override
+  String get unitAyah => 'آية';
+
+  @override
+  String get unitThumn => 'ثمن';
+
+  @override
+  String get unitHizb => 'حزب';
+
+  @override
+  String get unitPage => 'صفحة';
+
+  @override
+  String get clearAction => 'مسح';
+
+  @override
+  String get closeTooltip => 'إغلاق';
+
+  @override
+  String get searchHint => 'بحث...';
+
+  @override
+  String get showPasswordTooltip => 'إظهار كلمة السر';
+
+  @override
+  String get hidePasswordTooltip => 'إخفاء كلمة السر';
+
+  @override
+  String get themeModeAutoShort => 'تلقائي';
+
+  @override
+  String get themeModeLightShort => 'فاتح';
+
+  @override
+  String get themeModeDarkShort => 'داكن';
+
+  @override
+  String get guardianLabel => 'ولي الأمر';
+
+  @override
+  String get enrollmentDate => 'تاريخ التسجيل';
+
+  @override
+  String reportAverageScore(String score) {
+    return 'معدل: $score';
+  }
+
+  @override
+  String reportAttendanceRatio(int present, int total, String rate) {
+    return 'حضور: $present/$total ($rate%)';
+  }
+
+  @override
+  String reportRecitationsCount(int count, int ayahs) {
+    return 'تسميع: $count ($ayahs آية جديدة)';
+  }
+
+  @override
+  String get emptyPeriodPerformance => 'لا توجد سجلات أداء مسجلة في هذه الفترة';
+
+  @override
+  String thumnAndRubLabel(int thumn, int rub) {
+    return 'الثمن $thumn • الربع $rub';
+  }
+
+  @override
+  String get allTimeRange => 'كامل الفترة الزمنية';
+
+  @override
+  String get clearDateFilter => 'إلغاء تصفية التاريخ';
+
+  @override
+  String get periodCustom => 'مخصص';
 }

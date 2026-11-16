@@ -94,7 +94,6 @@ void main() {
         final redirect = calculateAuthRedirect(
           currentPath: AppRoutes.teacher,
           status: AuthStatus.authenticated,
-          profile: null,
         );
         expect(redirect, AppRoutes.login);
       });
@@ -181,6 +180,15 @@ void main() {
           ),
           isNull,
         );
+
+        expect(
+          calculateAuthRedirect(
+            currentPath: AppRoutes.teacherActivityReport,
+            status: AuthStatus.authenticated,
+            profile: testAdminProfile,
+          ),
+          isNull,
+        );
       });
     });
 
@@ -219,6 +227,7 @@ void main() {
             AppRoutes.admin,
             '/admin/teachers',
             '/admin/settings',
+            AppRoutes.teacherActivityReport,
           ]) {
             final redirect = calculateAuthRedirect(
               currentPath: adminPath,

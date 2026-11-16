@@ -8,7 +8,6 @@ void main() {
       final info = evaluateUpdateRequirement(
         currentBuild: 5,
         currentVersion: '1.0.5',
-        latestRelease: null,
       );
 
       expect(info.requirement, UpdateRequirement.none);

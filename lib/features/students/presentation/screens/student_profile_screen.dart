@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/empty_state.dart';
@@ -9,6 +10,7 @@ import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:itqan/features/recitation/domain/models/recitation_model.dart';
+import 'package:itqan/features/settings/presentation/providers/settings_provider.dart';
 import 'package:itqan/features/students/presentation/providers/student_profile_provider.dart';
 import 'package:itqan/features/students/presentation/screens/promote_students_dialog.dart';
 import 'package:itqan/features/students/presentation/widgets/memorization_map_grid.dart';
@@ -235,6 +237,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                 _buildRecitationsTab(
                   context,
                   state.recitations,
+                  s.fullName,
                   l10n,
                   colorScheme,
                   isDark,
@@ -271,7 +274,10 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
   ) {
     final repo = ref.watch(quranRepositoryProvider);
     String lastPositionStr = '—';
-    if (p?.lastNewAyahId != null && repo.isInitialized) {
+    if (p?.lastNewAyahId != null &&
+        p!.lastNewAyahId! >= 1 &&
+        p.lastNewAyahId! <= 6214 &&
+        repo.isInitialized) {
       lastPositionStr = repo.formatAyahWithSurah(p.lastNewAyahId!);
     }
 
@@ -396,31 +402,31 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                 ),
                 const SizedBox(height: 12),
                 _buildDetailRow(
-                  'ولي الأمر',
+                  l10n.guardianLabel,
                   s.guardianName ?? '—',
                   colorScheme,
                 ),
                 _buildDetailRow(
-                  'هاتف الولي',
+                  l10n.guardianPhone,
                   s.guardianPhone ?? '—',
                   colorScheme,
                 ),
                 _buildDetailRow(
-                  'تاريخ التسجيل',
+                  l10n.enrollmentDate,
                   s.enrolledOn != null
                       ? DatePeriodHelper.formatArabic(s.enrolledOn!)
                       : '—',
                   colorScheme,
                 ),
                 _buildDetailRow(
-                  'تاريخ الميلاد',
+                  l10n.birthDate,
                   s.birthDate != null
                       ? DatePeriodHelper.formatArabic(s.birthDate!)
                       : '—',
                   colorScheme,
                 ),
                 if (s.notes != null && s.notes!.isNotEmpty)
-                  _buildDetailRow('ملاحظات', s.notes!, colorScheme),
+                  _buildDetailRow(l10n.notes, s.notes!, colorScheme),
               ],
             ),
           ),
@@ -469,6 +475,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
   Widget _buildRecitationsTab(
     BuildContext context,
     List<RecitationModel> recitations,
+    String studentName,
     AppLocalizations l10n,
     ColorScheme colorScheme,
     bool isDark,
@@ -483,12 +490,15 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
       );
     }
 
+    final dynamicScores = ref.watch(gradeScaleScoresProvider);
+
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: recitations.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (ctx, idx) {
         final r = recitations[idx];
+        final resolvedScore = r.grade.resolveScore(dynamicScores);
         String rangeStr = '${r.fromAyahId} - ${r.toAyahId}';
         if (repo.isInitialized) {
           rangeStr = repo.formatAyahRange(r.fromAyahId, r.toAyahId);
@@ -509,11 +519,37 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                       color: colorScheme.onSurface,
                     ),
                   ),
-                  _buildGradeBadge(
-                    r.grade.labelAr,
-                    r.grade.score,
-                    colorScheme,
-                    isDark,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildGradeBadge(
+                        r.grade.labelAr,
+                        resolvedScore,
+                        colorScheme,
+                        isDark,
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        icon: const Icon(Icons.edit_note_rounded, size: 20),
+                        tooltip: l10n.editRecitationTitle,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: AppTouchTargets.minTarget,
+                          minHeight: AppTouchTargets.minTarget,
+                        ),
+                        onPressed: () async {
+                          final encodedName = Uri.encodeComponent(studentName);
+                          final res = await context.push(
+                            '/recitations/edit/${r.id}?studentId=${widget.studentId}&classId=${r.classId}&studentName=$encodedName',
+                          );
+                          if (res == true && mounted) {
+                            ref.invalidate(
+                              studentProfileProvider(widget.studentId),
+                            );
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),

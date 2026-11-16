@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
@@ -17,115 +18,27 @@ class HolidaysScreen extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations l10n,
   ) async {
-    final formKey = GlobalKey<FormState>();
-    final labelController = TextEditingController();
-    DateTime selectedDate = DateTime.now();
-
-    final result = await showDialog<bool>(
+    final result = await showDialog<({DateTime date, String label})>(
       context: context,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (dialogCtx, setDialogState) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              title: Row(
-                children: [
-                  const Icon(
-                    Icons.beach_access_rounded,
-                    color: AppTheme.primaryGreen,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(l10n.addHoliday),
-                ],
-              ),
-              content: Form(
-                key: formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: labelController,
-                      decoration: InputDecoration(
-                        labelText: l10n.holidayLabel,
-                        hintText: l10n.holidayLabelHint,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'يرجى إدخال اسم العطلة';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l10n.holidayDateLabel),
-                      subtitle: Text(
-                        DatePeriodHelper.formatArabic(selectedDate),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryGreenDark,
-                        ),
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.calendar_today_rounded),
-                        onPressed: () async {
-                          final picked = await showDatePicker(
-                            context: dialogCtx,
-                            initialDate: selectedDate,
-                            firstDate: DateTime(2020),
-                            lastDate: DateTime(2035),
-                            locale: const Locale('ar'),
-                          );
-                          if (picked != null) {
-                            setDialogState(() => selectedDate = picked);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(false),
-                  child: Text(l10n.cancel),
-                ),
-                FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryGreen,
-                  ),
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      Navigator.of(ctx).pop(true);
-                    }
-                  },
-                  child: Text(l10n.save),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (ctx) => const _AddHolidayDialog(),
     );
 
-    if (result == true) {
+    if (!context.mounted) return;
+
+    if (result != null) {
       try {
         await ref
             .read(holidaysProvider.notifier)
-            .addHoliday(selectedDate, labelController.text.trim());
+            .addHoliday(result.date, result.label);
         if (context.mounted) {
           AppSnackBar.showSuccess(context, message: l10n.holidayAddedSuccess);
         }
       } catch (e) {
         if (context.mounted) {
-          AppSnackBar.showTopError(context, message: e.toString());
+          AppSnackBar.showTopError(
+            context,
+            message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+          );
         }
       }
     }
@@ -162,7 +75,7 @@ class HolidaysScreen extends ConsumerWidget {
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && context.mounted) {
       try {
         await ref
             .read(holidaysProvider.notifier)
@@ -172,7 +85,10 @@ class HolidaysScreen extends ConsumerWidget {
         }
       } catch (e) {
         if (context.mounted) {
-          AppSnackBar.showTopError(context, message: e.toString());
+          AppSnackBar.showTopError(
+            context,
+            message: NetworkErrorMapper.toArabicMessage(e, l10n: l10n),
+          );
         }
       }
     }
@@ -182,6 +98,9 @@ class HolidaysScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final holidaysAsync = ref.watch(holidaysProvider);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -196,8 +115,8 @@ class HolidaysScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showAddHolidayDialog(context, ref, l10n),
-        backgroundColor: AppTheme.primaryGreen,
-        foregroundColor: Colors.white,
+        backgroundColor: isDark ? colorScheme.primary : AppTheme.primaryGreen,
+        foregroundColor: isDark ? colorScheme.onPrimary : Colors.white,
         icon: const Icon(Icons.add_rounded),
         label: Text(l10n.addHoliday),
       ),
@@ -228,8 +147,13 @@ class HolidaysScreen extends ConsumerWidget {
               final dateStr = DatePeriodHelper.formatArabic(h.holidayDate);
 
               return Card(
+                elevation: 0,
+                color: isDark ? colorScheme.surfaceContainerHigh : null,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
+                  side: isDark
+                      ? BorderSide(color: colorScheme.outlineVariant)
+                      : BorderSide.none,
                 ),
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
@@ -237,24 +161,34 @@ class HolidaysScreen extends ConsumerWidget {
                     vertical: 4,
                   ),
                   leading: CircleAvatar(
-                    backgroundColor: AppTheme.primaryGreen.withValues(
-                      alpha: 0.1,
-                    ),
-                    child: const Icon(
+                    backgroundColor: isDark
+                        ? colorScheme.primaryContainer
+                        : AppTheme.primaryGreen.withValues(alpha: 0.1),
+                    child: Icon(
                       Icons.beach_access_rounded,
-                      color: AppTheme.primaryGreen,
+                      color: isDark
+                          ? colorScheme.primary
+                          : AppTheme.primaryGreen,
                       size: 20,
                     ),
                   ),
                   title: Text(
                     h.label,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
-                  subtitle: Text(dateStr),
+                  subtitle: Text(
+                    dateStr,
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
+                  ),
                   trailing: IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.delete_outline_rounded,
-                      color: Colors.red,
+                      color: isDark
+                          ? const Color(0xFFEF5350)
+                          : Colors.red.shade600,
                     ),
                     tooltip: l10n.actionDelete,
                     onPressed: () => _confirmDelete(context, ref, h, l10n),
@@ -265,6 +199,134 @@ class HolidaysScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _AddHolidayDialog extends StatefulWidget {
+  const _AddHolidayDialog();
+
+  @override
+  State<_AddHolidayDialog> createState() => _AddHolidayDialogState();
+}
+
+class _AddHolidayDialogState extends State<_AddHolidayDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _labelController;
+  DateTime _selectedDate = DatePeriodHelper.schoolToday();
+
+  @override
+  void initState() {
+    super.initState();
+    _labelController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _labelController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
+
+    return AlertDialog(
+      backgroundColor: isDark ? colorScheme.surfaceContainerHigh : null,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: Row(
+        children: [
+          Icon(
+            Icons.beach_access_rounded,
+            color: isDark ? colorScheme.primary : AppTheme.primaryGreen,
+          ),
+          const SizedBox(width: 8),
+          Text(l10n.addHoliday, style: TextStyle(color: colorScheme.onSurface)),
+        ],
+      ),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _labelController,
+              decoration: InputDecoration(
+                labelText: l10n.holidayLabel,
+                hintText: l10n.holidayLabelHint,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              validator: (val) {
+                if (val == null || val.trim().isEmpty) {
+                  return 'يرجى إدخال اسم العطلة';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                l10n.holidayDateLabel,
+                style: TextStyle(color: colorScheme.onSurface),
+              ),
+              subtitle: Text(
+                DatePeriodHelper.formatArabic(_selectedDate),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: isDark
+                      ? colorScheme.primary
+                      : AppTheme.primaryGreenDark,
+                ),
+              ),
+              trailing: IconButton(
+                icon: const Icon(Icons.calendar_today_rounded),
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: _selectedDate,
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime(2035),
+                    locale: const Locale('ar'),
+                  );
+                  if (!mounted) return;
+                  if (picked != null) {
+                    setState(() => _selectedDate = picked);
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: isDark
+                ? colorScheme.primary
+                : AppTheme.primaryGreen,
+            foregroundColor: isDark ? colorScheme.onPrimary : Colors.white,
+          ),
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              Navigator.of(
+                context,
+              ).pop((date: _selectedDate, label: _labelController.text.trim()));
+            }
+          },
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

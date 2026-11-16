@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
+import 'package:itqan/features/dashboard/presentation/providers/admin_dashboard_provider.dart';
+import 'package:itqan/features/reports/presentation/providers/reports_provider.dart';
+import 'package:itqan/features/reports/presentation/providers/teacher_activity_provider.dart';
 import 'package:itqan/features/settings/data/settings_repository.dart';
 import 'package:itqan/features/settings/domain/models/audit_log_model.dart';
 import 'package:itqan/features/settings/domain/models/grade_scale_model.dart';
@@ -25,6 +29,14 @@ class SchoolSettingsNotifier extends AsyncNotifier<SchoolSettingsModel> {
       await repo.updateSchoolSettings(updated);
       return updated;
     });
+
+    if (!state.hasError) {
+      ref.invalidate(adminDashboardProvider);
+      ref.invalidate(periodSummaryProvider);
+      ref.invalidate(attendanceMatrixProvider);
+      ref.invalidate(attendanceProvider);
+      ref.invalidate(teacherActivityReportProvider);
+    }
   }
 
   Future<void> refresh() async {
@@ -101,6 +113,12 @@ final gradeScaleProvider =
       GradeScaleNotifier.new,
     );
 
+final gradeScaleScoresProvider = Provider<Map<String, int>>((ref) {
+  final gradeScaleAsync = ref.watch(gradeScaleProvider);
+  final list = gradeScaleAsync.valueOrNull ?? [];
+  return {for (final g in list) g.code: g.score};
+});
+
 // ============================================================================
 // 4. Audit Log Filter & Pagination Notifier
 // ============================================================================
@@ -141,8 +159,6 @@ class AuditLogNotifier extends AsyncNotifier<AuditLogState> {
     final range = ref.watch(auditLogDateRangeProvider);
 
     final initialList = await repo.fetchAuditLogs(
-      limit: pageSize,
-      offset: 0,
       tableName: table,
       fromDate: range?.start,
       toDate: range?.end,
@@ -151,7 +167,6 @@ class AuditLogNotifier extends AsyncNotifier<AuditLogState> {
     return AuditLogState(
       records: initialList,
       hasMore: initialList.length == pageSize,
-      isLoadingMore: false,
     );
   }
 
@@ -167,7 +182,6 @@ class AuditLogNotifier extends AsyncNotifier<AuditLogState> {
 
     try {
       final nextList = await repo.fetchAuditLogs(
-        limit: pageSize,
         offset: current.records.length,
         tableName: table,
         fromDate: range?.start,

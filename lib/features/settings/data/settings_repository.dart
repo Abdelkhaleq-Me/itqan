@@ -39,8 +39,8 @@ class SupabaseSettingsRepository implements SettingsRepository {
 
       if (res == null) {
         return const SchoolSettingsModel(
-          schoolName: 'المدرسة القرآنية',
-          schoolDays: [0, 1, 2, 3, 4],
+          schoolName: 'مدرسة الشيخ الحاج عبدالحي داحيا',
+          schoolDays: [6, 0, 1, 2, 3],
         );
       }
       return SchoolSettingsModel.fromMap(res);

@@ -32,7 +32,7 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
   bool _isLoadingClasses = true;
   bool _isSubmitting = false;
   String? _loadError;
-  String? _submitError;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -42,20 +42,32 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
   }
 
   Future<void> _loadClasses() async {
+    setState(() {
+      _isLoadingClasses = true;
+      _loadError = null;
+    });
+
     try {
-      final classes = await ref
+      final allClasses = await ref
           .read(classesRepositoryProvider)
-          .fetchClasses(isActive: true);
+          .fetchClasses();
+
+      // Show all active classes, plus any archived classes currently assigned to this teacher
+      final visibleClasses = allClasses.where((c) {
+        return c.isActive || _selectedClassIds.contains(c.id);
+      }).toList();
+
       if (mounted) {
         setState(() {
-          _availableClasses = classes;
+          _availableClasses = visibleClasses;
           _isLoadingClasses = false;
         });
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         setState(() {
-          _loadError = e.toString().replaceAll('Exception: ', '');
+          _loadError = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
           _isLoadingClasses = false;
         });
       }
@@ -66,20 +78,18 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
     final l10n = AppLocalizations.of(context)!;
     if (selected == true) {
       if (_selectedClassIds.length >= 2) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.errorMaxClassesExceeded),
-            backgroundColor: Colors.red.shade700,
-            duration: const Duration(seconds: 2),
-          ),
-        );
+        setState(() {
+          _errorMessage = l10n.errorMaxClassesExceeded;
+        });
         return;
       }
       setState(() {
+        _errorMessage = null;
         _selectedClassIds.add(classId);
       });
     } else {
       setState(() {
+        _errorMessage = null;
         _selectedClassIds.remove(classId);
       });
     }
@@ -88,19 +98,17 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context)!;
     if (_selectedClassIds.length > 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.errorMaxClassesExceeded),
-          backgroundColor: Colors.red.shade700,
-        ),
-      );
+      setState(() {
+        _errorMessage = l10n.errorMaxClassesExceeded;
+      });
       return;
     }
 
     setState(() {
       _isSubmitting = true;
-      _submitError = null;
+      _errorMessage = null;
     });
+
     try {
       await ref
           .read(teachersNotifierProvider.notifier)
@@ -114,7 +122,6 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
           SnackBar(
             content: Text(l10n.classesAssignedSuccess),
             backgroundColor: AppTheme.primaryGreen,
-            behavior: SnackBarBehavior.floating,
           ),
         );
         Navigator.of(context).pop(true);
@@ -123,7 +130,7 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
       if (mounted) {
         setState(() {
           _isSubmitting = false;
-          _submitError = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
+          _errorMessage = NetworkErrorMapper.toArabicMessage(e, l10n: l10n);
         });
       }
     }
@@ -136,21 +143,48 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
 
+    final isMaxReached = _selectedClassIds.length == 2;
+
+    // Capacity box styling tailored to theme
+    final Color capacityBgColor = isMaxReached
+        ? (isDark ? Colors.amber.withValues(alpha: 0.15) : Colors.amber.shade50)
+        : (isDark
+              ? colorScheme.primary.withValues(alpha: 0.12)
+              : AppTheme.primaryGreen.withValues(alpha: 0.08));
+
+    final Color capacityBorderColor = isMaxReached
+        ? (isDark ? Colors.amber.withValues(alpha: 0.5) : Colors.amber.shade400)
+        : (isDark
+              ? colorScheme.primary.withValues(alpha: 0.35)
+              : AppTheme.primaryGreen.withValues(alpha: 0.3));
+
+    final Color capacityTextColor = isMaxReached
+        ? (isDark ? const Color(0xFFFFD54F) : Colors.amber.shade900)
+        : (isDark ? const Color(0xFFB8E6BF) : AppTheme.primaryGreenDark);
+
+    final Color capacityIconColor = isMaxReached
+        ? (isDark ? const Color(0xFFFFD54F) : Colors.amber.shade900)
+        : (isDark ? colorScheme.primary : AppTheme.primaryGreenDark);
+
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: isDark ? colorScheme.surfaceContainer : null,
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.assignedClassesTitle,
-            style: const TextStyle(fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              color: colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             widget.teacher.fullName,
             style: TextStyle(
               fontSize: 14,
-              color: colorScheme.primary,
+              color: isDark ? colorScheme.primary : AppTheme.primaryGreenDark,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -159,24 +193,49 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
       content: SizedBox(
         width: double.maxFinite,
         child: _isLoadingClasses
-            ? const Center(heightFactor: 3, child: CircularProgressIndicator())
+            ? Center(
+                heightFactor: 3,
+                child: CircularProgressIndicator(color: colorScheme.primary),
+              )
             : _loadError != null
             ? Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  _loadError!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.red.shade700),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 36,
+                      color: colorScheme.error,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _loadError!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: colorScheme.error),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: _loadClasses,
+                      icon: const Icon(Icons.refresh_rounded, size: 18),
+                      label: Text(l10n.retry),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: colorScheme.primary,
+                        foregroundColor: colorScheme.onPrimary,
+                      ),
+                    ),
+                  ],
                 ),
               )
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (_submitError != null) ...[
+                  // Inline Error Banner (Decision 10)
+                  if (_errorMessage != null) ...[
                     Container(
-                      margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(10),
+                      margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
                         color: isDark
                             ? const Color(0xFF3E1C1C)
@@ -184,8 +243,8 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: isDark
-                              ? const Color(0xFFEF5350).withValues(alpha: 0.5)
-                              : colorScheme.error.withValues(alpha: 0.5),
+                              ? const Color(0xFFEF5350).withValues(alpha: 0.4)
+                              : colorScheme.error.withValues(alpha: 0.4),
                         ),
                       ),
                       child: Row(
@@ -200,12 +259,12 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              _submitError!,
+                              _errorMessage!,
                               style: TextStyle(
                                 color: isDark
                                     ? const Color(0xFFFFCDD2)
                                     : colorScheme.onErrorContainer,
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -214,32 +273,26 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                       ),
                     ),
                   ],
+
+                  // Capacity indicator badge
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: _selectedClassIds.length == 2
-                          ? Colors.amber.shade50
-                          : AppTheme.primaryGreen.withValues(alpha: 0.08),
+                      color: capacityBgColor,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: _selectedClassIds.length == 2
-                            ? Colors.amber.shade400
-                            : AppTheme.primaryGreen.withValues(alpha: 0.3),
-                      ),
+                      border: Border.all(color: capacityBorderColor),
                     ),
                     child: Row(
                       children: [
                         Icon(
-                          _selectedClassIds.length == 2
+                          isMaxReached
                               ? Icons.info_outline_rounded
                               : Icons.check_circle_outline_rounded,
                           size: 18,
-                          color: _selectedClassIds.length == 2
-                              ? Colors.amber.shade900
-                              : AppTheme.primaryGreenDark,
+                          color: capacityIconColor,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -250,9 +303,7 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: _selectedClassIds.length == 2
-                                  ? Colors.amber.shade900
-                                  : AppTheme.primaryGreenDark,
+                              color: capacityTextColor,
                             ),
                           ),
                         ),
@@ -266,7 +317,7 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                       child: Center(
                         child: Text(
                           l10n.emptyClassesTitle,
-                          style: TextStyle(color: Colors.grey.shade600),
+                          style: TextStyle(color: colorScheme.onSurfaceVariant),
                         ),
                       ),
                     )
@@ -275,28 +326,74 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: _availableClasses!.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => Divider(
+                          height: 1,
+                          color: colorScheme.outlineVariant,
+                        ),
                         itemBuilder: (context, index) {
                           final c = _availableClasses![index];
                           final isChecked = _selectedClassIds.contains(c.id);
+                          final isArchived = !c.isActive;
+
                           return CheckboxListTile(
                             value: isChecked,
-                            activeColor: AppTheme.primaryGreen,
-                            title: Text(
-                              c.name,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            activeColor: colorScheme.primary,
+                            checkColor: colorScheme.onPrimary,
+                            title: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    c.name,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: isArchived
+                                          ? colorScheme.onSurfaceVariant
+                                                .withValues(alpha: 0.6)
+                                          : colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ),
+                                if (isArchived)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(
+                                        color: Colors.orange.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'مؤرشفة',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDark
+                                            ? const Color(0xFFFFB74D)
+                                            : Colors.orange.shade800,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                             subtitle: Text(
                               'المستوى ${c.levelOrder}',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade600,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
-                            onChanged: (val) => _onToggleClass(c.id, val),
+                            onChanged: (isArchived && !isChecked)
+                                ? null
+                                : (val) => _onToggleClass(c.id, val),
                           );
                         },
                       ),
@@ -310,26 +407,31 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
           onPressed: _isSubmitting
               ? null
               : () => Navigator.of(context).pop(false),
-          style: TextButton.styleFrom(minimumSize: const Size(80, 48)),
+          style: TextButton.styleFrom(
+            foregroundColor: colorScheme.onSurfaceVariant,
+            minimumSize: const Size(80, 48),
+          ),
           child: Text(l10n.cancel),
         ),
         ElevatedButton(
           onPressed: _isSubmitting || _isLoadingClasses ? null : _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppTheme.primaryGreen,
-            foregroundColor: Colors.white,
+            backgroundColor: colorScheme.primary,
+            foregroundColor: colorScheme.onPrimary,
             minimumSize: const Size(96, 48),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
           ),
           child: _isSubmitting
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      colorScheme.onPrimary,
+                    ),
                   ),
                 )
               : Text(

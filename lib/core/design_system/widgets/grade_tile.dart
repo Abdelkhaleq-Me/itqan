@@ -9,6 +9,7 @@ class GradeTile extends StatelessWidget {
   final bool isSelected;
   final VoidCallback? onTap;
   final bool isCompact;
+  final int? dynamicScore;
 
   const GradeTile({
     super.key,
@@ -16,6 +17,7 @@ class GradeTile extends StatelessWidget {
     this.isSelected = false,
     this.onTap,
     this.isCompact = false,
+    this.dynamicScore,
   });
 
   @override
@@ -24,6 +26,7 @@ class GradeTile extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final (color, icon) = _getGradeStyle(grade);
+    final effectiveScore = dynamicScore ?? grade.score;
     final bgColor = isSelected
         ? (isDark
               ? color.withValues(alpha: 0.28)
@@ -37,7 +40,7 @@ class GradeTile extends StatelessWidget {
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '${grade.labelAr}، ${grade.score} درجة',
+      label: '${grade.labelAr}، $effectiveScore درجة',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -93,7 +96,7 @@ class GradeTile extends StatelessWidget {
                                 ),
                       ),
                       Text(
-                        '${grade.score} درجة',
+                        '$effectiveScore درجة',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,

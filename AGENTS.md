@@ -16,7 +16,7 @@
 - **Arabic & RTL:** Arabic only, RTL default. All user-facing strings must go into `lib/l10n/app_ar.arb`.
 - **Architectural Boundary:** UI never calls Supabase directly: `Widget -> Riverpod Provider -> Repository -> Supabase Client`.
 - **Client Payload Integrity:** For attendance and recitations, the client never sends `class_id` or `recorded_by` (derived server-side). When teachers register a new student, `class_id` is validated via `teaches_class(class_id)` and status is forced to `pending_approval`.
-- **Profile & Account Self-Service:** Teachers and admin can update their own profile details (full_name, username, phone, avatar, bio) and change their passwords. Modifying `role` or `is_active` remains strictly prohibited and guarded at DB level.
+- **Profile & Account Self-Service:** Teachers and admin can update their own profile details (`full_name`, `phone`, `whatsapp`, `avatar_url`, `bio`) and change their passwords via `complete_password_change()`. Modifying `username`, `role`, or `is_active` is strictly prohibited and guarded at the DB level (`guard_profile_update`).
 - **SQL Functions & RPCs:** Every new SQL function must: `set search_path = public; revoke all from public, anon; grant execute to authenticated explicitly`.
 - **Security Mode of RPCs:** Read RPCs are `SECURITY INVOKER`. Any `SECURITY DEFINER` function must check `auth.uid()` / `is_admin()` and document why.
 - **Security & Secrets:** Never put `service_role` / secret keys in the app code, assets, or repository. Only publishable anon keys via `--dart-define-from-file=env.json`.
@@ -29,5 +29,6 @@
 
 ## Workflow
 - **Plan first:** In Antigravity Agent Manager, always use Planning mode and keep tasks granular (one feature or one screen per task).
+- **Mandatory Documentation Rule (قاعدة التوثيق الإلزامية):** كل تعديل أو إصلاح أو ميزة برمجية أو معمارية تتم في المشروع (سواء في الكود، قاعدة البيانات، الهجرات، التصميم، أو الإعدادات) **يجب توثيقها فوراً وبشكل إلزامي** في ملف `docs/CHANGELOG.md` مع ذكر رقم الإصدار، تاريخ التعديل، وصف المشكلة أو الطلب، والملفات المعدلة ونتائج الاختبار.
 - **Verification:** After each task, run: `dart format .`, `flutter analyze`, and `flutter test`. Fix any warnings or issues before committing.
 - **Git:** Make clean, focused commits at the end of each sub-task.

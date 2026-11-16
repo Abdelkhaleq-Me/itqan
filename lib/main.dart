@@ -15,7 +15,7 @@ Future<void> main() async {
   await Supabase.initialize(
     url: AppEnv.supabaseUrl,
     publishableKey: AppEnv.supabaseAnonKey,
-    httpClient: TimeoutHttpClient(timeout: const Duration(seconds: 15)),
+    httpClient: TimeoutHttpClient(),
   );
 
   runApp(const ProviderScope(child: ItqanApp()));

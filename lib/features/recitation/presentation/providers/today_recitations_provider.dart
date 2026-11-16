@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/attendance/data/attendance_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:itqan/features/recitation/data/recitations_repository.dart';
@@ -11,15 +12,21 @@ import 'package:itqan/features/students/domain/models/student_status.dart';
 class StudentTodayItem {
   final StudentModel student;
   final AttendanceModel? attendance;
-  final RecitationModel? recitation;
+  final List<RecitationModel> recitations;
 
   const StudentTodayItem({
     required this.student,
     this.attendance,
-    this.recitation,
+    this.recitations = const [],
   });
 
-  bool get hasRecited => recitation != null;
+  RecitationModel? get latestRecitation =>
+      recitations.isNotEmpty ? recitations.first : null;
+
+  /// للتوافق الخلفي مع الشاشات والاختبارات القائمة
+  RecitationModel? get recitation => latestRecitation;
+
+  bool get hasRecited => recitations.isNotEmpty;
 }
 
 class TodayClassState {
@@ -69,18 +76,20 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
   final StudentsRepository _studentsRepo;
   final RecitationsRepository _recitationsRepo;
   final AttendanceRepository _attendanceRepo;
+  int _requestSeq = 0;
 
   TodayRecitationsNotifier(
     this._studentsRepo,
     this._recitationsRepo,
     this._attendanceRepo,
-  ) : super(TodayClassState(date: DateTime.now()));
+  ) : super(TodayClassState(date: DatePeriodHelper.schoolToday()));
 
   Future<void> load({
     required String classId,
     DateTime? date,
     bool silent = false,
   }) async {
+    final seq = ++_requestSeq;
     final effectiveDate = date ?? state.date;
     final hasExistingData = state.items.isNotEmpty && state.classId == classId;
 
@@ -88,28 +97,30 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
       classId: classId,
       date: effectiveDate,
       isLoading: !hasExistingData && !silent,
-      errorMessage: null,
     );
 
     try {
-      final students = await _studentsRepo.fetchStudents(
-        classId: classId,
-        status: StudentStatus.active,
-      );
+      final (students, recitations, attendanceList) = await (
+        _studentsRepo.fetchStudents(
+          classId: classId,
+          status: StudentStatus.active,
+        ),
+        _recitationsRepo.fetchRecitations(
+          classId: classId,
+          date: effectiveDate,
+        ),
+        _attendanceRepo.fetchClassAttendance(
+          classId: classId,
+          date: effectiveDate,
+        ),
+      ).wait;
 
-      final recitations = await _recitationsRepo.fetchRecitations(
-        classId: classId,
-        date: effectiveDate,
-      );
+      if (seq != _requestSeq) return;
 
-      final attendanceList = await _attendanceRepo.fetchClassAttendance(
-        classId: classId,
-        date: effectiveDate,
-      );
-
-      final recitationsByStudent = {
-        for (final r in recitations) r.studentId: r,
-      };
+      final recitationsByStudent = <String, List<RecitationModel>>{};
+      for (final r in recitations) {
+        recitationsByStudent.putIfAbsent(r.studentId, () => []).add(r);
+      }
 
       final attendanceByStudent = {
         for (final a in attendanceList) a.studentId: a,
@@ -119,7 +130,7 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
         return StudentTodayItem(
           student: s,
           attendance: attendanceByStudent[s.id],
-          recitation: recitationsByStudent[s.id],
+          recitations: recitationsByStudent[s.id] ?? const [],
         );
       }).toList();
 
@@ -130,12 +141,9 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
         return a.student.fullName.compareTo(b.student.fullName);
       });
 
-      state = state.copyWith(
-        items: items,
-        isLoading: false,
-        errorMessage: null,
-      );
+      state = state.copyWith(items: items, isLoading: false);
     } catch (e) {
+      if (seq != _requestSeq) return;
       final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isLoading: false, errorMessage: msg);
     }

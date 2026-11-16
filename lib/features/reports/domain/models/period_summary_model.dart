@@ -58,8 +58,13 @@ class PeriodRecitationSummary {
       newCount: (json['new_count'] as num?)?.toInt() ?? 0,
       nearReviewCount: (json['near_review_count'] as num?)?.toInt() ?? 0,
       farReviewCount: (json['far_review_count'] as num?)?.toInt() ?? 0,
-      newAyahsCount: (json['new_ayahs_count'] as num?)?.toInt() ?? 0,
-      avgGradeScore: (json['avg_grade_score'] as num?)?.toDouble() ?? 0.0,
+      newAyahsCount:
+          ((json['new_ayahs_count'] ?? json['new_ayahs']) as num?)?.toInt() ??
+          0,
+      avgGradeScore:
+          ((json['avg_grade_score'] ?? json['avg_score']) as num?)
+              ?.toDouble() ??
+          0.0,
       totalMistakes: (json['total_mistakes'] as num?)?.toInt() ?? 0,
       totalHesitations: (json['total_hesitations'] as num?)?.toInt() ?? 0,
     );

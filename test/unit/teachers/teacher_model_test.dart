@@ -72,7 +72,6 @@ void main() {
         fullName: 'الشيخ بلال',
         username: 'bilal',
         phone: '0666000000',
-        isActive: true,
       );
 
       final updated = model.copyWith(

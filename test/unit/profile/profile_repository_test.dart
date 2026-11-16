@@ -11,7 +11,6 @@ class MockProfileRepository implements ProfileRepository {
   Future<UserProfile> updateProfile({
     required String id,
     required String fullName,
-    required String username,
     String? phone,
     String? bio,
     String? whatsapp,
@@ -20,7 +19,7 @@ class MockProfileRepository implements ProfileRepository {
     final updated = UserProfile(
       id: id,
       fullName: fullName,
-      username: username,
+      username: mockProfile?.username ?? 'user_name',
       role: mockProfile?.role ?? UserRole.teacher,
       phone: phone,
       bio: bio,
@@ -63,7 +62,7 @@ void main() {
         role: UserRole.teacher,
         isActive: true,
         mustChangePassword: false,
-        createdAt: DateTime(2026, 1, 1),
+        createdAt: DateTime(2026),
       );
     });
 
@@ -73,14 +72,13 @@ void main() {
         final res = await repo.updateProfile(
           id: 'user-1',
           fullName: 'الاسم الجديد',
-          username: 'new_username',
           phone: '0555001122',
           bio: 'معلم قرآن',
           whatsapp: '0555001122',
         );
 
         expect(res.fullName, 'الاسم الجديد');
-        expect(res.username, 'new_username');
+        expect(res.username, 'old_username');
         expect(res.phone, '0555001122');
         expect(res.bio, 'معلم قرآن');
         expect(res.whatsapp, '0555001122');

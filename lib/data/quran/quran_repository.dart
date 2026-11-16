@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,8 +68,8 @@ class QuranRepository {
     required List<SurahModel> surahs,
     required List<AyahModel> ayahs,
   }) {
-    _surahs = List.from(surahs);
-    _ayahs = List.from(ayahs);
+    _surahs = List.from(surahs)..sort((a, b) => a.surahNo.compareTo(b.surahNo));
+    _ayahs = List.from(ayahs)..sort((a, b) => a.ayahId.compareTo(b.ayahId));
 
     _surahByNo.clear();
     for (final s in _surahs) {
@@ -92,7 +93,10 @@ class QuranRepository {
         _thumnRanges[a.thumn] = (a.ayahId, a.ayahId);
       } else {
         final current = _thumnRanges[a.thumn]!;
-        _thumnRanges[a.thumn] = (current.$1, a.ayahId);
+        _thumnRanges[a.thumn] = (
+          math.min(current.$1, a.ayahId),
+          math.max(current.$2, a.ayahId),
+        );
       }
 
       // Track rub ranges
@@ -100,7 +104,10 @@ class QuranRepository {
         _rubRanges[a.rub] = (a.ayahId, a.ayahId);
       } else {
         final current = _rubRanges[a.rub]!;
-        _rubRanges[a.rub] = (current.$1, a.ayahId);
+        _rubRanges[a.rub] = (
+          math.min(current.$1, a.ayahId),
+          math.max(current.$2, a.ayahId),
+        );
       }
 
       // Track hizb ranges
@@ -108,7 +115,10 @@ class QuranRepository {
         _hizbRanges[a.hizb] = (a.ayahId, a.ayahId);
       } else {
         final current = _hizbRanges[a.hizb]!;
-        _hizbRanges[a.hizb] = (current.$1, a.ayahId);
+        _hizbRanges[a.hizb] = (
+          math.min(current.$1, a.ayahId),
+          math.max(current.$2, a.ayahId),
+        );
       }
 
       // Track page ranges
@@ -116,7 +126,10 @@ class QuranRepository {
         _pageRanges[a.page] = (a.ayahId, a.ayahId);
       } else {
         final current = _pageRanges[a.page]!;
-        _pageRanges[a.page] = (current.$1, a.ayahId);
+        _pageRanges[a.page] = (
+          math.min(current.$1, a.ayahId),
+          math.max(current.$2, a.ayahId),
+        );
       }
     }
 

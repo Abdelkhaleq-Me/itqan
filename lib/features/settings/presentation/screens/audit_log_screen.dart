@@ -110,6 +110,10 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             maxChildSize: 0.9,
             expand: false,
             builder: (_, scrollController) {
+              final theme = Theme.of(context);
+              final isDark = theme.brightness == Brightness.dark;
+              final colorScheme = theme.colorScheme;
+
               return Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -120,7 +124,9 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
+                          color: isDark
+                              ? colorScheme.outlineVariant
+                              : Colors.grey.shade300,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -135,10 +141,12 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                         const SizedBox(width: 8),
                         Text(
                           l10n.auditDetailsTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.primaryGreenDark,
+                            color: isDark
+                                ? colorScheme.primary
+                                : AppTheme.primaryGreenDark,
                           ),
                         ),
                       ],
@@ -148,7 +156,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                       '${_formatTableArabic(log.tableName, l10n)} · ${_formatActionArabic(log.action, l10n)} بواسطة ${log.actorName}',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.grey.shade700,
+                        color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const Divider(height: 24),
@@ -157,7 +165,9 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                           ? Center(
                               child: Text(
                                 l10n.noChangesDetected,
-                                style: TextStyle(color: Colors.grey.shade600),
+                                style: TextStyle(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             )
                           : ListView.separated(
@@ -169,11 +179,16 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                 final d = diffs[idx];
                                 return Card(
                                   elevation: 0,
-                                  color: Colors.grey.shade50,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHighest
+                                      .withValues(alpha: 0.4),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                     side: BorderSide(
-                                      color: Colors.grey.shade200,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .outlineVariant,
                                     ),
                                   ),
                                   child: Padding(
@@ -184,10 +199,12 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                       children: [
                                         Text(
                                           d.key,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 14,
-                                            color: AppTheme.primaryGreenDark,
+                                            color: isDark
+                                                ? colorScheme.primary
+                                                : AppTheme.primaryGreenDark,
                                           ),
                                         ),
                                         const SizedBox(height: 8),
@@ -199,7 +216,9 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                               Text(
                                                 '${l10n.oldValue}: ',
                                                 style: TextStyle(
-                                                  color: Colors.red.shade700,
+                                                  color: isDark
+                                                      ? const Color(0xFFEF5350)
+                                                      : Colors.red.shade700,
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 13,
                                                 ),
@@ -208,7 +227,11 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                                 child: Text(
                                                   d.oldVal.toString(),
                                                   style: TextStyle(
-                                                    color: Colors.red.shade900,
+                                                    color: isDark
+                                                        ? const Color(
+                                                            0xFFFFB4AB,
+                                                          )
+                                                        : Colors.red.shade900,
                                                     fontSize: 13,
                                                   ),
                                                 ),
@@ -224,8 +247,10 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                               Text(
                                                 '${l10n.newValue}: ',
                                                 style: TextStyle(
-                                                  color:
-                                                      AppTheme.primaryGreenDark,
+                                                  color: isDark
+                                                      ? colorScheme.primary
+                                                      : AppTheme
+                                                            .primaryGreenDark,
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 13,
                                                 ),
@@ -233,9 +258,11 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                               Expanded(
                                                 child: Text(
                                                   d.newVal.toString(),
-                                                  style: const TextStyle(
-                                                    color: AppTheme
-                                                        .primaryGreenDark,
+                                                  style: TextStyle(
+                                                    color: isDark
+                                                        ? colorScheme.primary
+                                                        : AppTheme
+                                                              .primaryGreenDark,
                                                     fontWeight: FontWeight.bold,
                                                     fontSize: 13,
                                                   ),
@@ -337,7 +364,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
           // Filter Row 2: Date Range
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            color: Colors.grey.shade100,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.5),
             child: Row(
               children: [
                 const Icon(Icons.date_range_rounded, size: 18),
@@ -348,14 +376,14 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                           dateRange.start,
                           dateRange.end,
                         )
-                      : 'كامل الفترة الزمنية',
+                      : l10n.allTimeRange,
                   style: const TextStyle(fontSize: 13),
                 ),
                 const Spacer(),
                 if (dateRange != null)
                   IconButton(
                     icon: const Icon(Icons.clear_rounded, size: 18),
-                    tooltip: 'إلغاء تصفية التاريخ',
+                    tooltip: l10n.clearDateFilter,
                     onPressed: () =>
                         ref.read(auditLogDateRangeProvider.notifier).state =
                             null,
@@ -366,10 +394,10 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                       context: context,
                       initialDateRange: dateRange,
                       firstDate: DateTime(2024),
-                      lastDate: DateTime.now(),
+                      lastDate: DatePeriodHelper.schoolToday(),
                       locale: const Locale('ar'),
                     );
-                    if (picked != null) {
+                    if (picked != null && context.mounted) {
                       ref.read(auditLogDateRangeProvider.notifier).state =
                           picked;
                     }
@@ -419,11 +447,21 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     final tableLabel = _formatTableArabic(log.tableName, l10n);
                     final timeStr = _formatAlgiersTime(log.at);
 
+                    final theme = Theme.of(context);
+                    final isDark = theme.brightness == Brightness.dark;
+                    final colorScheme = theme.colorScheme;
+
                     return Card(
+                      elevation: 0,
+                      color: isDark ? colorScheme.surfaceContainerHigh : null,
                       margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Colors.grey.shade200),
+                        side: BorderSide(
+                          color: isDark
+                              ? colorScheme.outlineVariant
+                              : Colors.grey.shade200,
+                        ),
                       ),
                       child: InkWell(
                         onTap: () => _showDiffBottomSheet(context, log, l10n),
@@ -441,10 +479,14 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                       vertical: 4,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: color.withValues(alpha: 0.15),
+                                      color: color.withValues(
+                                        alpha: isDark ? 0.22 : 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                        color: color.withValues(alpha: 0.3),
+                                        color: color.withValues(
+                                          alpha: isDark ? 0.45 : 0.3,
+                                        ),
                                       ),
                                     ),
                                     child: Text(
@@ -459,16 +501,17 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                   const SizedBox(width: 8),
                                   Text(
                                     tableLabel,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 15,
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
                                   const Spacer(),
                                   Icon(
                                     Icons.arrow_forward_ios_rounded,
                                     size: 14,
-                                    color: Colors.grey.shade400,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ],
                               ),
@@ -478,28 +521,29 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                   Icon(
                                     Icons.person_outline_rounded,
                                     size: 16,
-                                    color: Colors.grey.shade600,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     log.actorName,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
+                                      color: colorScheme.onSurface,
                                     ),
                                   ),
                                   const Spacer(),
                                   Icon(
                                     Icons.access_time_rounded,
                                     size: 16,
-                                    color: Colors.grey.shade600,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
                                     timeStr,
                                     style: TextStyle(
                                       fontSize: 12,
-                                      color: Colors.grey.shade600,
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],

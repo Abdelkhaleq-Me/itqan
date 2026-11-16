@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/data/quran/quran_repository.dart';
 import 'package:itqan/l10n/app_localizations.dart';
@@ -110,14 +111,21 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
     int selectedAyahNo = currentAyah.ayahNo;
 
     final surahs = widget.quranRepo.getAllSurahs();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     final result = await showModalBottomSheet<(int, int)>(
       context: context,
       isScrollControlled: true,
+      backgroundColor: isDark
+          ? theme.colorScheme.surfaceContainerHigh
+          : Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
+        final sheetTheme = Theme.of(ctx);
+        final isDarkSheet = sheetTheme.brightness == Brightness.dark;
         return StatefulBuilder(
           builder: (context, setModalState) {
             final surah = widget.quranRepo.getSurah(selectedSurahNo);
@@ -131,10 +139,10 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                   children: [
                     Text(
                       isStart ? l10n.pickRangeStart : l10n.pickRangeEnd,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.primaryGreenDark,
+                        color: sheetTheme.colorScheme.onSurface,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -143,6 +151,9 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                     // Surah Dropdown
                     DropdownButtonFormField<int>(
                       initialValue: selectedSurahNo,
+                      dropdownColor: isDarkSheet
+                          ? sheetTheme.colorScheme.surfaceContainerHigh
+                          : Colors.white,
                       decoration: InputDecoration(
                         labelText: l10n.surahDropdownLabel,
                         border: const OutlineInputBorder(),
@@ -190,9 +201,17 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: AppTheme.surfaceWarm,
+                              color: isDarkSheet
+                                  ? sheetTheme
+                                        .colorScheme
+                                        .surfaceContainerHighest
+                                  : AppTheme.surfaceWarm,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.grey.shade300),
+                              border: Border.all(
+                                color: isDarkSheet
+                                    ? sheetTheme.colorScheme.outlineVariant
+                                    : Colors.grey.shade300,
+                              ),
                             ),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
@@ -201,9 +220,10 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                                   selectedAyahNo,
                                   surah.ayahCount,
                                 ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
+                                  color: sheetTheme.colorScheme.onSurface,
                                 ),
                               ),
                             ),
@@ -228,7 +248,8 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
 
                     FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppTheme.primaryGreen,
+                        backgroundColor: sheetTheme.colorScheme.primary,
+                        foregroundColor: sheetTheme.colorScheme.onPrimary,
                         minimumSize: const Size(double.infinity, 48),
                       ),
                       onPressed: () {
@@ -260,6 +281,8 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final fromAyah = widget.quranRepo.getAyahById(_fromAyahId);
     final toAyah = widget.quranRepo.getAyahById(_toAyahId);
 
@@ -323,11 +346,13 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: AppTheme.secondaryGreen.withValues(alpha: 0.3),
+              color: isDark
+                  ? theme.colorScheme.outline
+                  : AppTheme.secondaryGreen.withValues(alpha: 0.3),
               width: 1.5,
             ),
           ),
-          color: Colors.white,
+          color: isDark ? AppColors.surfaceCardDark : Colors.white,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
@@ -346,27 +371,33 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.surfaceWarm,
+                            color: isDark
+                                ? theme.colorScheme.surfaceContainerHigh
+                                : AppTheme.surfaceWarm,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
+                            border: Border.all(
+                              color: isDark
+                                  ? theme.colorScheme.outlineVariant
+                                  : Colors.grey.shade300,
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.play_arrow_rounded,
                                     size: 16,
-                                    color: AppTheme.primaryGreen,
+                                    color: theme.colorScheme.primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     l10n.rangeFromPrefix,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.grey,
+                                      color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -377,18 +408,18 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                                 alignment: AlignmentDirectional.centerStart,
                                 child: Text(
                                   fromSurah.nameAr,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryGreenDark,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
                               ),
                               Text(
-                                'آية ${fromAyah.ayahNo}',
+                                '${l10n.unitAyah} ${fromAyah.ayahNo}',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey.shade700,
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -397,12 +428,12 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                       ),
                     ),
 
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Icon(
                         Icons
                             .arrow_back_rounded, // Arabic RTL arrow points left
-                        color: AppTheme.primaryGreen,
+                        color: theme.colorScheme.primary,
                         size: 24,
                       ),
                     ),
@@ -418,27 +449,33 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: AppTheme.surfaceWarm,
+                            color: isDark
+                                ? theme.colorScheme.surfaceContainerHigh
+                                : AppTheme.surfaceWarm,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
+                            border: Border.all(
+                              color: isDark
+                                  ? theme.colorScheme.outlineVariant
+                                  : Colors.grey.shade300,
+                            ),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.stop_rounded,
                                     size: 16,
-                                    color: AppTheme.primaryGreen,
+                                    color: theme.colorScheme.primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
                                     l10n.rangeToPrefix,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
-                                      color: Colors.grey,
+                                      color: theme.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                 ],
@@ -449,18 +486,18 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                                 alignment: AlignmentDirectional.centerStart,
                                 child: Text(
                                   toSurah.nameAr,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: AppTheme.primaryGreenDark,
+                                    color: theme.colorScheme.onSurface,
                                   ),
                                 ),
                               ),
                               Text(
-                                'آية ${toAyah.ayahNo}',
+                                '${l10n.unitAyah} ${toAyah.ayahNo}',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Colors.grey.shade700,
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -481,25 +518,35 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                   children: [
                     _Badge(
                       icon: Icons.format_list_numbered_rounded,
-                      text: '$ayahsCount آية',
-                      color: AppTheme.primaryGreen,
+                      text: '$ayahsCount ${l10n.unitAyah}',
+                      color: theme.colorScheme.primary,
+                      isDark: isDark,
                     ),
                     _Badge(
                       icon: Icons.pie_chart_rounded,
                       text:
-                          'ثمن ${fromAyah.thumn}${fromAyah.thumn != toAyah.thumn ? ' - ${toAyah.thumn}' : ''}',
-                      color: Colors.teal.shade700,
+                          '${l10n.unitThumn} ${fromAyah.thumn}${fromAyah.thumn != toAyah.thumn ? ' - ${toAyah.thumn}' : ''}',
+                      color: isDark
+                          ? Colors.tealAccent.shade200
+                          : Colors.teal.shade700,
+                      isDark: isDark,
                     ),
                     _Badge(
                       icon: Icons.menu_book_rounded,
-                      text: 'حزب ${fromAyah.hizb}',
-                      color: Colors.indigo.shade700,
+                      text: '${l10n.unitHizb} ${fromAyah.hizb}',
+                      color: isDark
+                          ? const Color(0xFF9FA8DA)
+                          : Colors.indigo.shade700,
+                      isDark: isDark,
                     ),
                     _Badge(
                       icon: Icons.auto_stories_rounded,
                       text:
-                          'صفحة ${fromAyah.page}${fromAyah.page != toAyah.page ? ' - ${toAyah.page}' : ''}',
-                      color: Colors.amber.shade900,
+                          '${l10n.unitPage} ${fromAyah.page}${fromAyah.page != toAyah.page ? ' - ${toAyah.page}' : ''}',
+                      color: isDark
+                          ? const Color(0xFFFFB74D)
+                          : Colors.amber.shade900,
+                      isDark: isDark,
                     ),
                   ],
                 ),
@@ -529,10 +576,10 @@ class _AyahRangePickerState extends State<AyahRangePicker> {
                   child: Text(
                     l10n.thumnNavigationLabel(fromAyah.thumn),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: AppTheme.primaryGreenDark,
+                      color: theme.colorScheme.onSurface,
                     ),
                   ),
                 ),
@@ -594,15 +641,21 @@ class _Badge extends StatelessWidget {
   final IconData icon;
   final String text;
   final Color color;
+  final bool isDark;
 
-  const _Badge({required this.icon, required this.text, required this.color});
+  const _Badge({
+    required this.icon,
+    required this.text,
+    required this.color,
+    this.isDark = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
+        color: color.withValues(alpha: isDark ? 0.22 : 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(

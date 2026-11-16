@@ -1791,6 +1791,30 @@
   "@chooseFromGalleryAction": {
     "description": "خيار اختيار صورة من المعرض"
   },
+  "cropImageTitle": "قص الصورة الشخصية",
+  "@cropImageTitle": {
+    "description": "عنوان شاشة قص الصورة الشخصية"
+  },
+  "cropImageHint": "اسحب وحدد الجزء المربع المطلوب إظهاره من الصورة",
+  "@cropImageHint": {
+    "description": "تلميح توضيحي لقص الصورة المربعة"
+  },
+  "confirmCropAction": "تأكيد القص",
+  "@confirmCropAction": {
+    "description": "زر تأكيد قص الصورة"
+  },
+  "cropProcessing": "جاري معالجة الصورة...",
+  "@cropProcessing": {
+    "description": "رسالة معالجة قص الصورة"
+  },
+  "cropFailedError": "تعذر قص الصورة، يرجى المحاولة مرة أخرى",
+  "@cropFailedError": {
+    "description": "رسالة خطأ عند فشل قص الصورة"
+  },
+  "resetCropAction": "إعادة التعيين",
+  "@resetCropAction": {
+    "description": "زر إعادة ضبط مساحة القص"
+  },
   "profileSavedSuccess": "تم حفظ تعديلات الملف الشخصي بنجاح",
   "@profileSavedSuccess": {
     "description": "رسالة نجاح حفظ الملف الشخصي"
@@ -2402,5 +2426,137 @@
   "actionAddTenAyahs": "+ 10 آيات",
   "@actionAddTenAyahs": {
     "description": "زر إضافة 10 آيات"
+  },
+  "mapLegendCompleted": "مكتمل (8/8)",
+  "@mapLegendCompleted": {
+    "description": "دليل خريطة الحفظ: حزب مكتمل"
+  },
+  "mapLegendInProgress": "قيد الحفظ (1-7)",
+  "@mapLegendInProgress": {
+    "description": "دليل خريطة الحفظ: حزب قيد الحفظ"
+  },
+  "mapLegendNotStarted": "غير مبدوء",
+  "@mapLegendNotStarted": {
+    "description": "دليل خريطة الحفظ: حزب غير مبدوء"
+  },
+  "unitAyah": "آية",
+  "@unitAyah": {
+    "description": "وحدة الآية"
+  },
+  "unitThumn": "ثمن",
+  "@unitThumn": {
+    "description": "وحدة الثمن"
+  },
+  "unitHizb": "حزب",
+  "@unitHizb": {
+    "description": "وحدة الحزب"
+  },
+  "unitPage": "صفحة",
+  "@unitPage": {
+    "description": "وحدة الصفحة"
+  },
+  "clearAction": "مسح",
+  "@clearAction": {
+    "description": "زر المسح"
+  },
+  "closeTooltip": "إغلاق",
+  "@closeTooltip": {
+    "description": "تلميح زر الإغلاق"
+  },
+  "searchHint": "بحث...",
+  "@searchHint": {
+    "description": "نص تلميح البحث"
+  },
+  "showPasswordTooltip": "إظهار كلمة السر",
+  "@showPasswordTooltip": {
+    "description": "تلميح إظهار كلمة السر"
+  },
+  "hidePasswordTooltip": "إخفاء كلمة السر",
+  "@hidePasswordTooltip": {
+    "description": "تلميح إخفاء كلمة السر"
+  },
+  "themeModeAutoShort": "تلقائي",
+  "@themeModeAutoShort": {
+    "description": "المظهر التلقائي مختصر"
+  },
+  "themeModeLightShort": "فاتح",
+  "@themeModeLightShort": {
+    "description": "المظهر الفاتح مختصر"
+  },
+  "themeModeDarkShort": "داكن",
+  "@themeModeDarkShort": {
+    "description": "المظهر الداكن مختصر"
+  },
+  "guardianLabel": "ولي الأمر",
+  "@guardianLabel": {
+    "description": "تسمية ولي الأمر"
+  },
+  "enrollmentDate": "تاريخ التسجيل",
+  "@enrollmentDate": {
+    "description": "تسمية تاريخ التسجيل"
+  },
+  "reportAverageScore": "معدل: {score}",
+  "@reportAverageScore": {
+    "description": "عرض معدل الطالب في التقارير",
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "reportAttendanceRatio": "حضور: {present}/{total} ({rate}%)",
+  "@reportAttendanceRatio": {
+    "description": "عرض نسبة الحضور في التقارير",
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "reportRecitationsCount": "تسميع: {count} ({ayahs} آية جديدة)",
+  "@reportRecitationsCount": {
+    "description": "عرض عدد التسميعات والآيات الجديدة في التقارير",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ayahs": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyPeriodPerformance": "لا توجد سجلات أداء مسجلة في هذه الفترة",
+  "@emptyPeriodPerformance": {
+    "description": "رسالة عدم وجود سجلات أداء في تقرير الفترة"
+  },
+  "thumnAndRubLabel": "الثمن {thumn} • الربع {rub}",
+  "@thumnAndRubLabel": {
+    "description": "تسمية الثمن والربع في تفاصيل الحزب",
+    "placeholders": {
+      "thumn": {
+        "type": "int"
+      },
+      "rub": {
+        "type": "int"
+      }
+    }
+  },
+  "allTimeRange": "كامل الفترة الزمنية",
+  "@allTimeRange": {
+    "description": "نص النطاق الزمني غير المحدد في سجل التدقيق"
+  },
+  "clearDateFilter": "إلغاء تصفية التاريخ",
+  "@clearDateFilter": {
+    "description": "تلميح زر إلغاء تصفية التاريخ في سجل التدقيق"
+  },
+  "periodCustom": "مخصص",
+  "@periodCustom": {
+    "description": "تسمية الفترة المخصصة في التقارير"
   }
 }

@@ -24,6 +24,7 @@ class _FakeAuthRepo implements AuthRepository {
   Future<UserProfile> signIn({
     required String username,
     required String password,
+    UserRole? expectedRole,
   }) async => throw UnimplementedError();
 
   @override
@@ -45,7 +46,7 @@ Widget _buildNavBarTestApp({
     role: role,
     isActive: true,
     mustChangePassword: false,
-    createdAt: DateTime(2026, 1, 1),
+    createdAt: DateTime(2026),
   );
 
   final authState = AuthState(

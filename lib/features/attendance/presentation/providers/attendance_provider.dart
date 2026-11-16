@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/attendance/data/attendance_repository.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
@@ -88,10 +89,12 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
   final StudentsRepository _studentsRepo;
   final Ref _ref;
 
+  int _requestSeq = 0;
+
   AttendanceNotifier(this._attendanceRepo, this._studentsRepo, this._ref)
     : super(
         AttendanceState(
-          date: DateTime.now(),
+          date: DatePeriodHelper.schoolToday(),
           isAdmin:
               _ref.read(authNotifierProvider).profile?.role == UserRole.admin,
         ),
@@ -102,7 +105,14 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
     DateTime? date,
     int session = 1,
   }) async {
-    final effectiveDate = date ?? state.date;
+    final seq = ++_requestSeq;
+    final candidateDate = date ?? state.date;
+    final effectiveDate = DateTime(
+      candidateDate.year,
+      candidateDate.month,
+      candidateDate.day,
+    );
+
     final isAdmin =
         _ref.read(authNotifierProvider).profile?.role == UserRole.admin;
 
@@ -111,32 +121,30 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       date: effectiveDate,
       session: session,
       isLoading: true,
-      errorMessage: null,
       isAdmin: isAdmin,
     );
 
     try {
-      // Fetch school edit window settings
-      final editDays = await _attendanceRepo.fetchEditWindowDays();
+      final (editDays, students, records) = await (
+        _attendanceRepo.fetchEditWindowDays(),
+        _studentsRepo.fetchStudents(
+          classId: classId,
+          status: StudentStatus.active,
+        ),
+        _attendanceRepo.fetchClassAttendance(
+          classId: classId,
+          date: effectiveDate,
+          session: session,
+        ),
+      ).wait;
 
-      // Fetch active students in class
-      final students = await _studentsRepo.fetchStudents(
-        classId: classId,
-        status: StudentStatus.active,
-      );
-
-      // Fetch existing attendance records
-      final records = await _attendanceRepo.fetchClassAttendance(
-        classId: classId,
-        date: effectiveDate,
-        session: session,
-      );
+      if (seq != _requestSeq) return;
 
       final Map<String, AttendanceStatus> newStatuses = {};
       final Map<String, String?> newNotes = {};
       final Map<String, String> newRecordIds = {};
 
-      final recordsByStudentId = {for (var r in records) r.studentId: r};
+      final recordsByStudentId = {for (final r in records) r.studentId: r};
 
       for (final student in students) {
         final existing = recordsByStudentId[student.id];
@@ -161,9 +169,9 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         editWindowDays: editDays,
         isLoading: false,
         isModified: false,
-        errorMessage: null,
       );
     } catch (e) {
+      if (seq != _requestSeq) return;
       final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isLoading: false, errorMessage: msg);
     }
@@ -213,10 +221,17 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
   }
 
   Future<void> changeDate(DateTime newDate) async {
+    final schoolToday = DatePeriodHelper.schoolToday();
+    final normalized = DateTime(newDate.year, newDate.month, newDate.day);
+    if (normalized.isAfter(schoolToday)) {
+      // Future dates are forbidden for attendance recording or evaluation
+      return;
+    }
+
     if (state.classId != null) {
       await initialize(
         classId: state.classId!,
-        date: newDate,
+        date: normalized,
         session: state.session,
       );
     }
@@ -237,7 +252,20 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       return false;
     }
 
-    state = state.copyWith(isSaving: true, errorMessage: null);
+    final today = DatePeriodHelper.schoolToday();
+    final targetDate = DateTime(
+      state.date.year,
+      state.date.month,
+      state.date.day,
+    );
+    if (targetDate.isAfter(today)) {
+      state = state.copyWith(
+        errorMessage: 'لا يمكن تسجيل أو تقييم الحضور لتاريخ في المستقبل',
+      );
+      return false;
+    }
+
+    state = state.copyWith(isSaving: true);
 
     try {
       final recordsToUpsert = <AttendanceModel>[];
@@ -285,7 +313,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       return false;
     }
 
-    state = state.copyWith(isSaving: true, errorMessage: null);
+    state = state.copyWith(isSaving: true);
 
     try {
       await _attendanceRepo.deleteAttendance(recordId);

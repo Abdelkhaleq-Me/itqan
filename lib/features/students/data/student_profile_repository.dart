@@ -283,8 +283,11 @@ class SupabaseStudentProfileRepository implements StudentProfileRepository {
         final m = r as Map<String, dynamic>;
         return ((m['from'] as num).toInt(), (m['to'] as num).toInt());
       }).toList();
+    } on PostgrestException {
+      rethrow;
     } catch (e) {
-      return [];
+      if (e is Exception) rethrow;
+      throw Exception('تعذر جلب خريطة الحفظ للطالب: $e');
     }
   }
 

@@ -285,6 +285,42 @@ void main() {
       expect(retryFired, isTrue);
     });
 
+    testWidgets(
+      'EmptyState and ErrorState do not overflow in tight vertical constraints (e.g. 95px)',
+      (tester) async {
+        await tester.pumpWidget(
+          _wrapWithApp(
+            const SizedBox(
+              height: 95,
+              width: 400,
+              child: EmptyState(
+                title: 'لا يوجد طلبة',
+                icon: Icons.people_outline_rounded,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('لا يوجد طلبة'), findsOneWidget);
+
+        await tester.pumpWidget(
+          _wrapWithApp(
+            const SizedBox(
+              height: 95,
+              width: 400,
+              child: ErrorState(message: 'تعذر تحميل البيانات'),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('تعذر تحميل البيانات'), findsOneWidget);
+      },
+    );
+
     testWidgets('BrandLogo renders CustomPaint with octagram', (tester) async {
       await tester.pumpWidget(_wrapWithApp(const BrandLogo(size: 80)));
       await tester.pumpAndSettle();

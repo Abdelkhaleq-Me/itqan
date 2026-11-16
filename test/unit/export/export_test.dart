@@ -6,7 +6,7 @@ import 'package:itqan/features/reports/domain/models/period_summary_model.dart';
 void main() {
   group('ExcelExportService', () {
     final summary = PeriodSummaryModel(
-      fromDate: DateTime(2026, 11, 1),
+      fromDate: DateTime(2026, 11),
       toDate: DateTime(2026, 11, 7),
       attendance: const PeriodAttendanceSummary(
         totalSessions: 20,

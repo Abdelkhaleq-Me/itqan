@@ -141,7 +141,7 @@ abstract final class AppTheme {
         color: isDark ? AppColors.surfaceCardDark : AppColors.surfaceCardLight,
         shape: RoundedRectangleBorder(
           borderRadius: AppRadii.lg,
-          side: BorderSide(color: colorScheme.outline, width: 1.0),
+          side: BorderSide(color: colorScheme.outline),
         ),
         margin: EdgeInsets.zero,
       ),

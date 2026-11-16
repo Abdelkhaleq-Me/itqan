@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/constants/app_constants.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,7 +11,6 @@ abstract class ProfileRepository {
   Future<UserProfile> updateProfile({
     required String id,
     required String fullName,
-    required String username,
     String? phone,
     String? bio,
     String? whatsapp,
@@ -34,23 +35,20 @@ class SupabaseProfileRepository implements ProfileRepository {
   Future<UserProfile> updateProfile({
     required String id,
     required String fullName,
-    required String username,
     String? phone,
     String? bio,
     String? whatsapp,
     String? avatarUrl,
   }) async {
-    final cleanUsername = username.trim().toLowerCase();
     final cleanFullName = fullName.trim();
 
-    if (cleanUsername.isEmpty || cleanFullName.isEmpty) {
-      throw Exception('الاسم الكامل واسم المستخدم حقول إجبارية');
+    if (cleanFullName.isEmpty) {
+      throw Exception('الاسم الكامل حقل إجباري');
     }
 
     try {
       final payload = <String, dynamic>{
         'full_name': cleanFullName,
-        'username': cleanUsername,
         'phone': phone?.trim().isEmpty == true ? null : phone?.trim(),
         'bio': bio?.trim().isEmpty == true ? null : bio?.trim(),
         'whatsapp': whatsapp?.trim().isEmpty == true ? null : whatsapp?.trim(),
@@ -113,14 +111,34 @@ class SupabaseProfileRepository implements ProfileRepository {
 
   @override
   Future<void> changePassword({required String newPassword}) async {
-    if (newPassword.length < 8) {
-      throw Exception('كلمة السر يجب ألا تقل عن 8 أحرف');
+    final trimmed = newPassword.trim();
+    if (trimmed.length < AppConstants.minPasswordLength) {
+      throw Exception(
+        'كلمة السر يجب ألا تقل عن ${AppConstants.minPasswordLength} أحرف',
+      );
     }
 
     try {
-      await _client.auth.updateUser(UserAttributes(password: newPassword));
+      // 1. Update password in Supabase Auth
+      try {
+        await _client.auth.updateUser(UserAttributes(password: trimmed));
+      } on AuthException catch (e) {
+        final msg = e.message.toLowerCase();
+        final isSamePassword =
+            e.code == 'same_password' ||
+            msg.contains('different from the old password') ||
+            msg.contains('same_password');
+
+        if (!isSamePassword) {
+          rethrow;
+        }
+      }
+      // 2. Mark must_change_password as false in profiles via secure RPC
+      await _client.rpc('complete_password_change');
     } on AuthException catch (e) {
-      throw Exception(e.message);
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
+    } on PostgrestException catch (e) {
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
       if (e is Exception) rethrow;
       throw Exception('فشل تغيير كلمة السر');

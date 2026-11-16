@@ -26,6 +26,8 @@ class TimeoutHttpClient extends http.BaseClient {
               throw const ServerTimeoutException();
             },
           );
+    } on AppException {
+      rethrow;
     } on TimeoutException {
       throw const ServerTimeoutException();
     } on SocketException {

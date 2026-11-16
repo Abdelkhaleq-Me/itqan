@@ -12,7 +12,7 @@ void main() {
     });
 
     test('maps DB future date error to friendly Arabic explanation', () {
-      final rawError =
+      const rawError =
           'PostgrestException(message: لا يمكن تسجيل تاريخ مستقبلي, code: P0001)';
       final mapped = ErrorHelpers.mapDatabaseError(rawError, l10n);
 

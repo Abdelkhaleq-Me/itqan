@@ -58,9 +58,10 @@ String? calculateAuthRedirect({
     }
 
     // Role-based restrictions:
-    // Teachers are strictly prohibited from admin screens
+    // Teachers are strictly prohibited from admin screens and teacher activity report
     if (profile.role == UserRole.teacher &&
-        currentPath.startsWith(AppRoutes.admin)) {
+        (currentPath.startsWith(AppRoutes.admin) ||
+            currentPath == AppRoutes.teacherActivityReport)) {
       return AppRoutes.teacher;
     }
 

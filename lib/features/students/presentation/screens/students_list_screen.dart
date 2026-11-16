@@ -9,8 +9,8 @@ import 'package:itqan/core/design_system/widgets/app_search_field.dart';
 import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
-import 'package:itqan/features/classes/data/classes_repository.dart';
-import 'package:itqan/features/classes/domain/models/class_model.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
+import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
 import 'package:itqan/features/students/presentation/providers/students_provider.dart';
@@ -27,14 +27,12 @@ class StudentsListScreen extends ConsumerStatefulWidget {
 }
 
 class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
-  List<ClassModel> _classes = [];
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
-    _loadClasses();
   }
 
   @override
@@ -51,13 +49,6 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
     }
   }
 
-  Future<void> _loadClasses() async {
-    try {
-      final res = await ref.read(classesRepositoryProvider).fetchClasses();
-      if (mounted) setState(() => _classes = res);
-    } catch (_) {}
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -65,6 +56,7 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final studentsAsync = ref.watch(studentsNotifierProvider);
+    final classesAsync = ref.watch(teacherAssignedClassesProvider);
     final selectedIds = ref.watch(selectedStudentIdsProvider);
     final classFilter = ref.watch(studentClassFilterProvider);
     final statusFilter = ref.watch(studentStatusFilterProvider);
@@ -151,7 +143,7 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                       id: 'unassigned',
                       label: l10n.unassignedClass,
                     ),
-                    ..._classes.map(
+                    ...(classesAsync.asData?.value ?? []).map(
                       (c) => FilterChipItem(id: c.id, label: c.name),
                     ),
                   ],
@@ -193,7 +185,7 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
             child: studentsAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (err, _) => ErrorState(
-                message: err.toString().replaceAll('Exception: ', ''),
+                message: NetworkErrorMapper.toArabicMessage(err, l10n: l10n),
                 onRetry: () =>
                     ref.read(studentsNotifierProvider.notifier).refresh(),
               ),
@@ -264,11 +256,13 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
                               studentIds: selectedIds.toList(),
                             ),
                           );
+                          if (!context.mounted) return;
+
                           if (changed == true) {
                             ref
                                 .read(studentsNotifierProvider.notifier)
                                 .clearSelection();
-                            ref
+                            await ref
                                 .read(studentsNotifierProvider.notifier)
                                 .refresh();
                           }
@@ -456,7 +450,7 @@ class _StudentCard extends ConsumerWidget {
                           children: [
                             const Icon(Icons.account_box_outlined, size: 20),
                             const SizedBox(width: 8),
-                            Text(l10n.studentProfileTitle),
+                            Expanded(child: Text(l10n.studentProfileTitle)),
                           ],
                         ),
                       ),
@@ -466,7 +460,7 @@ class _StudentCard extends ConsumerWidget {
                           children: [
                             const Icon(Icons.edit_outlined, size: 20),
                             const SizedBox(width: 8),
-                            Text(l10n.editStudent),
+                            Expanded(child: Text(l10n.editStudent)),
                           ],
                         ),
                       ),
@@ -479,7 +473,7 @@ class _StudentCard extends ConsumerWidget {
                               size: 20,
                             ),
                             const SizedBox(width: 8),
-                            Text(l10n.moveStudent),
+                            Expanded(child: Text(l10n.moveStudent)),
                           ],
                         ),
                       ),
@@ -489,18 +483,18 @@ class _StudentCard extends ConsumerWidget {
                           children: [
                             const Icon(Icons.sync_rounded, size: 20),
                             const SizedBox(width: 8),
-                            Text(l10n.studentStatus),
+                            Expanded(child: Text(l10n.studentStatus)),
                           ],
                         ),
                       ),
                     ],
                     onSelected: (val) async {
                       if (val == 'profile') {
-                        context.push('/students/${student.id}');
+                        await context.push('/students/${student.id}');
                       } else if (val == 'edit') {
-                        StudentFormDialog.show(context, student: student);
+                        await StudentFormDialog.show(context, student: student);
                       } else if (val == 'move') {
-                        MoveStudentDialog.showSingle(
+                        await MoveStudentDialog.showSingle(
                           context,
                           studentId: student.id,
                           studentName: student.fullName,
@@ -567,35 +561,39 @@ class _StudentCard extends ConsumerWidget {
                   color: colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: student.className != null
-                        ? colorScheme.primary.withValues(
-                            alpha: isDark ? 0.2 : 0.1,
-                          )
-                        : (isDark
-                              ? const Color(0xFF332005)
-                              : Colors.orange.shade50),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    student.className ?? l10n.unassignedClass,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
                       color: student.className != null
-                          ? colorScheme.primary
+                          ? colorScheme.primary.withValues(
+                              alpha: isDark ? 0.2 : 0.1,
+                            )
                           : (isDark
-                                ? const Color(0xFFFFB74D)
-                                : Colors.orange.shade900),
+                                ? const Color(0xFF332005)
+                                : Colors.orange.shade50),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      student.className ?? l10n.unassignedClass,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: student.className != null
+                            ? colorScheme.primary
+                            : (isDark
+                                  ? const Color(0xFFFFB74D)
+                                  : Colors.orange.shade900),
+                      ),
                     ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 if (student.guardianName != null &&
                     student.guardianName!.isNotEmpty) ...[
                   Icon(
@@ -604,26 +602,33 @@ class _StudentCard extends ConsumerWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    student.guardianName!,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  Flexible(
+                    child: Text(
+                      student.guardianName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
                 if (student.guardianPhone != null &&
                     student.guardianPhone!.isNotEmpty) ...[
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Icon(
                     Icons.phone_outlined,
                     size: 14,
                     color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 4),
-                  Text(
-                    student.guardianPhone!,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: colorScheme.onSurfaceVariant,
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      student.guardianPhone!,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],

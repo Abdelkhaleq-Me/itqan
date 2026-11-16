@@ -29,60 +29,62 @@ class EmptyState extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Center(
-      child: Padding(
-        padding: EdgeInsets.all(isCompact ? AppSpacing.lg : AppSpacing.xxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: isCompact ? 56 : 76,
-              height: isCompact ? 56 : 76,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(
-                  alpha: 0.5,
+      child: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(isCompact ? AppSpacing.lg : AppSpacing.xxl),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: isCompact ? 56 : 76,
+                height: isCompact ? 56 : 76,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.5,
+                  ),
+                  shape: BoxShape.circle,
                 ),
-                shape: BoxShape.circle,
+                child: Icon(
+                  icon,
+                  size: isCompact ? 28 : 40,
+                  color: theme.colorScheme.primary,
+                ),
               ),
-              child: Icon(
-                icon,
-                size: isCompact ? 28 : 40,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style:
-                  (isCompact
-                          ? theme.textTheme.titleMedium
-                          : theme.textTheme.headlineSmall)
-                      ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            if (subtitle != null) ...[
-              const SizedBox(height: AppSpacing.xs + 2),
+              SizedBox(height: isCompact ? AppSpacing.md : AppSpacing.lg),
               Text(
-                subtitle!,
+                title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style:
+                    (isCompact
+                            ? theme.textTheme.titleMedium
+                            : theme.textTheme.headlineSmall)
+                        ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              if (subtitle != null) ...[
+                const SizedBox(height: AppSpacing.xs + 2),
+                Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
-              ),
+              ],
+              if (actionWidget != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                actionWidget!,
+              ] else if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                AppButton.filled(
+                  isFullWidth: false,
+                  label: actionLabel,
+                  onPressed: onAction,
+                ),
+              ],
             ],
-            if (actionWidget != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              actionWidget!,
-            ] else if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              AppButton.filled(
-                isFullWidth: false,
-                label: actionLabel,
-                onPressed: onAction,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
