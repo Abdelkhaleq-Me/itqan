@@ -65,7 +65,7 @@
 
 | الشاشة الترحيبية (الوضع الفاتح) | شاشة تسجيل الدخول (الوضع الداكن) |
 | :---: | :---: |
-| <img src="docs/screenshots/welcome_light.png" alt="الشاشة الترحيبية - الوضع الفاتح" width="260" /> | <img src="docs/screenshots/login_admin_dark.png" alt="شاشة تسجيل الدخول - الوضع الداكن" width="260" /> |
+| <img src="docs/screenshots/app_welcome_light.jpg" alt="الشاشة الترحيبية - الوضع الفاتح" width="260" /> | <img src="docs/screenshots/app_login_admin_dark.png" alt="شاشة تسجيل الدخول - الوضع الداكن" width="260" /> |
 
 </div>
 

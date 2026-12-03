@@ -73,7 +73,7 @@
 5. **الاختبارات ([whatsapp_helper_test.dart](file:///e:/work/itqan/test/core/whatsapp_helper_test.dart), [absent_whatsapp_sheet_test.dart](file:///e:/work/itqan/test/unit/attendance/absent_whatsapp_sheet_test.dart), [attendance_screen_test.dart](file:///e:/work/itqan/test/unit/attendance/attendance_screen_test.dart)):**
    - اختبارات أحادية لتنسيق الأرقام وبناء الرسائل والروابط، واختبارات واجهة للنافذة السفلية وزر واتساب في شاشة الحضور.
 6. **توثيق المستودع ([README.md](file:///e:/work/itqan/README.md)):**
-   - استبدال القالب الافتراضي بملف README عربي احترافي يشمل الشعار، الشارات، المميزات حسب الدور، لقطات الشاشة، البنية المعمارية، ودليل التشغيل وبناء APK/EXE ومثبت Inno Setup.
+   - استبدال القالب الافتراضي بملف README عربي احترافي يشمل الشعار، الشارات، المميزات حسب الدور، لقطات الشاشة الفعلية ([app_welcome_light.jpg](file:///e:/work/itqan/docs/screenshots/app_welcome_light.jpg) و[app_login_admin_dark.png](file:///e:/work/itqan/docs/screenshots/app_login_admin_dark.png))، البنية المعمارية، ودليل التشغيل وبناء APK/EXE ومثبت Inno Setup.
 
 ---
 
