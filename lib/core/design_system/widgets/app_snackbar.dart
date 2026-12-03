@@ -74,11 +74,12 @@ abstract final class AppSnackbar {
     required String message,
     VoidCallback? onRetry,
   }) {
+    final l10n = AppLocalizations.of(context);
     show(
       context,
       message: message,
       type: AppSnackbarType.error,
-      undoLabel: onRetry != null ? 'إعادة المحاولة' : null,
+      undoLabel: onRetry != null ? (l10n?.retry ?? 'إعادة المحاولة') : null,
       onUndo: onRetry,
     );
   }

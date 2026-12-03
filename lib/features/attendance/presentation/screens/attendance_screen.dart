@@ -12,10 +12,13 @@ import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
+import 'package:itqan/core/utils/whatsapp_helper.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
+import 'package:itqan/features/attendance/presentation/widgets/absent_whatsapp_sheet.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
+import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class AttendanceScreen extends ConsumerStatefulWidget {
@@ -45,20 +48,19 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     final classesState = ref.read(teacherAssignedClassesProvider);
     final classes = classesState.value ?? [];
 
-    if ((_selectedClassId == null ||
-            !classes.any((c) => c.id == _selectedClassId)) &&
-        classes.isNotEmpty) {
-      _selectedClassId = classes.first.id;
+    if (classes.isEmpty) return;
+
+    if (_selectedClassId != null &&
+        !classes.any((c) => c.id == _selectedClassId)) {
+      _selectedClassId = null;
     }
 
-    if (_selectedClassId != null) {
-      ref
-          .read(attendanceProvider.notifier)
-          .initialize(
-            classId: _selectedClassId!,
-            date: widget.initialDate ?? DatePeriodHelper.schoolToday(),
-          );
-    }
+    ref
+        .read(attendanceProvider.notifier)
+        .initialize(
+          classId: _selectedClassId,
+          date: widget.initialDate ?? DatePeriodHelper.schoolToday(),
+        );
   }
 
   Future<void> _handleSaveAttendance() async {
@@ -72,6 +74,13 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
 
     if (success) {
       AppSnackBar.showSuccess(context, message: l10n.attendanceSavedSuccess);
+      final latestState = ref.read(attendanceProvider);
+      final absentStudents = latestState.students
+          .where((s) => latestState.statuses[s.id] == AttendanceStatus.absent)
+          .toList();
+      if (absentStudents.isNotEmpty) {
+        await _showAbsentWhatsAppSheet(latestState, absentStudents);
+      }
     } else {
       final latestState = ref.read(attendanceProvider);
       final errorMsg = latestState.errorMessage ?? l10n.errorUnknown;
@@ -81,6 +90,61 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
         onRetry: _handleSaveAttendance,
       );
     }
+  }
+
+  Future<void> _sendWhatsAppToGuardian(
+    StudentModel student,
+    AttendanceState state,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    final normalized = WhatsAppHelper.normalizePhoneNumber(
+      student.guardianPhone,
+    );
+    if (normalized == null) {
+      AppSnackBar.showTopError(context, message: l10n.noGuardianPhone);
+      return;
+    }
+
+    final message = WhatsAppHelper.buildAbsenceMessage(
+      studentName: student.fullName,
+      guardianName: student.guardianName,
+      className: student.className,
+      sessionDate: state.date,
+      session: state.session,
+      schoolName: l10n.welcomeSchoolName,
+      note: state.notes[student.id],
+    );
+
+    final launched = await WhatsAppHelper.launchWhatsApp(
+      rawPhone: student.guardianPhone,
+      message: message,
+    );
+
+    if (!launched && mounted) {
+      AppSnackBar.showTopError(context, message: l10n.whatsappLaunchFailed);
+    }
+  }
+
+  Future<void> _showAbsentWhatsAppSheet(
+    AttendanceState state,
+    List<StudentModel> absentStudents,
+  ) async {
+    final l10n = AppLocalizations.of(context)!;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => AbsentWhatsAppSheet(
+        absentStudents: absentStudents,
+        sessionDate: state.date,
+        session: state.session,
+        notes: state.notes,
+        schoolName: l10n.welcomeSchoolName,
+      ),
+    );
   }
 
   Future<void> _pickDate(DateTime currentDate) async {
@@ -184,20 +248,32 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     ) {
       final nextClasses = next.value ?? [];
       if (nextClasses.isNotEmpty) {
-        if (_selectedClassId == null ||
+        if (_selectedClassId != null &&
             !nextClasses.any((c) => c.id == _selectedClassId)) {
           setState(() {
-            _selectedClassId = nextClasses.first.id;
+            _selectedClassId = null;
           });
           ref
               .read(attendanceProvider.notifier)
               .initialize(
-                classId: nextClasses.first.id,
+                date: widget.initialDate ?? DatePeriodHelper.schoolToday(),
+              );
+        } else if (prev?.value == null || prev!.value!.isEmpty) {
+          ref
+              .read(attendanceProvider.notifier)
+              .initialize(
+                classId: _selectedClassId,
                 date: widget.initialDate ?? DatePeriodHelper.schoolToday(),
               );
         }
       }
     });
+
+    final safeSelectedClassId =
+        (_selectedClassId != null &&
+            classes.any((c) => c.id == _selectedClassId))
+        ? _selectedClassId
+        : null;
 
     final dateFormat = DateFormat('EEEE d MMMM yyyy', 'ar');
     final schoolToday = DatePeriodHelper.schoolToday();
@@ -250,10 +326,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 children: [
                   // Class Selection Dropdown
                   if (classes.isNotEmpty)
-                    DropdownButtonFormField<String>(
-                      initialValue:
-                          _selectedClassId ??
-                          (classes.isNotEmpty ? classes.first.id : null),
+                    DropdownButtonFormField<String?>(
+                      key: ValueKey(safeSelectedClassId),
+                      initialValue: safeSelectedClassId,
                       decoration: InputDecoration(
                         labelText: l10n.classesManagement,
                         isDense: true,
@@ -262,17 +337,19 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                           vertical: 10,
                         ),
                       ),
-                      items: classes
-                          .map(
-                            (c) => DropdownMenuItem(
-                              value: c.id,
-                              child: Text(c.name),
-                            ),
-                          )
-                          .toList(),
+                      items: [
+                        DropdownMenuItem<String?>(
+                          child: Text(l10n.allStudentsFilter),
+                        ),
+                        ...classes.map(
+                          (c) => DropdownMenuItem<String?>(
+                            value: c.id,
+                            child: Text(c.name),
+                          ),
+                        ),
+                      ],
                       onChanged: (newClassId) {
-                        if (newClassId != null &&
-                            newClassId != _selectedClassId) {
+                        if (newClassId != _selectedClassId) {
                           setState(() {
                             _selectedClassId = newClassId;
                           });
@@ -531,6 +608,7 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 attendanceState,
                 colorScheme,
                 isDark,
+                classes,
               ),
             ),
 
@@ -602,8 +680,9 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     AttendanceState state,
     ColorScheme colorScheme,
     bool isDark,
+    List<ClassModel> classes,
   ) {
-    if (_selectedClassId == null) {
+    if (classes.isEmpty) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -656,8 +735,12 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
     if (state.students.isEmpty) {
       return EmptyState(
         icon: Icons.people_outline_rounded,
-        title: l10n.noStudentsInClass,
-        subtitle: l10n.noStudentsAssignedToClass,
+        title: _selectedClassId == null
+            ? l10n.emptyStudentsTitle
+            : l10n.noStudentsInClass,
+        subtitle: _selectedClassId == null
+            ? l10n.emptyStudentsSubtitle
+            : l10n.noStudentsAssignedToClass,
       );
     }
 
@@ -694,12 +777,42 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      student.fullName,
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                      ),
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            student.fullName,
+                            style: AppTypography.titleMedium.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        if (_selectedClassId == null &&
+                            student.className != null) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.primary.withValues(
+                                alpha: isDark ? 0.2 : 0.1,
+                              ),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              student.className!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     if (note != null && note.isNotEmpty) ...[
                       const SizedBox(height: 4),
@@ -728,6 +841,24 @@ class _AttendanceScreenState extends ConsumerState<AttendanceScreen> {
                   ],
                 ),
               ),
+
+              // WhatsApp Guardian Button for Absent Students (>= 48dp)
+              if (status == AttendanceStatus.absent)
+                IconButton(
+                  iconSize: 22,
+                  tooltip: l10n.notifyGuardianWhatsAppTooltip,
+                  icon: Icon(
+                    Icons.chat_rounded,
+                    color:
+                        WhatsAppHelper.normalizePhoneNumber(
+                              student.guardianPhone,
+                            ) !=
+                            null
+                        ? const Color(0xFF25D366)
+                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.45),
+                  ),
+                  onPressed: () => _sendWhatsAppToGuardian(student, state),
+                ),
 
               // Note Action Button (>= 48dp)
               IconButton(

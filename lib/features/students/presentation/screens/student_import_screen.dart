@@ -580,7 +580,9 @@ class _ImportRowCard extends StatelessWidget {
                 // Name
                 Expanded(
                   child: Text(
-                    row.fullName.isNotEmpty ? row.fullName : '— (اسم مفقود) —',
+                    row.fullName.isNotEmpty
+                        ? row.fullName
+                        : l10n.missingNamePlaceholder,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -622,7 +624,7 @@ class _ImportRowCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        row.isValid ? 'صالح' : 'خطأ',
+                        row.isValid ? l10n.statusValid : l10n.statusError,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,

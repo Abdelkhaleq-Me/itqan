@@ -60,11 +60,28 @@ class HolidaysNotifier extends AsyncNotifier<List<HolidayModel>> {
     return repo.fetchHolidays();
   }
 
+  Future<void> saveHoliday(HolidayModel holiday) async {
+    final repo = ref.read(settingsRepositoryProvider);
+    await repo.saveHoliday(holiday);
+    ref.invalidateSelf();
+    await future;
+    _invalidateDependentProviders();
+  }
+
   Future<void> addHoliday(DateTime date, String label) async {
     final repo = ref.read(settingsRepositoryProvider);
     await repo.addHoliday(date, label);
     ref.invalidateSelf();
     await future;
+    _invalidateDependentProviders();
+  }
+
+  Future<void> deleteHolidayModel(HolidayModel holiday) async {
+    final repo = ref.read(settingsRepositoryProvider);
+    await repo.deleteHolidayModel(holiday);
+    ref.invalidateSelf();
+    await future;
+    _invalidateDependentProviders();
   }
 
   Future<void> deleteHoliday(DateTime date) async {
@@ -72,6 +89,14 @@ class HolidaysNotifier extends AsyncNotifier<List<HolidayModel>> {
     await repo.deleteHoliday(date);
     ref.invalidateSelf();
     await future;
+    _invalidateDependentProviders();
+  }
+
+  void _invalidateDependentProviders() {
+    ref.invalidate(teacherActivityReportProvider);
+    ref.invalidate(adminDashboardProvider);
+    ref.invalidate(periodSummaryProvider);
+    ref.invalidate(attendanceMatrixProvider);
   }
 
   Future<void> refresh() async {

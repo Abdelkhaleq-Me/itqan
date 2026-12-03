@@ -30,6 +30,7 @@ class ItqanApp extends ConsumerWidget {
       locale: const Locale('ar'),
       builder: (context, child) {
         return AppUpdateCheckerGate(
+          navigatorKey: rootNavigatorKey,
           child: Stack(
             children: [
               ?child,

@@ -34,7 +34,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
       );
 
       final filename =
-          'نشاط_المعلمين_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.xlsx';
+          'itqan_teacher_activity_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.xlsx';
 
       await ExportManager.shareExcel(
         bytes: bytes,
@@ -67,7 +67,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
       );
 
       final filename =
-          'نشاط_المعلمين_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.pdf';
+          'itqan_teacher_activity_${DatePeriodHelper.toIsoDate(data.fromDate)}_${DatePeriodHelper.toIsoDate(data.toDate)}.pdf';
 
       await ExportManager.sharePdf(
         bytes: bytes,
@@ -100,7 +100,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
         title: Text(l10n.teacherActivityTitle),
         actions: [
           PopupMenuButton<String>(
-            tooltip: 'تصدير التقرير',
+            tooltip: l10n.exportReportTooltip,
             icon: const Icon(Icons.share_rounded),
             onSelected: (val) async {
               final data = reportAsync.valueOrNull;
@@ -205,7 +205,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_right_rounded),
-                  tooltip: 'الفترة السابقة',
+                  tooltip: l10n.previousPeriodTooltip,
                   onPressed: () =>
                       ref.read(reportsFilterProvider.notifier).previousPeriod(),
                 ),
@@ -218,7 +218,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded),
-                  tooltip: 'الفترة التالية',
+                  tooltip: l10n.nextPeriodTooltip,
                   onPressed: () =>
                       ref.read(reportsFilterProvider.notifier).nextPeriod(),
                 ),
@@ -266,7 +266,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
 
                     final lastActiveStr = t.lastActiveDate != null
                         ? DatePeriodHelper.formatArabic(t.lastActiveDate!)
-                        : 'لا يوجد نشاط سابق';
+                        : l10n.noPreviousActivity;
 
                     return AppCard(
                       child: Column(
@@ -299,7 +299,9 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                                     ),
                                     if (t.assignedClasses.isNotEmpty)
                                       Text(
-                                        'الحلقات: ${t.assignedClasses.join("، ")}',
+                                        l10n.assignedClassesList(
+                                          t.assignedClasses.join("، "),
+                                        ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: colorScheme.onSurfaceVariant,
@@ -351,7 +353,12 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                                     data.expectedSchoolDays,
                                   ),
                                   subtitle: data.expectedSchoolDays > 0
-                                      ? '${((t.daysAttendanceRecorded / data.expectedSchoolDays) * 100).toStringAsFixed(0)}% انتظام'
+                                      ? l10n.attendanceRegularityRate(
+                                          ((t.daysAttendanceRecorded /
+                                                      data.expectedSchoolDays) *
+                                                  100)
+                                              .toStringAsFixed(0),
+                                        )
                                       : '0%',
                                 ),
                               ),
@@ -366,7 +373,7 @@ class TeacherActivityReportScreen extends ConsumerWidget {
                                   title: l10n.recitationsTotalCount(
                                     t.recitationsRecorded,
                                   ),
-                                  subtitle: 'تسميعات مسجلة',
+                                  subtitle: l10n.recitationsRecordedSubtitle,
                                 ),
                               ),
                             ],

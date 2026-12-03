@@ -236,7 +236,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                'لم تُسند أي حلقة لحسابك بعد',
+                                l10n.noClassAssignedTitle,
                                 style: AppTypography.titleMedium.copyWith(
                                   fontWeight: FontWeight.bold,
                                   color: colorScheme.onSurface,
@@ -245,7 +245,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                'يرجى التواصل مع إدارة المدرسة لإسناد حلقة لحسابك لتتمكن من تسجيل الحضور والتسميع ومتابعة طلبات الطلبة.',
+                                l10n.noClassAssignedBody,
                                 style: AppTypography.bodySmall.copyWith(
                                   color: colorScheme.onSurfaceVariant,
                                   height: 1.5,
@@ -259,7 +259,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   Icons.refresh_rounded,
                                   size: 18,
                                 ),
-                                label: const Text('تحديث البيانات'),
+                                label: Text(l10n.refreshDataButton),
                               ),
                             ],
                           ),
@@ -378,7 +378,9 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    'المستوى ${classes.first.levelOrder}',
+                                    l10n.levelOrderText(
+                                      classes.first.levelOrder,
+                                    ),
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -397,7 +399,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                           children: [
                             Expanded(
                               child: StatTile(
-                                label: 'الحاضرون',
+                                label: l10n.attendeesStat,
                                 value: '${todayState.presentCount}',
                                 leadingIcon: Icon(
                                   Icons.check_circle_outline_rounded,
@@ -410,7 +412,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: StatTile(
-                                label: 'سُمّع اليوم',
+                                label: l10n.recitedToday,
                                 value: '${todayState.recitedCount}',
                                 leadingIcon: Icon(
                                   Icons.record_voice_over_rounded,
@@ -423,7 +425,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                               child: StatTile(
-                                label: 'المتبقون',
+                                label: l10n.remainingStat,
                                 value: '${todayState.remainingCount}',
                                 leadingIcon: Icon(
                                   Icons.pending_actions_rounded,
@@ -857,7 +859,7 @@ class _TeacherTodayScreenState extends ConsumerState<TeacherTodayScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     IconButton(
-                                      tooltip: 'تسجيل تسميع إضافي (مراجعة)',
+                                      tooltip: l10n.addExtraRecitationTooltip,
                                       style: IconButton.styleFrom(
                                         minimumSize: const Size(
                                           AppTouchTargets.minTarget,

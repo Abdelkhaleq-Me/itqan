@@ -3,6 +3,15 @@ import 'package:itqan/features/auth/domain/models/user_profile.dart';
 
 enum AuthStatus { initial, unauthenticated, authenticated }
 
+/// Domain-level authentication lifecycle events, fully decoupled from any backend SDK.
+enum AuthSessionEvent {
+  signedIn,
+  signedOut,
+  tokenRefreshed,
+  userUpdated,
+  other,
+}
+
 @immutable
 class AuthState {
   final AuthStatus status;

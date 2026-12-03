@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/reports/data/reports_repository.dart';
@@ -84,7 +85,11 @@ class ReportsFilterNotifier extends Notifier<ReportsFilterState> {
       final ws = await repo.fetchSchoolWeekStart();
       if (_disposed) return;
       state = state.copyWith(schoolWeekStart: ws);
-    } catch (_) {
+    } catch (e, st) {
+      assert(() {
+        debugPrint('ReportsFilterNotifier._loadWeekStart failed: $e\n$st');
+        return true;
+      }());
       // Retain default schoolWeekStart (0 = Sunday) if offline or in tests
     }
   }
@@ -188,7 +193,7 @@ final periodSummaryProvider = FutureProvider.autoDispose<PeriodSummaryModel>((
 final attendanceMatrixProvider = FutureProvider.autoDispose
     .family<
       AttendanceMatrixModel,
-      ({String classId, DateTime from, DateTime to})
+      ({String? classId, DateTime from, DateTime to})
     >((ref, arg) async {
       final repo = ref.watch(reportsRepositoryProvider);
       return repo.fetchAttendanceMatrix(

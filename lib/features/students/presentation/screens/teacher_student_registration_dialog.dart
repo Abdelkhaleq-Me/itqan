@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
@@ -66,12 +67,12 @@ class _TeacherStudentRegistrationDialogState
   }
 
   Future<void> _pickBirthDate() async {
-    final now = DateTime.now();
+    final today = DatePeriodHelper.schoolToday();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _birthDate ?? DateTime(now.year - 10),
-      firstDate: DateTime(now.year - 90),
-      lastDate: now,
+      initialDate: _birthDate ?? DateTime(today.year - 10),
+      firstDate: DateTime(today.year - 90),
+      lastDate: today,
     );
     if (picked != null && mounted) {
       setState(() => _birthDate = picked);

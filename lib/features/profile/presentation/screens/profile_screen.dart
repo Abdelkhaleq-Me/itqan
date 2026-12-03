@@ -501,7 +501,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         labelText: l10n.usernameLabel,
                         prefixIcon: const Icon(Icons.alternate_email_rounded),
                         enabled: false,
-                        helperText: 'اسم المستخدم هو معرّف تسجيل الدخول ولا يمكن تعديله',
+                        helperText: l10n.usernameReadOnlyHelper,
                       ),
                       const SizedBox(height: 14),
                       AppTextField(

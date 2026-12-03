@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_button.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 /// Modal dialog styled with rounded corners and consistent Arabic action ergonomics.
 class AppDialog extends StatelessWidget {
@@ -124,7 +125,10 @@ class AppDialog extends StatelessWidget {
           [
             if (cancelLabel != null || onCancel != null)
               AppButton.text(
-                label: cancelLabel ?? 'إلغاء',
+                label:
+                    cancelLabel ??
+                    AppLocalizations.of(context)?.cancel ??
+                    'إلغاء',
                 onPressed: () {
                   if (onCancel != null) {
                     onCancel!();
@@ -137,7 +141,10 @@ class AppDialog extends StatelessWidget {
               AppButton.filled(
                 isFullWidth: false,
                 customColor: isDestructive ? theme.colorScheme.error : null,
-                label: confirmLabel ?? 'تأكيد',
+                label:
+                    confirmLabel ??
+                    AppLocalizations.of(context)?.confirmAction ??
+                    'تأكيد',
                 onPressed: () {
                   if (onConfirm != null) {
                     onConfirm!();

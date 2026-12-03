@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class AttendanceRepository {
   Future<List<AttendanceModel>> fetchClassAttendance({
-    required String classId,
+    String? classId,
     required DateTime date,
     int session = 1,
   });
@@ -39,7 +39,7 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
 
   @override
   Future<List<AttendanceModel>> fetchClassAttendance({
-    required String classId,
+    String? classId,
     required DateTime date,
     int session = 1,
   }) async {
@@ -47,12 +47,17 @@ class SupabaseAttendanceRepository implements AttendanceRepository {
       final dateStr =
           '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
-      final res = await _client
+      var query = _client
           .from('attendance')
           .select(_selectQuery)
-          .eq('class_id', classId)
           .eq('session_date', dateStr)
           .eq('session', session);
+
+      if (classId != null && classId.isNotEmpty) {
+        query = query.eq('class_id', classId);
+      }
+
+      final res = await query;
 
       return (res as List<dynamic>)
           .map((item) => AttendanceModel.fromMap(item as Map<String, dynamic>))

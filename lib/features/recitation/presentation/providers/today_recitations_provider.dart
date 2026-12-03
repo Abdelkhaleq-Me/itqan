@@ -115,7 +115,7 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
         ),
       ).wait;
 
-      if (seq != _requestSeq) return;
+      if (seq != _requestSeq || !mounted) return;
 
       final recitationsByStudent = <String, List<RecitationModel>>{};
       for (final r in recitations) {
@@ -143,7 +143,7 @@ class TodayRecitationsNotifier extends StateNotifier<TodayClassState> {
 
       state = state.copyWith(items: items, isLoading: false);
     } catch (e) {
-      if (seq != _requestSeq) return;
+      if (seq != _requestSeq || !mounted) return;
       final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isLoading: false, errorMessage: msg);
     }

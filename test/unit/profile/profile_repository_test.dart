@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/profile/data/profile_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockProfileRepository implements ProfileRepository {
   UserProfile? mockProfile;
@@ -101,5 +104,29 @@ void main() {
       await repo.changePassword(newPassword: 'newSecretPassword123');
       expect(repo.lastUpdatedPassword, 'newSecretPassword123');
     });
+
+    test(
+      'SupabaseProfileRepository rejects avatar exceeding 2MB before upload',
+      () async {
+        final client = SupabaseClient('https://mock.supabase.co', 'anon-key');
+        final realRepo = SupabaseProfileRepository(client);
+        final oversizedBytes = Uint8List(2 * 1024 * 1024 + 1);
+
+        expect(
+          () => realRepo.uploadAvatar(
+            userId: 'user-1',
+            imageBytes: oversizedBytes,
+            fileExtension: 'png',
+          ),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('حجم الصورة يتجاوز الحد الأقصى المسموح به (2 ميغابايت)'),
+            ),
+          ),
+        );
+      },
+    );
   });
 }

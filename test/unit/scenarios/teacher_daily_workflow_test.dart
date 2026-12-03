@@ -82,10 +82,12 @@ class _FakeAttendanceRepo implements AttendanceRepository {
 
   @override
   Future<List<AttendanceModel>> fetchClassAttendance({
-    required String classId,
+    String? classId,
     required DateTime date,
     int session = 1,
-  }) async => attendanceRecords.where((a) => a.classId == classId).toList();
+  }) async => attendanceRecords
+      .where((a) => classId == null || a.classId == classId)
+      .toList();
 
   @override
   Future<int> fetchEditWindowDays() async => editWindowDays;

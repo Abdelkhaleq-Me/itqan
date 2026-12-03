@@ -79,6 +79,64 @@ void main() {
       expect(serialized['holiday_date'], '2026-05-15');
       expect(serialized['label'], 'عيد الفطر');
     });
+
+    test(
+      'supports multi-day holidays and calculates durationDays correctly',
+      () {
+        final model = HolidayModel(
+          label: 'عيد الفطر المبارك',
+          startDate: DateTime(2026, 3, 20),
+          endDate: DateTime(2026, 3, 24),
+        );
+
+        expect(model.durationDays, 5);
+        expect(model.isMultiDay, isTrue);
+        expect(model.matchesDate(DateTime(2026, 3, 19)), isFalse);
+        expect(model.matchesDate(DateTime(2026, 3, 20)), isTrue);
+        expect(model.matchesDate(DateTime(2026, 3, 22)), isTrue);
+        expect(model.matchesDate(DateTime(2026, 3, 24)), isTrue);
+        expect(model.matchesDate(DateTime(2026, 3, 25)), isFalse);
+
+        final map = model.toMap();
+        expect(map['start_date'], '2026-03-20');
+        expect(map['end_date'], '2026-03-24');
+        expect(map['is_annual'], isFalse);
+
+        final fromMap = HolidayModel.fromMap(map);
+        expect(fromMap.label, 'عيد الفطر المبارك');
+        expect(fromMap.durationDays, 5);
+        expect(fromMap.isMultiDay, isTrue);
+      },
+    );
+
+    test('supports annual recurring holidays across different years', () {
+      final model = HolidayModel(
+        label: 'عيد الاستقلال والشباب',
+        startDate: DateTime(2026, 7, 5),
+        endDate: DateTime(2026, 7, 5),
+        isAnnual: true,
+      );
+
+      expect(model.isAnnual, isTrue);
+      expect(model.durationDays, 1);
+      expect(model.isMultiDay, isFalse);
+
+      // Matches in 2026
+      expect(model.matchesDate(DateTime(2026, 7, 5)), isTrue);
+      expect(model.matchesDate(DateTime(2026, 7, 6)), isFalse);
+
+      // Matches in 2027 (recurring)
+      expect(model.matchesDate(DateTime(2027, 7, 5)), isTrue);
+
+      // Matches in 2028
+      expect(model.matchesDate(DateTime(2028, 7, 5)), isTrue);
+
+      final map = model.toMap();
+      expect(map['is_annual'], isTrue);
+      final fromMap = HolidayModel.fromMap(map);
+      expect(fromMap.isAnnual, isTrue);
+      expect(fromMap.matchesDate(DateTime(2029, 7, 5)), isTrue);
+    });
   });
 
   group('GradeScaleModel', () {

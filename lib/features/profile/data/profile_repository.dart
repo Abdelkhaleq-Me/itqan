@@ -83,8 +83,16 @@ class SupabaseProfileRepository implements ProfileRepository {
     required Uint8List imageBytes,
     required String fileExtension,
   }) async {
+    const maxAvatarSizeBytes = 2 * 1024 * 1024; // 2 MB
+    if (imageBytes.lengthInBytes > maxAvatarSizeBytes) {
+      throw Exception('حجم الصورة يتجاوز الحد الأقصى المسموح به (2 ميغابايت)');
+    }
+
     try {
-      final sanitizedExt = fileExtension.replaceAll('.', '').toLowerCase();
+      const allowedExts = {'jpg', 'jpeg', 'png', 'webp'};
+      final rawExt = fileExtension.replaceAll('.', '').toLowerCase();
+      final sanitizedExt = allowedExts.contains(rawExt) ? rawExt : 'jpg';
+      final mimeExt = sanitizedExt == 'jpg' ? 'jpeg' : sanitizedExt;
       final path =
           '$userId/${DateTime.now().millisecondsSinceEpoch}.$sanitizedExt';
 
@@ -95,7 +103,7 @@ class SupabaseProfileRepository implements ProfileRepository {
             imageBytes,
             fileOptions: FileOptions(
               upsert: true,
-              contentType: 'image/$sanitizedExt',
+              contentType: 'image/$mimeExt',
             ),
           );
 

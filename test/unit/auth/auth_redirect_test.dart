@@ -243,5 +243,42 @@ void main() {
         },
       );
     });
+
+    group('Debug Design route access in Release vs Debug', () {
+      test('allows /debug/design when isDebugMode is true (default)', () {
+        final redirect = calculateAuthRedirect(
+          currentPath: AppRoutes.debugDesign,
+          status: AuthStatus.unauthenticated,
+        );
+        expect(redirect, isNull);
+      });
+
+      test('blocks and redirects /debug/design to /welcome when unauthenticated and isDebugMode is false', () {
+        final redirect = calculateAuthRedirect(
+          currentPath: AppRoutes.debugDesign,
+          status: AuthStatus.unauthenticated,
+          isDebugMode: false,
+        );
+        expect(redirect, AppRoutes.welcome);
+      });
+
+      test('redirects /debug/design based on role when authenticated and isDebugMode is false', () {
+        final teacherRedirect = calculateAuthRedirect(
+          currentPath: AppRoutes.debugDesign,
+          status: AuthStatus.authenticated,
+          profile: testTeacherProfile,
+          isDebugMode: false,
+        );
+        expect(teacherRedirect, AppRoutes.teacher);
+
+        final adminRedirect = calculateAuthRedirect(
+          currentPath: AppRoutes.debugDesign,
+          status: AuthStatus.authenticated,
+          profile: testAdminProfile,
+          isDebugMode: false,
+        );
+        expect(adminRedirect, AppRoutes.admin);
+      });
+    });
   });
 }

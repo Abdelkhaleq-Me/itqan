@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:itqan/core/constants/app_constants.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
+import 'package:itqan/features/auth/domain/models/auth_state.dart'
+    show AuthSessionEvent;
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -14,7 +16,7 @@ class MockResilientAuthRepository implements AuthRepository {
   UserProfile? currentUserProfile;
 
   @override
-  Stream<AuthState> get onAuthStateChange => const Stream.empty();
+  Stream<AuthSessionEvent> get onAuthStateChange => const Stream.empty();
 
   @override
   Future<UserProfile?> getCurrentUserProfile() async => currentUserProfile;

@@ -19,7 +19,9 @@ class AttendanceMatrixTable extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
-            'لا يوجد طلبة مسجلون في هذه الطبقة',
+            matrix.classId.isEmpty
+                ? l10n.noStudentsEnrolled
+                : l10n.noStudentsInThisClass,
             style: TextStyle(color: Colors.grey.shade600),
           ),
         ),
@@ -74,22 +76,31 @@ class AttendanceMatrixTable extends StatelessWidget {
                   ),
                 );
               }),
-              const DataColumn(
+              DataColumn(
                 label: Text(
-                  'حاضر',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  l10n.attendanceColPresent,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
-              const DataColumn(
+              DataColumn(
                 label: Text(
-                  'غائب',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  l10n.attendanceColAbsent,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
-              const DataColumn(
+              DataColumn(
                 label: Text(
-                  'النسبة',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  l10n.attendanceColRate,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
               ),
             ],
@@ -97,18 +108,38 @@ class AttendanceMatrixTable extends StatelessWidget {
               return DataRow(
                 cells: [
                   DataCell(
-                    Text(
-                      student.fullName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          student.fullName,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        if (matrix.classId.isEmpty &&
+                            student.className != null &&
+                            student.className!.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            student.className!,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   ...matrix.dates.map((d) {
                     final dateKey = DatePeriodHelper.toIsoDate(d);
                     final status = student.records[dateKey];
-                    return DataCell(Center(child: _buildStatusCell(status)));
+                    return DataCell(
+                      Center(child: _buildStatusCell(status, l10n)),
+                    );
                   }),
                   DataCell(
                     Center(
@@ -173,7 +204,7 @@ class AttendanceMatrixTable extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusCell(String? status) {
+  Widget _buildStatusCell(String? status, AppLocalizations l10n) {
     if (status == null) {
       return Text(
         '—',
@@ -186,19 +217,19 @@ class AttendanceMatrixTable extends StatelessWidget {
 
     switch (status) {
       case 'present':
-        letter = 'ح';
+        letter = l10n.attendanceLetterPresent;
         color = AppTheme.primaryGreen;
         break;
       case 'absent':
-        letter = 'غ';
+        letter = l10n.attendanceLetterAbsent;
         color = Colors.red.shade700;
         break;
       case 'late':
-        letter = 'م';
+        letter = l10n.attendanceLetterLate;
         color = Colors.orange.shade800;
         break;
       case 'excused':
-        letter = 'ع';
+        letter = l10n.attendanceLetterExcused;
         color = Colors.blue.shade700;
         break;
     }

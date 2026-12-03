@@ -1,4 +1,3 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { verifyAdminCaller } from '../_shared/auth.ts';
 
@@ -72,17 +71,25 @@ Deno.serve(async (req) => {
       );
     }
 
-    const tempPassword =
-      rawTempPassword && rawTempPassword.length >= 8
-        ? rawTempPassword
-        : generateRandomPassword(10);
+    if (
+      rawTempPassword &&
+      rawTempPassword.length > 0 &&
+      rawTempPassword.length < 8
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'كلمة السر المؤقتة يجب ألا تقل عن 8 أحرف' }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    const tempPassword = rawTempPassword || generateRandomPassword(10);
 
     const email = `${cleanUsername}@school.local`;
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseServiceRoleKey =
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const adminClient = createClient(supabaseUrl, supabaseServiceRoleKey);
+    const adminClient = context!.adminClient;
 
     // 3. Check if username already exists in profiles
     const { data: existingProfile } = await adminClient

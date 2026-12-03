@@ -5,8 +5,13 @@ import 'package:itqan/features/app_update/presentation/widgets/app_update_dialog
 
 class AppUpdateCheckerGate extends ConsumerStatefulWidget {
   final Widget child;
+  final GlobalKey<NavigatorState>? navigatorKey;
 
-  const AppUpdateCheckerGate({super.key, required this.child});
+  const AppUpdateCheckerGate({
+    super.key,
+    required this.child,
+    this.navigatorKey,
+  });
 
   @override
   ConsumerState<AppUpdateCheckerGate> createState() =>
@@ -23,8 +28,14 @@ class _AppUpdateCheckerGateState extends ConsumerState<AppUpdateCheckerGate> {
         if (info.hasUpdate && !_dialogShown && mounted) {
           _dialogShown = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              AppUpdateDialog.show(context, info);
+            if (!mounted) return;
+            final navContext =
+                widget.navigatorKey?.currentContext ??
+                Navigator.maybeOf(context)?.context;
+            if (navContext != null) {
+              AppUpdateDialog.show(navContext, info);
+            } else {
+              _dialogShown = false;
             }
           });
         }

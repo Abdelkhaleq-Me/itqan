@@ -300,7 +300,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => AppErrorView(
           error: err,
-          title: 'خطأ في تحميل بيانات المصحف',
+          title: l10n.quranDataLoadError,
           onRetry: () => ref.refresh(quranInitProvider),
         ),
         data: (quranRepo) {
@@ -351,7 +351,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
-                                  widget.studentName ?? 'الطالب',
+                                  widget.studentName ?? l10n.studentLabel,
                                   style: TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.bold,
@@ -501,7 +501,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                         // 4. Mistakes and Hesitations Steppers
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            final isCompact = constraints.maxWidth < 320;
+                            final isCompact = constraints.maxWidth < 340;
                             if (isCompact) {
                               return Column(
                                 children: [
@@ -599,8 +599,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                           enabled: _isEditable,
                           decoration: InputDecoration(
                             labelText: l10n.notesLabel,
-                            hintText:
-                                'ملاحظات حول جودة الحفظ أو أحكام التجويد...',
+                            hintText: l10n.recitationNotesHint,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -851,7 +850,7 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '$resolvedScore د',
+                  '$resolvedScore ${AppLocalizations.of(context)?.degreeShortUnit ?? 'د'}',
                   style: TextStyle(
                     color: scoreColor,
                     fontSize: 12,
@@ -911,24 +910,23 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton.filledTonal(
-                  iconSize: 20,
-                  padding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: AppTouchTargets.minTarget,
-                    minHeight: AppTouchTargets.minTarget,
-                  ),
-                  onPressed: onDecrement,
-                  icon: const Icon(Icons.remove_rounded),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton.filledTonal(
+                iconSize: 22,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: AppTouchTargets.minTarget,
+                  minHeight: AppTouchTargets.minTarget,
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                onPressed: onDecrement,
+                icon: const Icon(Icons.remove_rounded),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
                     '$value',
                     style: TextStyle(
@@ -938,19 +936,18 @@ class _RecitationFormScreenState extends ConsumerState<RecitationFormScreen> {
                     ),
                   ),
                 ),
-                IconButton.filledTonal(
-                  iconSize: 20,
-                  padding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  constraints: const BoxConstraints(
-                    minWidth: AppTouchTargets.minTarget,
-                    minHeight: AppTouchTargets.minTarget,
-                  ),
-                  onPressed: onIncrement,
-                  icon: const Icon(Icons.add_rounded),
+              ),
+              IconButton.filledTonal(
+                iconSize: 22,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: AppTouchTargets.minTarget,
+                  minHeight: AppTouchTargets.minTarget,
                 ),
-              ],
-            ),
+                onPressed: onIncrement,
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
           ),
         ],
       ),

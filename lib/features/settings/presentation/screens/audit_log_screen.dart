@@ -153,7 +153,11 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '${_formatTableArabic(log.tableName, l10n)} · ${_formatActionArabic(log.action, l10n)} بواسطة ${log.actorName}',
+                      l10n.auditLogEntrySubtitle(
+                        _formatTableArabic(log.tableName, l10n),
+                        _formatActionArabic(log.action, l10n),
+                        log.actorName,
+                      ),
                       style: TextStyle(
                         fontSize: 13,
                         color: colorScheme.onSurfaceVariant,

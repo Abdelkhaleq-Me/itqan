@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:itqan/core/theme/app_theme.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/app_update/presentation/providers/app_update_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,18 +20,60 @@ class AppUpdateDialog extends StatelessWidget {
 
   Future<void> _launchDownloadUrl(BuildContext context, String url) async {
     final uri = Uri.tryParse(url);
-    if (uri != null && await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (uri == null || uri.scheme != 'https') {
+      if (context.mounted) {
+        final l10n = AppLocalizations.of(context);
+        AppSnackBar.showTopError(
+          context,
+          message:
+              l10n?.urlLaunchError ??
+              l10n?.errorUnknown ??
+              'تعذر فتح الرابط المطلوب',
+        );
+      }
+      return;
+    }
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        final l10n = AppLocalizations.of(context);
+        AppSnackBar.showTopError(
+          context,
+          message:
+              l10n?.urlLaunchError ??
+              l10n?.errorUnknown ??
+              'تعذر فتح الرابط المطلوب',
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        final l10n = AppLocalizations.of(context);
+        AppSnackBar.showTopError(
+          context,
+          message:
+              l10n?.urlLaunchError ??
+              l10n?.errorUnknown ??
+              'تعذر فتح الرابط المطلوب',
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final release = updateInfo.release;
+    if (release == null) {
+      return const SizedBox.shrink();
+    }
+
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final release = updateInfo.release!;
     final isMandatory = updateInfo.isMandatory;
 
     return PopScope(

@@ -174,7 +174,9 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
-                                    isPassing ? 'ناجح' : 'يحتاج إعادة',
+                                    isPassing
+                                        ? l10n.gradePassingStatus
+                                        : l10n.gradeNeedsRetestStatus,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
@@ -186,7 +188,10 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'الرمز التقني: ${g.code} · الترتيب: ${g.sortOrder}',
+                              l10n.gradeTechnicalCodeAndOrder(
+                                g.code,
+                                g.sortOrder,
+                              ),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colorScheme.onSurfaceVariant,
@@ -198,7 +203,7 @@ class _GradeScaleScreenState extends ConsumerState<GradeScaleScreen> {
                       IconButton(
                         icon: const Icon(Icons.edit_rounded),
                         color: colorScheme.onSurfaceVariant,
-                        tooltip: 'تعديل',
+                        tooltip: l10n.editTooltip,
                         onPressed: () => _editGradeLevel(context, g, l10n),
                       ),
                     ],
@@ -257,7 +262,7 @@ class _EditGradeDialogState extends State<_EditGradeDialog> {
           const Icon(Icons.stars_rounded, color: Colors.amber),
           const SizedBox(width: 8),
           Text(
-            'تعديل مستوى: ${widget.grade.labelAr}',
+            l10n.editGradeLevelTitle(widget.grade.labelAr),
             style: TextStyle(color: colorScheme.onSurface),
           ),
         ],
@@ -279,11 +284,11 @@ class _EditGradeDialogState extends State<_EditGradeDialog> {
               ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
-                  return 'يرجى إدخال الدرجة';
+                  return l10n.enterScorePrompt;
                 }
                 final num = int.tryParse(val.trim());
                 if (num == null || num < 0 || num > 100) {
-                  return 'الدرجة يجب أن تكون بين 0 و 100';
+                  return l10n.scoreRangeError;
                 }
                 return null;
               },

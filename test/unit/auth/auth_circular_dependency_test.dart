@@ -10,13 +10,12 @@ import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/features/classes/data/classes_repository.dart';
 import 'package:itqan/features/classes/domain/models/class_model.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as sp;
 
 class FakeAuthRepository implements AuthRepository {
   UserProfile? _profile;
 
   @override
-  Stream<sp.AuthState> get onAuthStateChange => const Stream.empty();
+  Stream<domain.AuthSessionEvent> get onAuthStateChange => const Stream.empty();
 
   @override
   Future<UserProfile?> getCurrentUserProfile() async => _profile;

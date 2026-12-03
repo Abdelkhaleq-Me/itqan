@@ -126,8 +126,14 @@ create table school_settings (
 insert into school_settings default values;
 
 create table holidays (
-  holiday_date date primary key,
-  label text not null
+  id uuid primary key default gen_random_uuid(),
+  label text not null,
+  start_date date not null,
+  end_date date not null,
+  is_annual boolean not null default false,
+  holiday_date date, -- legacy sync column
+  created_at timestamptz not null default now(),
+  check (end_date >= start_date)
 );
 
 create table grade_scale (

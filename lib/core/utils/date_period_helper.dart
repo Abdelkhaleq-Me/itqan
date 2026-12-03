@@ -71,6 +71,12 @@ abstract final class DatePeriodHelper {
     return '${date.day} $monthName ${date.year}';
   }
 
+  /// Formats date without year for annual recurring dates, e.g. "1 نوفمبر"
+  static String formatArabicDayMonth(DateTime date) {
+    final monthName = arabicMonths[date.month - 1];
+    return '${date.day} $monthName';
+  }
+
   /// Formats a date range into Arabic, e.g. "08 نوفمبر - 14 نوفمبر 2026"
   static String formatDateRange(DateTime start, DateTime end) {
     if (start.year == end.year &&

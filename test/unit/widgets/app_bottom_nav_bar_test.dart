@@ -11,11 +11,10 @@ import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/auth/presentation/providers/auth_provider.dart';
 import 'package:itqan/l10n/app_localizations.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as sp;
 
 class _FakeAuthRepo implements AuthRepository {
   @override
-  Stream<sp.AuthState> get onAuthStateChange => const Stream.empty();
+  Stream<AuthSessionEvent> get onAuthStateChange => const Stream.empty();
 
   @override
   Future<UserProfile?> getCurrentUserProfile() async => null;

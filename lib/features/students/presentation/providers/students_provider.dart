@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/features/students/data/students_repository.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
@@ -48,10 +49,10 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
     return initialList;
   }
 
-  Future<void> loadMore() async {
+  Future<String?> loadMore() async {
     final current = state.valueOrNull;
 
-    if (current == null || !_hasMore || _isLoadingMore) return;
+    if (current == null || !_hasMore || _isLoadingMore) return null;
 
     _isLoadingMore = true;
 
@@ -73,13 +74,14 @@ class StudentsNotifier extends AsyncNotifier<List<StudentModel>> {
       if (classFilter != ref.read(studentClassFilterProvider) ||
           statusFilter != ref.read(studentStatusFilterProvider) ||
           searchQuery != ref.read(studentSearchQueryProvider)) {
-        return;
+        return null;
       }
 
       _hasMore = nextList.length == pageSize;
       state = AsyncData([...current, ...nextList]);
-    } catch (_) {
-      // Ignore error to keep existing data
+      return null;
+    } catch (e) {
+      return NetworkErrorMapper.toArabicMessage(e);
     } finally {
       _isLoadingMore = false;
     }

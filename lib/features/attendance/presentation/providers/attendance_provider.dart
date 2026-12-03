@@ -53,6 +53,7 @@ class AttendanceState {
 
   AttendanceState copyWith({
     String? classId,
+    bool clearClassId = false,
     DateTime? date,
     int? session,
     List<StudentModel>? students,
@@ -67,7 +68,7 @@ class AttendanceState {
     bool? isAdmin,
   }) {
     return AttendanceState(
-      classId: classId ?? this.classId,
+      classId: clearClassId ? null : (classId ?? this.classId),
       date: date ?? this.date,
       session: session ?? this.session,
       students: students ?? this.students,
@@ -101,7 +102,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       );
 
   Future<void> initialize({
-    required String classId,
+    String? classId,
     DateTime? date,
     int session = 1,
   }) async {
@@ -118,6 +119,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
 
     state = state.copyWith(
       classId: classId,
+      clearClassId: classId == null,
       date: effectiveDate,
       session: session,
       isLoading: true,
@@ -125,7 +127,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
     );
 
     try {
-      final (editDays, students, records) = await (
+      final (editDays, rawStudents, records) = await (
         _attendanceRepo.fetchEditWindowDays(),
         _studentsRepo.fetchStudents(
           classId: classId,
@@ -138,7 +140,10 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         ),
       ).wait;
 
-      if (seq != _requestSeq) return;
+      if (seq != _requestSeq || !mounted) return;
+
+      // Filter out students without an assigned class for database consistency
+      final students = rawStudents.where((s) => s.classId != null).toList();
 
       final Map<String, AttendanceStatus> newStatuses = {};
       final Map<String, String?> newNotes = {};
@@ -171,7 +176,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
         isModified: false,
       );
     } catch (e) {
-      if (seq != _requestSeq) return;
+      if (seq != _requestSeq || !mounted) return;
       final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isLoading: false, errorMessage: msg);
     }
@@ -228,27 +233,23 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       return;
     }
 
-    if (state.classId != null) {
-      await initialize(
-        classId: state.classId!,
-        date: normalized,
-        session: state.session,
-      );
-    }
+    await initialize(
+      classId: state.classId,
+      date: normalized,
+      session: state.session,
+    );
   }
 
   Future<void> changeSession(int newSession) async {
-    if (state.classId != null) {
-      await initialize(
-        classId: state.classId!,
-        date: state.date,
-        session: newSession,
-      );
-    }
+    await initialize(
+      classId: state.classId,
+      date: state.date,
+      session: newSession,
+    );
   }
 
   Future<bool> saveAttendance() async {
-    if (state.classId == null || !state.isEditable || state.isSaving) {
+    if (!state.isEditable || state.isSaving || state.students.isEmpty) {
       return false;
     }
 
@@ -279,7 +280,7 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
           AttendanceModel(
             id: recordId,
             studentId: student.id,
-            classId: state.classId!,
+            classId: student.classId ?? state.classId ?? '',
             sessionDate: state.date,
             session: state.session,
             status: status,
@@ -289,18 +290,20 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
       }
 
       await _attendanceRepo.batchUpsertAttendance(recordsToUpsert);
+      if (!mounted) return false;
 
       state = state.copyWith(isSaving: false, isModified: false);
 
       // Refresh to ensure IDs are updated
       await initialize(
-        classId: state.classId!,
+        classId: state.classId,
         date: state.date,
         session: state.session,
       );
 
       return true;
     } catch (e) {
+      if (!mounted) return false;
       final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isSaving: false, errorMessage: msg);
       return false;
@@ -317,17 +320,20 @@ class AttendanceNotifier extends StateNotifier<AttendanceState> {
 
     try {
       await _attendanceRepo.deleteAttendance(recordId);
+      if (!mounted) return false;
 
       // Refresh to ensure IDs are updated
       await initialize(
-        classId: state.classId!,
+        classId: state.classId,
         date: state.date,
         session: state.session,
       );
 
+      if (!mounted) return false;
       state = state.copyWith(isSaving: false, isModified: false);
       return true;
     } catch (e) {
+      if (!mounted) return false;
       final msg = NetworkErrorMapper.toArabicMessage(e);
       state = state.copyWith(isSaving: false, errorMessage: msg);
       return false;

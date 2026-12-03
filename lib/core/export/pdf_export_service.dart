@@ -296,8 +296,9 @@ class PdfExportService {
                     ? '${((t.daysAttendanceRecorded / expectedSchoolDays) * 100).toStringAsFixed(0)}%'
                     : '0%';
 
-                final lastActiveStr = t.lastActiveDate != null
-                    ? DatePeriodHelper.toIsoDate(t.lastActiveDate!)
+                final lastActive = t.lastActiveDate;
+                final lastActiveStr = lastActive != null
+                    ? DatePeriodHelper.toIsoDate(lastActive)
                     : '—';
 
                 return [

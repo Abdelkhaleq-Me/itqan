@@ -14,6 +14,7 @@ import 'package:itqan/features/reports/domain/models/attendance_matrix_model.dar
 import 'package:itqan/features/reports/domain/models/period_summary_model.dart';
 import 'package:itqan/features/reports/domain/models/teacher_activity_model.dart';
 import 'package:itqan/features/reports/presentation/screens/reports_screen.dart';
+import 'package:itqan/features/reports/presentation/widgets/attendance_matrix_table.dart';
 import 'package:itqan/l10n/app_localizations.dart';
 
 class _FakeReportsRepository implements ReportsRepository {
@@ -58,13 +59,13 @@ class _FakeReportsRepository implements ReportsRepository {
 
   @override
   Future<AttendanceMatrixModel> fetchAttendanceMatrix({
-    required String classId,
+    String? classId,
     required DateTime fromDate,
     required DateTime toDate,
   }) async {
     return AttendanceMatrixModel(
-      classId: classId,
-      className: 'حلقة تجريبية',
+      classId: classId ?? '',
+      className: classId != null ? 'حلقة تجريبية' : 'جميع الحلقات',
       fromDate: fromDate,
       toDate: toDate,
       dates: [fromDate],
@@ -245,6 +246,32 @@ void main() {
         );
         expect(dropdown.onChanged, isNotNull);
         expect(dropdown.initialValue, isNull);
+      },
+    );
+
+    testWidgets(
+      'Admin can view attendance matrix for all classes without select class warning',
+      (tester) async {
+        await tester.pumpWidget(
+          _buildReportsScreenApp(
+            role: UserRole.admin,
+            classes: [class1, class2],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Switch to attendance matrix tab
+        await tester.tap(find.byIcon(Icons.grid_on_rounded));
+        await tester.pumpAndSettle();
+
+        // Warning to select class must NOT appear
+        expect(
+          find.text('يرجى اختيار حلقة من القائمة أعلاه لعرض جدول الحضور'),
+          findsNothing,
+        );
+
+        // Matrix table appears
+        expect(find.byType(AttendanceMatrixTable), findsOneWidget);
       },
     );
   });

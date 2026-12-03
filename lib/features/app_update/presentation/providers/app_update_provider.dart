@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/features/app_update/data/app_update_repository.dart';
 import 'package:itqan/features/app_update/domain/models/app_release_model.dart';
@@ -56,8 +57,11 @@ final appUpdateCheckerProvider = FutureProvider<AppUpdateInfo>((ref) async {
     final packageInfo = await PackageInfo.fromPlatform();
     currentBuild = int.tryParse(packageInfo.buildNumber) ?? 1;
     currentVersion = packageInfo.version;
-  } catch (_) {
-    // Fallback if platform channels fail in testing environments
+  } catch (e) {
+    assert(() {
+      debugPrint('appUpdateInfoProvider: PackageInfo.fromPlatform failed: $e');
+      return true;
+    }());
   }
 
   final latestRelease = await repo.fetchLatestRelease();

@@ -2,6 +2,8 @@ class StudentMatrixRow {
   final String studentId;
   final int studentNo;
   final String fullName;
+  final String? classId;
+  final String? className;
   final Map<String, String> records;
   final int presentCount;
   final int absentCount;
@@ -14,6 +16,8 @@ class StudentMatrixRow {
     required this.studentId,
     required this.studentNo,
     required this.fullName,
+    this.classId,
+    this.className,
     required this.records,
     this.presentCount = 0,
     this.absentCount = 0,
@@ -31,6 +35,8 @@ class StudentMatrixRow {
       studentId: json['student_id']?.toString() ?? '',
       studentNo: (json['student_no'] as num?)?.toInt() ?? 0,
       fullName: json['full_name']?.toString() ?? '',
+      classId: json['class_id']?.toString(),
+      className: json['class_name']?.toString(),
       records: mappedRecords,
       presentCount: (json['present_count'] as num?)?.toInt() ?? 0,
       absentCount: (json['absent_count'] as num?)?.toInt() ?? 0,

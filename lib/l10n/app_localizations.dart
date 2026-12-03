@@ -1066,6 +1066,12 @@ abstract class AppLocalizations {
   /// **'تسجيل الحضور'**
   String get attendanceTitle;
 
+  /// خيار عرض جميع الطلاب في القائمة المنسدلة لتسجيل الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'جميع الطلاب'**
+  String get allStudentsFilter;
+
   /// تسمية تاريخ الحصة
   ///
   /// In ar, this message translates to:
@@ -2061,6 +2067,149 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يمكنك إضافة أيام الإجازات لتستثنى من حسابات الدوام والحضور'**
   String get noHolidaysFoundSubtitle;
+
+  /// خيار عطلة ليوم واحد
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم واحد'**
+  String get holidayTypeSingleDay;
+
+  /// خيار عطلة لعدة أيام متتالية
+  ///
+  /// In ar, this message translates to:
+  /// **'عدة أيام متتالية'**
+  String get holidayTypeMultiDay;
+
+  /// تسمية تاريخ بداية العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ البداية'**
+  String get holidayStartDate;
+
+  /// تسمية تاريخ نهاية العطلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ النهاية'**
+  String get holidayEndDate;
+
+  /// عنوان خيار العطلة السنوية المتكررة
+  ///
+  /// In ar, this message translates to:
+  /// **'عطلة سنوية متكررة'**
+  String get holidayIsAnnual;
+
+  /// وصف خيار العطلة السنوية المتكررة
+  ///
+  /// In ar, this message translates to:
+  /// **'تتكرر تلقائياً كل عام في نفس التاريخ (مثل الأعياد الوطنية)'**
+  String get holidayIsAnnualSubtitle;
+
+  /// شارة العطلة السنوية المتكررة
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوية متكررة'**
+  String get holidayAnnualBadge;
+
+  /// شارة العطلة الممتدة لعدة أيام
+  ///
+  /// In ar, this message translates to:
+  /// **'عطلة ممتدة ({count} أيام)'**
+  String holidayExtendedBadge(int count);
+
+  /// شارة العطلة ليوم واحد
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم واحد'**
+  String get holidaySingleDayBadge;
+
+  /// عنوان قسم الاقتراحات السريعة للمناسبات
+  ///
+  /// In ar, this message translates to:
+  /// **'مناسبات واقتراحات شائعة'**
+  String get holidayQuickPresets;
+
+  /// اقتراح سريع لعيد الفطر
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الفطر المبارك'**
+  String get holidayPresetEidFitr;
+
+  /// اقتراح سريع لعيد الأضحى
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الأضحى المبارك'**
+  String get holidayPresetEidAdha;
+
+  /// اقتراح سريع لعيد الاستقلال
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الاستقلال (5 جويلية)'**
+  String get holidayPresetIndependence;
+
+  /// اقتراح سريع لذكرى الثورة
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكرى اندلاع الثورة (1 نوفمبر)'**
+  String get holidayPresetRevolution;
+
+  /// اقتراح سريع لعيد العمال
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد العمال (1 ماي)'**
+  String get holidayPresetLabor;
+
+  /// اقتراح سريع لرأس السنة الميلادية
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة الميلادية (1 جانفي)'**
+  String get holidayPresetNewYear;
+
+  /// اقتراح سريع لرأس السنة الأمازيغية
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة الأمازيغية (12 جانفي)'**
+  String get holidayPresetYennayer;
+
+  /// اقتراح سريع للمولد النبوي الشريف
+  ///
+  /// In ar, this message translates to:
+  /// **'المولد النبوي الشريف'**
+  String get holidayPresetMawlid;
+
+  /// عرض عدد أيام العطلة المتتالية
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أيام متتالية'**
+  String holidayDurationDays(int count);
+
+  /// عرض مدة العطلة ليوم واحد
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم واحد'**
+  String get holidayDurationSingle;
+
+  /// نص توضيحي لتكرار العطلة السنوية
+  ///
+  /// In ar, this message translates to:
+  /// **'تتكرر سنوياً في {date}'**
+  String holidayAnnualEveryYear(String date);
+
+  /// رسالة تأكيد حذف عطلة ممتدة
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف عطلة «{label}» الممتدة من {start} إلى {end} ({days} أيام)؟'**
+  String confirmDeleteHolidayMessageRange(
+    String label,
+    String start,
+    String end,
+    int days,
+  );
+
+  /// رسالة تأكيد حذف عطلة سنوية
+  ///
+  /// In ar, this message translates to:
+  /// **'هل أنت متأكد من حذف العطلة السنوية «{label}» بتاريخ {date}؟'**
+  String confirmDeleteHolidayMessageAnnual(String label, String date);
 
   /// عنوان شاشة سلم التقييم
   ///
@@ -3393,6 +3542,612 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مخصص'**
   String get periodCustom;
+
+  /// عدد الطلبة الذين سمّعوا اليوم في الحلقة
+  ///
+  /// In ar, this message translates to:
+  /// **'سمّعوا: {count}'**
+  String recitedCountParam(int count);
+
+  /// وصف بطاقة إدارة الطلبة في لوحة تحكم المدير
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة الطلبة، البحث، الفلترة، ونقل الحلقات'**
+  String get adminStudentsNavSubtitle;
+
+  /// وصف بطاقة استيراد الطلبة في لوحة تحكم المدير
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد جماعي عبر جداول Excel أو ملفات CSV مع المعاينة'**
+  String get adminImportNavSubtitle;
+
+  /// وصف بطاقة الحضور في لوحة تحكم المدير
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل وتعديل حضور وغياب طلبة أي طبقة'**
+  String get adminAttendanceNavSubtitle;
+
+  /// وصف بطاقة إعدادات المدرسة في لوحة تحكم المدير
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المدرسة، أيام العطل، سلّم التقييم، وسجل التدقيق'**
+  String get adminSettingsNavSubtitle;
+
+  /// عنوان شاشة المعلم عندما لا توجد حلقة مسندة
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُسند أي حلقة لحسابك بعد'**
+  String get noClassAssignedTitle;
+
+  /// شرح شاشة المعلم عندما لا توجد حلقة مسندة
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى التواصل مع إدارة المدرسة لإسناد حلقة لحسابك لتتمكن من تسجيل الحضور والتسميع ومتابعة طلبات الطلبة.'**
+  String get noClassAssignedBody;
+
+  /// نص زر تحديث البيانات
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث البيانات'**
+  String get refreshDataButton;
+
+  /// تسمية إحصائية الحاضرين في شاشة المعلم اليومية
+  ///
+  /// In ar, this message translates to:
+  /// **'الحاضرون'**
+  String get attendeesStat;
+
+  /// تسمية إحصائية المتبقين في شاشة المعلم اليومية
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقون'**
+  String get remainingStat;
+
+  /// وصف مخطط جودة الحفظ الأسبوعي في ملف الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبع أسبوعي لمعدل الحفظ والتقييم مع الأخطاء والترددات'**
+  String get chartWeeksSubtitle;
+
+  /// إحصائيات الأخطاء والترددات في سجل التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاء: {mistakes} • تردد: {hesitations}'**
+  String mistakesAndHesitationsParam(int mistakes, int hesitations);
+
+  /// عنوان قسم الملاحظات في ملف الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات المعلمين والإدارة'**
+  String get notesSectionTitle;
+
+  /// نص عدم وجود ملاحظات للطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ملاحظات مدونة'**
+  String get noNotesYet;
+
+  /// الاسم الافتراضي لكاتب الملاحظة عند غيابه
+  ///
+  /// In ar, this message translates to:
+  /// **'معلم'**
+  String get defaultTeacherAuthor;
+
+  /// رسالة خطأ عدم اختيار أيام الدوام في الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب اختيار يوم واحد على الأقل للدوام الأسبوعي'**
+  String get schoolDaysRequiredError;
+
+  /// عنوان قسم الهوية الأساسية في إعدادات المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'الهوية الأساسية'**
+  String get schoolIdentitySectionTitle;
+
+  /// رسالة التحقق من إدخال اسم المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال اسم المدرسة'**
+  String get schoolNameRequired;
+
+  /// تلميح زر الرجوع للخلف
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة'**
+  String get backTooltip;
+
+  /// تلميح زر إضافة تسميع إضافي للمراجعة
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل تسميع إضافي (مراجعة)'**
+  String get addExtraRecitationTooltip;
+
+  /// تلميح زر تصدير التقرير
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير التقرير'**
+  String get exportReportTooltip;
+
+  /// تلميح الانتقال للفترة السابقة
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة السابقة'**
+  String get previousPeriodTooltip;
+
+  /// تلميح الانتقال للفترة التالية
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة التالية'**
+  String get nextPeriodTooltip;
+
+  /// تلميح زر التعديل
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get editTooltip;
+
+  /// تلميح قائمة خيارات الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الطالب'**
+  String get studentOptionsTooltip;
+
+  /// نص عند عدم وجود حلقات أخرى لترقية الطالب إليها
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حلقات أخرى متاحة للترقية'**
+  String get noOtherClassesAvailableForPromotion;
+
+  /// تلميح حقل اختيار الحلقة الجديدة
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحلقة الجديدة'**
+  String get selectTargetClassHint;
+
+  /// عدد الطلبة المحددين لعملية الترقية
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطلبة المحددين: {count}'**
+  String selectedStudentsCount(int count);
+
+  /// اسم الطالب مسبوقاً بكلمة الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب: {name}'**
+  String studentWithColon(String name);
+
+  /// اسم الحلقة مع رقم المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (المستوى {level})'**
+  String classLevelOrderLabel(String name, int level);
+
+  /// يوم الأحد
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get daySunday;
+
+  /// يوم الإثنين
+  ///
+  /// In ar, this message translates to:
+  /// **'الإثنين'**
+  String get dayMonday;
+
+  /// يوم الثلاثاء
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get dayTuesday;
+
+  /// يوم الأربعاء
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get dayWednesday;
+
+  /// يوم الخميس
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get dayThursday;
+
+  /// يوم الجمعة
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get dayFriday;
+
+  /// يوم السبت
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get daySaturday;
+
+  /// خيار السبت كبداية أسبوع افتراضية
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت (الافتراضي)'**
+  String get saturdayDefault;
+
+  /// عنوان قسم قواعد التعديل والتنبيهات في الإعدادات
+  ///
+  /// In ar, this message translates to:
+  /// **'قواعد التعديل والتنبيهات'**
+  String get rulesAndAlertsSectionTitle;
+
+  /// شرح مهلة تعديل السجلات للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسمح للمعلم بتعديل وحذف سجلاته خلال هذه المدة فقط، بعدها يصبح التعديل للمدير حصراً.'**
+  String get editWindowDaysSubtitle;
+
+  /// شرح تنبيه توالي الغياب
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر تنبيه في لوحة المدير عند غياب الطالب لعدد متتابع من الأيام.'**
+  String get absenceAlertStreakSubtitle;
+
+  /// شرح تنبيه انقطاع التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'يظهر تنبيه في لوحة المدير عند مرور هذا العدد من الأيام دون تسميع جديد.'**
+  String get noRecitationAlertDaysSubtitle;
+
+  /// شرح حساب الغياب بعذر
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التفعيل، تُحسب جلسة «بعذر» ضمن نسب الغياب بدلاً من استثنائها'**
+  String get excusedCountsAsAbsentSubtitle;
+
+  /// حالة اجتياز المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'ناجح'**
+  String get gradePassingStatus;
+
+  /// حالة عدم اجتياز المستوى وحاجته للإعادة
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج إعادة'**
+  String get gradeNeedsRetestStatus;
+
+  /// عرض الرمز التقني وترتيب المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز التقني: {code} · الترتيب: {order}'**
+  String gradeTechnicalCodeAndOrder(String code, int order);
+
+  /// عنوان حوار تعديل مستوى التقييم
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل مستوى: {name}'**
+  String editGradeLevelTitle(String name);
+
+  /// رسالة التحقق عند ترك حقل الدرجة فارغاً
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال الدرجة'**
+  String get enterScorePrompt;
+
+  /// رسالة خطأ عند إدخال درجة خارج النطاق 0-100
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجة يجب أن تكون بين 0 و 100'**
+  String get scoreRangeError;
+
+  /// رسالة عند عدم وجود طلبة مسجلين إطلاقاً
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبة مسجلون'**
+  String get noStudentsEnrolled;
+
+  /// رسالة عند عدم وجود طلبة في الحلقة المختارة
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلبة مسجلون في هذه الحلقة'**
+  String get noStudentsInThisClass;
+
+  /// عمود الحضور في جدول مصفوفة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر'**
+  String get attendanceColPresent;
+
+  /// عمود الغياب في جدول مصفوفة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب'**
+  String get attendanceColAbsent;
+
+  /// عمود نسبة الحضور في جدول مصفوفة الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'النسبة'**
+  String get attendanceColRate;
+
+  /// رسالة عند عدم وجود سجلات انتقال سابقة للطالب بين الحلقات
+  ///
+  /// In ar, this message translates to:
+  /// **'لم ينتقل الطالب بين الحلقات بعد'**
+  String get studentNoClassTransferHistory;
+
+  /// نص الطالب غير المسند لحلقة في شاشة الملف الشخصي
+  ///
+  /// In ar, this message translates to:
+  /// **'غير معين في حلقة'**
+  String get notAssignedToClass;
+
+  /// تسمية عدد الصفحات مع كلمة صفحة
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} صفحة'**
+  String pagesCountLabel(int count);
+
+  /// عرض الملاحظة مسبوقة بكلمة ملاحظة
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة: {note}'**
+  String noteWithPrefix(String note);
+
+  /// تاريخ النقل واسم المنفذ
+  ///
+  /// In ar, this message translates to:
+  /// **'بتاريخ {date} • بواسطة {author}'**
+  String transferDateWithAuthor(String date, String author);
+
+  /// تاريخ النقل فقط
+  ///
+  /// In ar, this message translates to:
+  /// **'بتاريخ {date}'**
+  String transferDateOnly(String date);
+
+  /// نص للحلقة غير المحددة في سجل الانتقال
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدد'**
+  String get unspecifiedClass;
+
+  /// نص يظهر عندما لا يكون للمعلم أي نشاط حضور أو تسميع سابق
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد نشاط سابق'**
+  String get noPreviousActivity;
+
+  /// قائمة الحلقات المسندة للمعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقات: {classes}'**
+  String assignedClassesList(String classes);
+
+  /// نسبة انتظام حضور المعلم
+  ///
+  /// In ar, this message translates to:
+  /// **'{rate}% انتظام'**
+  String attendanceRegularityRate(String rate);
+
+  /// تسمية فرعية لعدد التسميعات المسجلة
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميعات مسجلة'**
+  String get recitationsRecordedSubtitle;
+
+  /// رسالة تأكيد نقل مجموعة طلاب
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم نقل {count} طالباً إلى الحلقة المحددة أدناه:'**
+  String bulkMoveConfirmation(int count);
+
+  /// اسم الحلقة مع رقم المستوى
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (المستوى {level})'**
+  String classNameWithLevel(String name, int level);
+
+  /// عنوان بطاقة تفاصيل الأسبوع في مخطط جودة التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'الأسبوع {week}: {range}'**
+  String chartWeekHeader(int week, String range);
+
+  /// إحصائيات نقطة الأسبوع في مخطط جودة التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'تسميعات: {recitations} • أخطاء: {mistakes} • تردد: {hesitations}'**
+  String chartPointStats(int recitations, int mistakes, int hesitations);
+
+  /// اسم مناسبة عيد الاستقلال
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد الاستقلال والشباب'**
+  String get holidayIndependenceTitle;
+
+  /// اسم مناسبة ذكرى اندلاع الثورة
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكرى اندلاع الثورة التحريرية'**
+  String get holidayRevolutionTitle;
+
+  /// اسم مناسبة عيد العمال
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد العمال'**
+  String get holidayLaborTitle;
+
+  /// اسم مناسبة رأس السنة الميلادية
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة الميلادية'**
+  String get holidayNewYearTitle;
+
+  /// اسم مناسبة رأس السنة الأمازيغية
+  ///
+  /// In ar, this message translates to:
+  /// **'رأس السنة الأمازيغية (يناير)'**
+  String get holidayYennayerTitle;
+
+  /// رمز حاضر المختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'ح'**
+  String get attendanceLetterPresent;
+
+  /// رمز غائب المختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'غ'**
+  String get attendanceLetterAbsent;
+
+  /// رمز متأخر المختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'م'**
+  String get attendanceLetterLate;
+
+  /// رمز معذور المختصر
+  ///
+  /// In ar, this message translates to:
+  /// **'ع'**
+  String get attendanceLetterExcused;
+
+  /// تلميح توضيحي لعدم قابلية تعديل اسم المستخدم
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستخدم هو معرّف تسجيل الدخول ولا يمكن تعديله'**
+  String get usernameReadOnlyHelper;
+
+  /// رسالة خطأ عند فشل تحميل بيانات المصحف
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تحميل بيانات المصحف الشريف'**
+  String get quranDataLoadError;
+
+  /// تلميح حقل ملاحظات التسميع
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات حول جودة الحفظ أو أحكام التجويد...'**
+  String get recitationNotesHint;
+
+  /// عنوان تفاصيل أداء الطلبة في التقارير
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل أداء الطلبة ({count} طالب)'**
+  String studentsPerformanceDetails(int count);
+
+  /// رسالة خطأ عند فشل تحميل جدول الحضور
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل جلب جدول الحضور'**
+  String get attendanceMatrixFetchFailed;
+
+  /// رسالة التحقق عند ترك اسم العطلة فارغاً
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى إدخال اسم العطلة'**
+  String get holidayNameRequired;
+
+  /// شارة الحزب المكتمل في خريطة الحفظ
+  ///
+  /// In ar, this message translates to:
+  /// **'كامل'**
+  String get completeHizbBadge;
+
+  /// شارة الحلقة المؤرشفة
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤرشفة'**
+  String get archivedBadge;
+
+  /// سطر تفاصيل سجل التدقيق
+  ///
+  /// In ar, this message translates to:
+  /// **'{table} · {action} بواسطة {actor}'**
+  String auditLogEntrySubtitle(String table, String action, String actor);
+
+  /// نص بديل عند فقدان اسم الطالب أثناء الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'— (اسم مفقود) —'**
+  String get missingNamePlaceholder;
+
+  /// حالة السطر الصالح في الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح'**
+  String get statusValid;
+
+  /// حالة السطر المحتوي على أخطاء في الاستيراد
+  ///
+  /// In ar, this message translates to:
+  /// **'خطأ'**
+  String get statusError;
+
+  /// رسالة خطأ عند تعذر فتح الرابط الخارجي
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح الرابط المطلوب'**
+  String get urlLaunchError;
+
+  /// موضوع مشاركة تقرير المدرسة
+  ///
+  /// In ar, this message translates to:
+  /// **'تقرير مدرسة إتقان القرآنية'**
+  String get schoolReportShareSubject;
+
+  /// تسمية الطالب الافتراضية
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب'**
+  String get studentLabel;
+
+  /// رمز أو اختصار وحدة درجات التقييم (درجة)
+  ///
+  /// In ar, this message translates to:
+  /// **'د'**
+  String get degreeShortUnit;
+
+  /// عنوان النافذة السفلية لإرسال إشعارات الغياب عبر واتساب
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار أولياء أمور الغائبين'**
+  String get absentWhatsAppSheetTitle;
+
+  /// وصف النافذة السفلية لإشعارات الغياب عبر واتساب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل {count} غائب. يمكنك مراسلة كل ولي أمر عبر واتساب:'**
+  String absentWhatsAppSheetSubtitle(int count);
+
+  /// زر إرسال إشعار واتساب لولي الأمر
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال واتساب'**
+  String get sendWhatsAppNotice;
+
+  /// شارة تدل على أن المعلم فتح محادثة واتساب لهذا الطالب
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الفتح'**
+  String get whatsappOpenedLabel;
+
+  /// رسالة عند عدم توفر رقم هاتف صالح لولي الأمر
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الولي غير مسجل أو غير صالح'**
+  String get noGuardianPhone;
+
+  /// رسالة خطأ عند تعذر فتح رابط واتساب
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر فتح تطبيق واتساب على هذا الجهاز'**
+  String get whatsappLaunchFailed;
+
+  /// تلميح زر واتساب في بطاقة الطالب الغائب
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعار الولي عبر واتساب'**
+  String get notifyGuardianWhatsAppTooltip;
 }
 
 class _AppLocalizationsDelegate

@@ -733,6 +733,10 @@
   "@attendanceTitle": {
     "description": "عنوان شاشة الحضور"
   },
+  "allStudentsFilter": "جميع الطلاب",
+  "@allStudentsFilter": {
+    "description": "خيار عرض جميع الطلاب في القائمة المنسدلة لتسجيل الحضور"
+  },
   "attendanceDate": "تاريخ الحصة",
   "@attendanceDate": {
     "description": "تسمية تاريخ الحصة"
@@ -1512,6 +1516,135 @@
   "noHolidaysFoundSubtitle": "يمكنك إضافة أيام الإجازات لتستثنى من حسابات الدوام والحضور",
   "@noHolidaysFoundSubtitle": {
     "description": "وصف خلو قائمة العطل"
+  },
+  "holidayTypeSingleDay": "يوم واحد",
+  "@holidayTypeSingleDay": {
+    "description": "خيار عطلة ليوم واحد"
+  },
+  "holidayTypeMultiDay": "عدة أيام متتالية",
+  "@holidayTypeMultiDay": {
+    "description": "خيار عطلة لعدة أيام متتالية"
+  },
+  "holidayStartDate": "تاريخ البداية",
+  "@holidayStartDate": {
+    "description": "تسمية تاريخ بداية العطلة"
+  },
+  "holidayEndDate": "تاريخ النهاية",
+  "@holidayEndDate": {
+    "description": "تسمية تاريخ نهاية العطلة"
+  },
+  "holidayIsAnnual": "عطلة سنوية متكررة",
+  "@holidayIsAnnual": {
+    "description": "عنوان خيار العطلة السنوية المتكررة"
+  },
+  "holidayIsAnnualSubtitle": "تتكرر تلقائياً كل عام في نفس التاريخ (مثل الأعياد الوطنية)",
+  "@holidayIsAnnualSubtitle": {
+    "description": "وصف خيار العطلة السنوية المتكررة"
+  },
+  "holidayAnnualBadge": "سنوية متكررة",
+  "@holidayAnnualBadge": {
+    "description": "شارة العطلة السنوية المتكررة"
+  },
+  "holidayExtendedBadge": "عطلة ممتدة ({count} أيام)",
+  "@holidayExtendedBadge": {
+    "description": "شارة العطلة الممتدة لعدة أيام",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "holidaySingleDayBadge": "يوم واحد",
+  "@holidaySingleDayBadge": {
+    "description": "شارة العطلة ليوم واحد"
+  },
+  "holidayQuickPresets": "مناسبات واقتراحات شائعة",
+  "@holidayQuickPresets": {
+    "description": "عنوان قسم الاقتراحات السريعة للمناسبات"
+  },
+  "holidayPresetEidFitr": "عيد الفطر المبارك",
+  "@holidayPresetEidFitr": {
+    "description": "اقتراح سريع لعيد الفطر"
+  },
+  "holidayPresetEidAdha": "عيد الأضحى المبارك",
+  "@holidayPresetEidAdha": {
+    "description": "اقتراح سريع لعيد الأضحى"
+  },
+  "holidayPresetIndependence": "عيد الاستقلال (5 جويلية)",
+  "@holidayPresetIndependence": {
+    "description": "اقتراح سريع لعيد الاستقلال"
+  },
+  "holidayPresetRevolution": "ذكرى اندلاع الثورة (1 نوفمبر)",
+  "@holidayPresetRevolution": {
+    "description": "اقتراح سريع لذكرى الثورة"
+  },
+  "holidayPresetLabor": "عيد العمال (1 ماي)",
+  "@holidayPresetLabor": {
+    "description": "اقتراح سريع لعيد العمال"
+  },
+  "holidayPresetNewYear": "رأس السنة الميلادية (1 جانفي)",
+  "@holidayPresetNewYear": {
+    "description": "اقتراح سريع لرأس السنة الميلادية"
+  },
+  "holidayPresetYennayer": "رأس السنة الأمازيغية (12 جانفي)",
+  "@holidayPresetYennayer": {
+    "description": "اقتراح سريع لرأس السنة الأمازيغية"
+  },
+  "holidayPresetMawlid": "المولد النبوي الشريف",
+  "@holidayPresetMawlid": {
+    "description": "اقتراح سريع للمولد النبوي الشريف"
+  },
+  "holidayDurationDays": "{count} أيام متتالية",
+  "@holidayDurationDays": {
+    "description": "عرض عدد أيام العطلة المتتالية",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "holidayDurationSingle": "يوم واحد",
+  "@holidayDurationSingle": {
+    "description": "عرض مدة العطلة ليوم واحد"
+  },
+  "holidayAnnualEveryYear": "تتكرر سنوياً في {date}",
+  "@holidayAnnualEveryYear": {
+    "description": "نص توضيحي لتكرار العطلة السنوية",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmDeleteHolidayMessageRange": "هل أنت متأكد من حذف عطلة «{label}» الممتدة من {start} إلى {end} ({days} أيام)؟",
+  "@confirmDeleteHolidayMessageRange": {
+    "description": "رسالة تأكيد حذف عطلة ممتدة",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmDeleteHolidayMessageAnnual": "هل أنت متأكد من حذف العطلة السنوية «{label}» بتاريخ {date}؟",
+  "@confirmDeleteHolidayMessageAnnual": {
+    "description": "رسالة تأكيد حذف عطلة سنوية",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "gradeScaleTitle": "سلّم التقييم",
   "@gradeScaleTitle": {
@@ -2558,5 +2691,539 @@
   "periodCustom": "مخصص",
   "@periodCustom": {
     "description": "تسمية الفترة المخصصة في التقارير"
+  },
+  "recitedCountParam": "سمّعوا: {count}",
+  "@recitedCountParam": {
+    "description": "عدد الطلبة الذين سمّعوا اليوم في الحلقة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminStudentsNavSubtitle": "قائمة الطلبة، البحث، الفلترة، ونقل الحلقات",
+  "@adminStudentsNavSubtitle": {
+    "description": "وصف بطاقة إدارة الطلبة في لوحة تحكم المدير"
+  },
+  "adminImportNavSubtitle": "استيراد جماعي عبر جداول Excel أو ملفات CSV مع المعاينة",
+  "@adminImportNavSubtitle": {
+    "description": "وصف بطاقة استيراد الطلبة في لوحة تحكم المدير"
+  },
+  "adminAttendanceNavSubtitle": "تسجيل وتعديل حضور وغياب طلبة أي طبقة",
+  "@adminAttendanceNavSubtitle": {
+    "description": "وصف بطاقة الحضور في لوحة تحكم المدير"
+  },
+  "adminSettingsNavSubtitle": "إعدادات المدرسة، أيام العطل، سلّم التقييم، وسجل التدقيق",
+  "@adminSettingsNavSubtitle": {
+    "description": "وصف بطاقة إعدادات المدرسة في لوحة تحكم المدير"
+  },
+  "noClassAssignedTitle": "لم تُسند أي حلقة لحسابك بعد",
+  "@noClassAssignedTitle": {
+    "description": "عنوان شاشة المعلم عندما لا توجد حلقة مسندة"
+  },
+  "noClassAssignedBody": "يرجى التواصل مع إدارة المدرسة لإسناد حلقة لحسابك لتتمكن من تسجيل الحضور والتسميع ومتابعة طلبات الطلبة.",
+  "@noClassAssignedBody": {
+    "description": "شرح شاشة المعلم عندما لا توجد حلقة مسندة"
+  },
+  "refreshDataButton": "تحديث البيانات",
+  "@refreshDataButton": {
+    "description": "نص زر تحديث البيانات"
+  },
+  "attendeesStat": "الحاضرون",
+  "@attendeesStat": {
+    "description": "تسمية إحصائية الحاضرين في شاشة المعلم اليومية"
+  },
+  "remainingStat": "المتبقون",
+  "@remainingStat": {
+    "description": "تسمية إحصائية المتبقين في شاشة المعلم اليومية"
+  },
+  "chartWeeksSubtitle": "تتبع أسبوعي لمعدل الحفظ والتقييم مع الأخطاء والترددات",
+  "@chartWeeksSubtitle": {
+    "description": "وصف مخطط جودة الحفظ الأسبوعي في ملف الطالب"
+  },
+  "mistakesAndHesitationsParam": "أخطاء: {mistakes} • تردد: {hesitations}",
+  "@mistakesAndHesitationsParam": {
+    "description": "إحصائيات الأخطاء والترددات في سجل التسميع",
+    "placeholders": {
+      "mistakes": {
+        "type": "int"
+      },
+      "hesitations": {
+        "type": "int"
+      }
+    }
+  },
+  "notesSectionTitle": "ملاحظات المعلمين والإدارة",
+  "@notesSectionTitle": {
+    "description": "عنوان قسم الملاحظات في ملف الطالب"
+  },
+  "noNotesYet": "لا توجد ملاحظات مدونة",
+  "@noNotesYet": {
+    "description": "نص عدم وجود ملاحظات للطالب"
+  },
+  "defaultTeacherAuthor": "معلم",
+  "@defaultTeacherAuthor": {
+    "description": "الاسم الافتراضي لكاتب الملاحظة عند غيابه"
+  },
+  "schoolDaysRequiredError": "يجب اختيار يوم واحد على الأقل للدوام الأسبوعي",
+  "@schoolDaysRequiredError": {
+    "description": "رسالة خطأ عدم اختيار أيام الدوام في الإعدادات"
+  },
+  "schoolIdentitySectionTitle": "الهوية الأساسية",
+  "@schoolIdentitySectionTitle": {
+    "description": "عنوان قسم الهوية الأساسية في إعدادات المدرسة"
+  },
+  "schoolNameRequired": "يرجى إدخال اسم المدرسة",
+  "@schoolNameRequired": {
+    "description": "رسالة التحقق من إدخال اسم المدرسة"
+  },
+  "backTooltip": "العودة",
+  "@backTooltip": {
+    "description": "تلميح زر الرجوع للخلف"
+  },
+  "addExtraRecitationTooltip": "تسجيل تسميع إضافي (مراجعة)",
+  "@addExtraRecitationTooltip": {
+    "description": "تلميح زر إضافة تسميع إضافي للمراجعة"
+  },
+  "exportReportTooltip": "تصدير التقرير",
+  "@exportReportTooltip": {
+    "description": "تلميح زر تصدير التقرير"
+  },
+  "previousPeriodTooltip": "الفترة السابقة",
+  "@previousPeriodTooltip": {
+    "description": "تلميح الانتقال للفترة السابقة"
+  },
+  "nextPeriodTooltip": "الفترة التالية",
+  "@nextPeriodTooltip": {
+    "description": "تلميح الانتقال للفترة التالية"
+  },
+  "editTooltip": "تعديل",
+  "@editTooltip": {
+    "description": "تلميح زر التعديل"
+  },
+  "studentOptionsTooltip": "خيارات الطالب",
+  "@studentOptionsTooltip": {
+    "description": "تلميح قائمة خيارات الطالب"
+  },
+  "noOtherClassesAvailableForPromotion": "لا توجد حلقات أخرى متاحة للترقية",
+  "@noOtherClassesAvailableForPromotion": {
+    "description": "نص عند عدم وجود حلقات أخرى لترقية الطالب إليها"
+  },
+  "selectTargetClassHint": "اختر الحلقة الجديدة",
+  "@selectTargetClassHint": {
+    "description": "تلميح حقل اختيار الحلقة الجديدة"
+  },
+  "selectedStudentsCount": "عدد الطلبة المحددين: {count}",
+  "@selectedStudentsCount": {
+    "description": "عدد الطلبة المحددين لعملية الترقية",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentWithColon": "الطالب: {name}",
+  "@studentWithColon": {
+    "description": "اسم الطالب مسبوقاً بكلمة الطالب",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "classLevelOrderLabel": "{name} (المستوى {level})",
+  "@classLevelOrderLabel": {
+    "description": "اسم الحلقة مع رقم المستوى",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "daySunday": "الأحد",
+  "@daySunday": {
+    "description": "يوم الأحد"
+  },
+  "dayMonday": "الإثنين",
+  "@dayMonday": {
+    "description": "يوم الإثنين"
+  },
+  "dayTuesday": "الثلاثاء",
+  "@dayTuesday": {
+    "description": "يوم الثلاثاء"
+  },
+  "dayWednesday": "الأربعاء",
+  "@dayWednesday": {
+    "description": "يوم الأربعاء"
+  },
+  "dayThursday": "الخميس",
+  "@dayThursday": {
+    "description": "يوم الخميس"
+  },
+  "dayFriday": "الجمعة",
+  "@dayFriday": {
+    "description": "يوم الجمعة"
+  },
+  "daySaturday": "السبت",
+  "@daySaturday": {
+    "description": "يوم السبت"
+  },
+  "saturdayDefault": "السبت (الافتراضي)",
+  "@saturdayDefault": {
+    "description": "خيار السبت كبداية أسبوع افتراضية"
+  },
+  "rulesAndAlertsSectionTitle": "قواعد التعديل والتنبيهات",
+  "@rulesAndAlertsSectionTitle": {
+    "description": "عنوان قسم قواعد التعديل والتنبيهات في الإعدادات"
+  },
+  "editWindowDaysSubtitle": "يُسمح للمعلم بتعديل وحذف سجلاته خلال هذه المدة فقط، بعدها يصبح التعديل للمدير حصراً.",
+  "@editWindowDaysSubtitle": {
+    "description": "شرح مهلة تعديل السجلات للمعلم"
+  },
+  "absenceAlertStreakSubtitle": "يظهر تنبيه في لوحة المدير عند غياب الطالب لعدد متتابع من الأيام.",
+  "@absenceAlertStreakSubtitle": {
+    "description": "شرح تنبيه توالي الغياب"
+  },
+  "noRecitationAlertDaysSubtitle": "يظهر تنبيه في لوحة المدير عند مرور هذا العدد من الأيام دون تسميع جديد.",
+  "@noRecitationAlertDaysSubtitle": {
+    "description": "شرح تنبيه انقطاع التسميع"
+  },
+  "excusedCountsAsAbsentSubtitle": "عند التفعيل، تُحسب جلسة «بعذر» ضمن نسب الغياب بدلاً من استثنائها",
+  "@excusedCountsAsAbsentSubtitle": {
+    "description": "شرح حساب الغياب بعذر"
+  },
+  "gradePassingStatus": "ناجح",
+  "@gradePassingStatus": {
+    "description": "حالة اجتياز المستوى"
+  },
+  "gradeNeedsRetestStatus": "يحتاج إعادة",
+  "@gradeNeedsRetestStatus": {
+    "description": "حالة عدم اجتياز المستوى وحاجته للإعادة"
+  },
+  "gradeTechnicalCodeAndOrder": "الرمز التقني: {code} · الترتيب: {order}",
+  "@gradeTechnicalCodeAndOrder": {
+    "description": "عرض الرمز التقني وترتيب المستوى",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "order": {
+        "type": "int"
+      }
+    }
+  },
+  "editGradeLevelTitle": "تعديل مستوى: {name}",
+  "@editGradeLevelTitle": {
+    "description": "عنوان حوار تعديل مستوى التقييم",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enterScorePrompt": "يرجى إدخال الدرجة",
+  "@enterScorePrompt": {
+    "description": "رسالة التحقق عند ترك حقل الدرجة فارغاً"
+  },
+  "scoreRangeError": "الدرجة يجب أن تكون بين 0 و 100",
+  "@scoreRangeError": {
+    "description": "رسالة خطأ عند إدخال درجة خارج النطاق 0-100"
+  },
+  "noStudentsEnrolled": "لا يوجد طلبة مسجلون",
+  "@noStudentsEnrolled": {
+    "description": "رسالة عند عدم وجود طلبة مسجلين إطلاقاً"
+  },
+  "noStudentsInThisClass": "لا يوجد طلبة مسجلون في هذه الحلقة",
+  "@noStudentsInThisClass": {
+    "description": "رسالة عند عدم وجود طلبة في الحلقة المختارة"
+  },
+  "attendanceColPresent": "حاضر",
+  "@attendanceColPresent": {
+    "description": "عمود الحضور في جدول مصفوفة الحضور"
+  },
+  "attendanceColAbsent": "غائب",
+  "@attendanceColAbsent": {
+    "description": "عمود الغياب في جدول مصفوفة الحضور"
+  },
+  "attendanceColRate": "النسبة",
+  "@attendanceColRate": {
+    "description": "عمود نسبة الحضور في جدول مصفوفة الحضور"
+  },
+  "studentNoClassTransferHistory": "لم ينتقل الطالب بين الحلقات بعد",
+  "@studentNoClassTransferHistory": {
+    "description": "رسالة عند عدم وجود سجلات انتقال سابقة للطالب بين الحلقات"
+  },
+  "notAssignedToClass": "غير معين في حلقة",
+  "@notAssignedToClass": {
+    "description": "نص الطالب غير المسند لحلقة في شاشة الملف الشخصي"
+  },
+  "pagesCountLabel": "{count} صفحة",
+  "@pagesCountLabel": {
+    "description": "تسمية عدد الصفحات مع كلمة صفحة",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteWithPrefix": "ملاحظة: {note}",
+  "@noteWithPrefix": {
+    "description": "عرض الملاحظة مسبوقة بكلمة ملاحظة",
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDateWithAuthor": "بتاريخ {date} • بواسطة {author}",
+  "@transferDateWithAuthor": {
+    "description": "تاريخ النقل واسم المنفذ",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "transferDateOnly": "بتاريخ {date}",
+  "@transferDateOnly": {
+    "description": "تاريخ النقل فقط",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "unspecifiedClass": "غير محدد",
+  "@unspecifiedClass": {
+    "description": "نص للحلقة غير المحددة في سجل الانتقال"
+  },
+  "noPreviousActivity": "لا يوجد نشاط سابق",
+  "@noPreviousActivity": {
+    "description": "نص يظهر عندما لا يكون للمعلم أي نشاط حضور أو تسميع سابق"
+  },
+  "assignedClassesList": "الحلقات: {classes}",
+  "@assignedClassesList": {
+    "description": "قائمة الحلقات المسندة للمعلم",
+    "placeholders": {
+      "classes": {
+        "type": "String"
+      }
+    }
+  },
+  "attendanceRegularityRate": "{rate}% انتظام",
+  "@attendanceRegularityRate": {
+    "description": "نسبة انتظام حضور المعلم",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "recitationsRecordedSubtitle": "تسميعات مسجلة",
+  "@recitationsRecordedSubtitle": {
+    "description": "تسمية فرعية لعدد التسميعات المسجلة"
+  },
+  "bulkMoveConfirmation": "سيتم نقل {count} طالباً إلى الحلقة المحددة أدناه:",
+  "@bulkMoveConfirmation": {
+    "description": "رسالة تأكيد نقل مجموعة طلاب",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "classNameWithLevel": "{name} (المستوى {level})",
+  "@classNameWithLevel": {
+    "description": "اسم الحلقة مع رقم المستوى",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "chartWeekHeader": "الأسبوع {week}: {range}",
+  "@chartWeekHeader": {
+    "description": "عنوان بطاقة تفاصيل الأسبوع في مخطط جودة التسميع",
+    "placeholders": {
+      "week": {
+        "type": "int"
+      },
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "chartPointStats": "تسميعات: {recitations} • أخطاء: {mistakes} • تردد: {hesitations}",
+  "@chartPointStats": {
+    "description": "إحصائيات نقطة الأسبوع في مخطط جودة التسميع",
+    "placeholders": {
+      "recitations": {
+        "type": "int"
+      },
+      "mistakes": {
+        "type": "int"
+      },
+      "hesitations": {
+        "type": "int"
+      }
+    }
+  },
+  "holidayIndependenceTitle": "عيد الاستقلال والشباب",
+  "@holidayIndependenceTitle": {
+    "description": "اسم مناسبة عيد الاستقلال"
+  },
+  "holidayRevolutionTitle": "ذكرى اندلاع الثورة التحريرية",
+  "@holidayRevolutionTitle": {
+    "description": "اسم مناسبة ذكرى اندلاع الثورة"
+  },
+  "holidayLaborTitle": "عيد العمال",
+  "@holidayLaborTitle": {
+    "description": "اسم مناسبة عيد العمال"
+  },
+  "holidayNewYearTitle": "رأس السنة الميلادية",
+  "@holidayNewYearTitle": {
+    "description": "اسم مناسبة رأس السنة الميلادية"
+  },
+  "holidayYennayerTitle": "رأس السنة الأمازيغية (يناير)",
+  "@holidayYennayerTitle": {
+    "description": "اسم مناسبة رأس السنة الأمازيغية"
+  },
+  "attendanceLetterPresent": "ح",
+  "@attendanceLetterPresent": {
+    "description": "رمز حاضر المختصر"
+  },
+  "attendanceLetterAbsent": "غ",
+  "@attendanceLetterAbsent": {
+    "description": "رمز غائب المختصر"
+  },
+  "attendanceLetterLate": "م",
+  "@attendanceLetterLate": {
+    "description": "رمز متأخر المختصر"
+  },
+  "attendanceLetterExcused": "ع",
+  "@attendanceLetterExcused": {
+    "description": "رمز معذور المختصر"
+  },
+  "usernameReadOnlyHelper": "اسم المستخدم هو معرّف تسجيل الدخول ولا يمكن تعديله",
+  "@usernameReadOnlyHelper": {
+    "description": "تلميح توضيحي لعدم قابلية تعديل اسم المستخدم"
+  },
+  "quranDataLoadError": "تعذر تحميل بيانات المصحف الشريف",
+  "@quranDataLoadError": {
+    "description": "رسالة خطأ عند فشل تحميل بيانات المصحف"
+  },
+  "recitationNotesHint": "ملاحظات حول جودة الحفظ أو أحكام التجويد...",
+  "@recitationNotesHint": {
+    "description": "تلميح حقل ملاحظات التسميع"
+  },
+  "studentsPerformanceDetails": "تفاصيل أداء الطلبة ({count} طالب)",
+  "@studentsPerformanceDetails": {
+    "description": "عنوان تفاصيل أداء الطلبة في التقارير",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attendanceMatrixFetchFailed": "فشل جلب جدول الحضور",
+  "@attendanceMatrixFetchFailed": {
+    "description": "رسالة خطأ عند فشل تحميل جدول الحضور"
+  },
+  "holidayNameRequired": "يرجى إدخال اسم العطلة",
+  "@holidayNameRequired": {
+    "description": "رسالة التحقق عند ترك اسم العطلة فارغاً"
+  },
+  "completeHizbBadge": "كامل",
+  "@completeHizbBadge": {
+    "description": "شارة الحزب المكتمل في خريطة الحفظ"
+  },
+  "archivedBadge": "مؤرشفة",
+  "@archivedBadge": {
+    "description": "شارة الحلقة المؤرشفة"
+  },
+  "auditLogEntrySubtitle": "{table} · {action} بواسطة {actor}",
+  "@auditLogEntrySubtitle": {
+    "description": "سطر تفاصيل سجل التدقيق",
+    "placeholders": {
+      "table": {
+        "type": "String"
+      },
+      "action": {
+        "type": "String"
+      },
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "missingNamePlaceholder": "— (اسم مفقود) —",
+  "@missingNamePlaceholder": {
+    "description": "نص بديل عند فقدان اسم الطالب أثناء الاستيراد"
+  },
+  "statusValid": "صالح",
+  "@statusValid": {
+    "description": "حالة السطر الصالح في الاستيراد"
+  },
+  "statusError": "خطأ",
+  "@statusError": {
+    "description": "حالة السطر المحتوي على أخطاء في الاستيراد"
+  },
+  "urlLaunchError": "تعذر فتح الرابط المطلوب",
+  "@urlLaunchError": {
+    "description": "رسالة خطأ عند تعذر فتح الرابط الخارجي"
+  },
+  "schoolReportShareSubject": "تقرير مدرسة إتقان القرآنية",
+  "@schoolReportShareSubject": {
+    "description": "موضوع مشاركة تقرير المدرسة"
+  },
+  "studentLabel": "الطالب",
+  "@studentLabel": {
+    "description": "تسمية الطالب الافتراضية"
+  },
+  "degreeShortUnit": "د",
+  "@degreeShortUnit": {
+    "description": "رمز أو اختصار وحدة درجات التقييم (درجة)"
+  },
+  "absentWhatsAppSheetTitle": "إشعار أولياء أمور الغائبين",
+  "@absentWhatsAppSheetTitle": {
+    "description": "عنوان النافذة السفلية لإرسال إشعارات الغياب عبر واتساب"
+  },
+  "absentWhatsAppSheetSubtitle": "تم تسجيل {count} غائب. يمكنك مراسلة كل ولي أمر عبر واتساب:",
+  "@absentWhatsAppSheetSubtitle": {
+    "description": "وصف النافذة السفلية لإشعارات الغياب عبر واتساب",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sendWhatsAppNotice": "إرسال واتساب",
+  "@sendWhatsAppNotice": {
+    "description": "زر إرسال إشعار واتساب لولي الأمر"
+  },
+  "whatsappOpenedLabel": "تم الفتح",
+  "@whatsappOpenedLabel": {
+    "description": "شارة تدل على أن المعلم فتح محادثة واتساب لهذا الطالب"
+  },
+  "noGuardianPhone": "رقم الولي غير مسجل أو غير صالح",
+  "@noGuardianPhone": {
+    "description": "رسالة عند عدم توفر رقم هاتف صالح لولي الأمر"
+  },
+  "whatsappLaunchFailed": "تعذر فتح تطبيق واتساب على هذا الجهاز",
+  "@whatsappLaunchFailed": {
+    "description": "رسالة خطأ عند تعذر فتح رابط واتساب"
+  },
+  "notifyGuardianWhatsAppTooltip": "إشعار الولي عبر واتساب",
+  "@notifyGuardianWhatsAppTooltip": {
+    "description": "تلميح زر واتساب في بطاقة الطالب الغائب"
   }
 }

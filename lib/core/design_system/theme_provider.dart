@@ -22,8 +22,11 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
           orElse: () => ThemeMode.system,
         );
       }
-    } catch (_) {
-      // Graceful fallback to system
+    } catch (e) {
+      assert(() {
+        debugPrint('ThemeModeNotifier._loadSavedTheme failed: $e');
+        return true;
+      }());
     }
   }
 

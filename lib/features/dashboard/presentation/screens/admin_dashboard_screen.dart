@@ -455,7 +455,9 @@ class AdminDashboardScreen extends ConsumerWidget {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'سمّعوا: ${cls.recitedToday}',
+                                        l10n.recitedCountParam(
+                                          cls.recitedToday,
+                                        ),
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: isDark
@@ -517,7 +519,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.groups_rounded,
                   title: l10n.studentsManagement,
-                  subtitle: 'قائمة الطلبة، البحث، الفلترة، ونقل الحلقات',
+                  subtitle: l10n.adminStudentsNavSubtitle,
                   color: isDark
                       ? const Color(0xFF90CAF9)
                       : Colors.indigo.shade700,
@@ -528,8 +530,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.upload_file_rounded,
                   title: l10n.importStudents,
-                  subtitle:
-                      'استيراد جماعي عبر جداول Excel أو ملفات CSV مع المعاينة',
+                  subtitle: l10n.adminImportNavSubtitle,
                   color: isDark
                       ? const Color(0xFFFFB74D)
                       : Colors.amber.shade900,
@@ -540,7 +541,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.how_to_reg_rounded,
                   title: l10n.attendanceTitle,
-                  subtitle: 'تسجيل وتعديل حضور وغياب طلبة أي طبقة',
+                  subtitle: l10n.adminAttendanceNavSubtitle,
                   color: isDark
                       ? const Color(0xFFB0BEC5)
                       : Colors.blueGrey.shade800,
@@ -551,8 +552,7 @@ class AdminDashboardScreen extends ConsumerWidget {
                 _AdminNavCard(
                   icon: Icons.settings_rounded,
                   title: l10n.schoolSettingsTitle,
-                  subtitle:
-                      'إعدادات المدرسة، أيام العطل، سلّم التقييم، وسجل التدقيق',
+                  subtitle: l10n.adminSettingsNavSubtitle,
                   color: isDark
                       ? const Color(0xFFCE93D8)
                       : Colors.purple.shade700,

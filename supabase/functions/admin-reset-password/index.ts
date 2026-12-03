@@ -1,4 +1,3 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { verifyAdminCaller } from '../_shared/auth.ts';
 
@@ -40,17 +39,44 @@ Deno.serve(async (req) => {
       );
     }
 
-    const tempPassword =
-      rawTempPassword && rawTempPassword.length >= 8
-        ? rawTempPassword
-        : generateRandomPassword(10);
+    if (
+      rawTempPassword &&
+      rawTempPassword.length > 0 &&
+      rawTempPassword.length < 8
+    ) {
+      return new Response(
+        JSON.stringify({ error: 'كلمة السر المؤقتة يجب ألا تقل عن 8 أحرف' }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseServiceRoleKey =
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const adminClient = createClient(supabaseUrl, supabaseServiceRoleKey);
+    const tempPassword = rawTempPassword || generateRandomPassword(10);
 
-    // 3. Update password in Supabase Auth via Admin API
+    const adminClient = context!.adminClient;
+
+    // 3. Verify target profile exists in profiles table
+    const { data: targetProfile, error: profileLookupError } = await adminClient
+      .from('profiles')
+      .select('id, full_name, username')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (profileLookupError || !targetProfile) {
+      return new Response(
+        JSON.stringify({
+          error: 'المستخدم المطلوب غير موجود في سجلات المدرسة',
+        }),
+        {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // 4. Update password in Supabase Auth via Admin API
     const { error: authUpdateError } =
       await adminClient.auth.admin.updateUserById(userId, {
         password: tempPassword,
@@ -69,17 +95,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    // 4. Set must_change_password = true in profiles table
-    const { error: profileUpdateError } = await adminClient
+    // 5. Set must_change_password = true in profiles table
+    const { data: updatedProfile, error: profileUpdateError } = await adminClient
       .from('profiles')
       .update({ must_change_password: true })
-      .eq('id', userId);
+      .eq('id', userId)
+      .select('id')
+      .single();
 
-    if (profileUpdateError) {
+    if (profileUpdateError || !updatedProfile) {
       return new Response(
         JSON.stringify({
           error:
-            'فشل تحديث حالة الملف الشخصي: ' + profileUpdateError.message,
+            'فشل تحديث حالة الملف الشخصي: ' +
+            (profileUpdateError?.message || 'لم يتم العثور على السجل'),
         }),
         {
           status: 500,

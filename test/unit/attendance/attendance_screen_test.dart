@@ -27,14 +27,14 @@ class _FakeAttendanceRepository implements AttendanceRepository {
 
   @override
   Future<List<AttendanceModel>> fetchClassAttendance({
-    required String classId,
+    String? classId,
     required DateTime date,
     int session = 1,
   }) async {
     return records
         .where(
           (r) =>
-              r.classId == classId &&
+              (classId == null || r.classId == classId) &&
               r.sessionDate.year == date.year &&
               r.sessionDate.month == date.month &&
               r.sessionDate.day == date.day &&
@@ -161,6 +161,7 @@ void main() {
     id: 'student_1',
     fullName: 'عبد الرحمن الجزائري',
     classId: 'class_1',
+    className: 'حلقة الفرقان',
     enrolledOn: DateTime.now().subtract(const Duration(days: 30)),
   );
 
@@ -168,7 +169,16 @@ void main() {
     id: 'student_2',
     fullName: 'ياسين بلحاج',
     classId: 'class_1',
+    className: 'حلقة الفرقان',
     enrolledOn: DateTime.now().subtract(const Duration(days: 20)),
+  );
+
+  final student3 = StudentModel(
+    id: 'student_3',
+    fullName: 'عمر المختار',
+    classId: 'class_2',
+    className: 'حلقة النور',
+    enrolledOn: DateTime.now().subtract(const Duration(days: 10)),
   );
 
   setUp(() {
@@ -180,7 +190,7 @@ void main() {
 
     fakeAttendanceRepo = _FakeAttendanceRepository();
     fakeStudentsRepo = _FakeStudentsRepository()
-      ..students = [student1, student2];
+      ..students = [student1, student2, student3];
     fakeClassesRepo = _FakeClassesRepository()
       ..classes = [testClass1, testClass2];
   });
@@ -188,6 +198,7 @@ void main() {
   Widget createWidget({
     UserRole role = UserRole.teacher,
     String? initialClassId,
+    bool passInitialClass = true,
     DateTime? initialDate,
   }) {
     return ProviderScope(
@@ -211,7 +222,9 @@ void main() {
         supportedLocales: const [Locale('ar')],
         theme: AppTheme.lightTheme,
         home: AttendanceScreen(
-          initialClassId: initialClassId ?? 'class_1',
+          initialClassId: passInitialClass
+              ? (initialClassId ?? 'class_1')
+              : null,
           initialDate: initialDate,
         ),
       ),
@@ -421,5 +434,123 @@ void main() {
       expect(find.textContaining('انتهت مهلة السماح'), findsNothing);
       expect(find.text('حفظ الحضور'), findsNothing);
     });
+
+    testWidgets(
+      'defaults to "all students" when initialClassId is null, showing all students and class badges',
+      (tester) async {
+        await tester.pumpWidget(createWidget(passInitialClass: false));
+        await tester.pumpAndSettle();
+
+        // Dropdown displays "جميع الطلاب"
+        expect(find.text('جميع الطلاب'), findsOneWidget);
+
+        // All 3 students from both classes appear
+        expect(find.text('عبد الرحمن الجزائري'), findsOneWidget);
+        expect(find.text('ياسين بلحاج'), findsOneWidget);
+        expect(find.text('عمر المختار'), findsOneWidget);
+
+        // Class name badges appear for students from different classes
+        expect(find.text('حلقة الفرقان'), findsNWidgets(2));
+        expect(find.text('حلقة النور'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'filters students by selecting class in dropdown and restores all students when switching back',
+      (tester) async {
+        await tester.pumpWidget(createWidget(passInitialClass: false));
+        await tester.pumpAndSettle();
+
+        // Initially all 3 students are visible
+        expect(find.text('عمر المختار'), findsOneWidget);
+
+        // Open dropdown by tapping on "جميع الطلاب"
+        await tester.tap(find.text('جميع الطلاب'));
+        await tester.pumpAndSettle();
+
+        // Select "حلقة الفرقان"
+        await tester.tap(find.text('حلقة الفرقان').last);
+        await tester.pumpAndSettle();
+
+        // Only students from class_1 are visible; student_3 is filtered out
+        expect(find.text('عبد الرحمن الجزائري'), findsOneWidget);
+        expect(find.text('ياسين بلحاج'), findsOneWidget);
+        expect(find.text('عمر المختار'), findsNothing);
+
+        // Now select "حلقة النور"
+        await tester.tap(find.text('حلقة الفرقان'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('حلقة النور').last);
+        await tester.pumpAndSettle();
+
+        // Only student_3 from class_2 is visible
+        expect(find.text('عبد الرحمن الجزائري'), findsNothing);
+        expect(find.text('ياسين بلحاج'), findsNothing);
+        expect(find.text('عمر المختار'), findsOneWidget);
+
+        // Switch back to "جميع الطلاب"
+        await tester.tap(find.text('حلقة النور'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('جميع الطلاب').last);
+        await tester.pumpAndSettle();
+
+        // All 3 students are visible again
+        expect(find.text('عبد الرحمن الجزائري'), findsOneWidget);
+        expect(find.text('ياسين بلحاج'), findsOneWidget);
+        expect(find.text('عمر المختار'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'saves attendance for all students across classes when "all students" is selected',
+      (tester) async {
+        await tester.pumpWidget(createWidget(passInitialClass: false));
+        await tester.pumpAndSettle();
+
+        expect(find.text('جميع الطلاب'), findsOneWidget);
+        expect(find.byType(AttendanceChip), findsNWidgets(3));
+
+        // Tap Save Attendance button
+        await tester.tap(find.text('حفظ الحضور'));
+        await tester.pumpAndSettle();
+
+        // Verify that records were saved for all 3 students with their respective classes
+        expect(fakeAttendanceRepo.lastSavedBatch.length, 3);
+        final class1Records = fakeAttendanceRepo.lastSavedBatch
+            .where((r) => r.classId == 'class_1')
+            .toList();
+        final class2Records = fakeAttendanceRepo.lastSavedBatch
+            .where((r) => r.classId == 'class_2')
+            .toList();
+        expect(class1Records.length, 2);
+        expect(class2Records.length, 1);
+        expect(class2Records.first.studentId, 'student_3');
+      },
+    );
+
+    testWidgets(
+      'shows WhatsApp button for absent student and opens AbsentWhatsAppSheet after save',
+      (tester) async {
+        await tester.pumpWidget(createWidget());
+        await tester.pumpAndSettle();
+
+        // Initially all are present, so no WhatsApp button is shown
+        expect(find.byIcon(Icons.chat_rounded), findsNothing);
+
+        // Tap first student's chip to cycle present -> absent
+        await tester.tap(find.byType(AttendanceChip).first);
+        await tester.pumpAndSettle();
+
+        // WhatsApp button now appears for that absent student
+        expect(find.byIcon(Icons.chat_rounded), findsOneWidget);
+
+        // Save attendance
+        await tester.tap(find.text('حفظ الحضور'));
+        await tester.pumpAndSettle();
+
+        // AbsentWhatsAppSheet opens automatically
+        expect(find.text('إشعار أولياء أمور الغائبين'), findsOneWidget);
+      },
+    );
   });
 }

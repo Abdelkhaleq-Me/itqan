@@ -20,16 +20,23 @@ class ConnectivityNotifier extends StateNotifier<NetworkConnectivityStatus> {
   Future<void> _init() async {
     try {
       final results = await _connectivity.checkConnectivity();
+      if (!mounted) return;
       _updateStatus(results);
     } catch (_) {
       // Graceful fallback to avoid false offline banners if platform check fails
+      if (!mounted) return;
       state = NetworkConnectivityStatus.connected;
     }
 
-    _subscription = _connectivity.onConnectivityChanged.listen(_updateStatus);
+    if (!mounted) return;
+    _subscription = _connectivity.onConnectivityChanged.listen((results) {
+      if (!mounted) return;
+      _updateStatus(results);
+    });
   }
 
   void _updateStatus(List<ConnectivityResult> results) {
+    if (!mounted) return;
     final isOffline =
         results.isEmpty ||
         (results.length == 1 && results.first == ConnectivityResult.none);
@@ -47,6 +54,7 @@ class ConnectivityNotifier extends StateNotifier<NetworkConnectivityStatus> {
   @override
   void dispose() {
     _subscription?.cancel();
+    _subscription = null;
     super.dispose();
   }
 }

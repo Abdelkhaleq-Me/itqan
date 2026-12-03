@@ -10,7 +10,7 @@ class AppSearchField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onClear;
-  final String hintText;
+  final String? hintText;
   final bool autofocus;
   final Duration debounceDuration;
 
@@ -20,7 +20,7 @@ class AppSearchField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.onClear,
-    this.hintText = 'بحث...',
+    this.hintText,
     this.autofocus = false,
     this.debounceDuration = const Duration(milliseconds: 300),
   });
@@ -79,6 +79,9 @@ class _AppSearchFieldState extends State<AppSearchField> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
+    final effectiveHint =
+        widget.hintText ?? AppLocalizations.of(context)?.searchHint ?? 'بحث...';
+
     return TextField(
       controller: _controller,
       autofocus: widget.autofocus,
@@ -86,7 +89,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
       onSubmitted: widget.onSubmitted,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: widget.hintText,
+        hintText: effectiveHint,
         prefixIcon: const Icon(Icons.search_rounded),
         suffixIcon: _hasText
             ? IconButton(

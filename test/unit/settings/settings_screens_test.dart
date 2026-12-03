@@ -59,24 +59,44 @@ class _FakeSettingsRepository implements SettingsRepository {
     this.settings = settings;
   }
 
+  HolidayModel? lastSavedHoliday;
+  HolidayModel? lastDeletedHolidayModel;
+
   @override
   Future<List<HolidayModel>> fetchHolidays() async => holidays;
 
   @override
+  Future<void> saveHoliday(HolidayModel holiday) async {
+    lastSavedHoliday = holiday;
+    lastAddedHolidayDate = holiday.startDate;
+    lastAddedHolidayLabel = holiday.label;
+    holidays.add(holiday);
+  }
+
+  @override
   Future<void> addHoliday(DateTime date, String label) async {
-    lastAddedHolidayDate = date;
-    lastAddedHolidayLabel = label;
-    holidays.add(HolidayModel(holidayDate: date, label: label));
+    await saveHoliday(
+      HolidayModel(label: label, startDate: date, endDate: date),
+    );
+  }
+
+  @override
+  Future<void> deleteHolidayModel(HolidayModel holiday) async {
+    lastDeletedHolidayModel = holiday;
+    lastDeletedHolidayDate = holiday.startDate;
+    holidays.removeWhere(
+      (h) =>
+          (holiday.id.isNotEmpty && h.id == holiday.id) ||
+          (h.startDate.year == holiday.startDate.year &&
+              h.startDate.month == holiday.startDate.month &&
+              h.startDate.day == holiday.startDate.day),
+    );
   }
 
   @override
   Future<void> deleteHoliday(DateTime date) async {
-    lastDeletedHolidayDate = date;
-    holidays.removeWhere(
-      (h) =>
-          h.holidayDate.year == date.year &&
-          h.holidayDate.month == date.month &&
-          h.holidayDate.day == date.day,
+    await deleteHolidayModel(
+      HolidayModel(label: '', startDate: date, endDate: date),
     );
   }
 
@@ -262,6 +282,80 @@ void main() {
       expect(repo.lastAddedHolidayLabel, 'عيد الفطر المبارك');
     },
   );
+
+  testWidgets(
+    'HolidaysScreen renders annual recurring and multi-day badges correctly',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final repo = _FakeSettingsRepository()
+        ..holidays = [
+          HolidayModel(
+            label: 'عيد الاستقلال والشباب',
+            startDate: DateTime(2026, 7, 5),
+            endDate: DateTime(2026, 7, 5),
+            isAnnual: true,
+          ),
+          HolidayModel(
+            label: 'عطلة عيد الفطر المبارك',
+            startDate: DateTime(2026, 3, 20),
+            endDate: DateTime(2026, 3, 24),
+          ),
+        ];
+
+      await tester.pumpWidget(
+        createSubject(repo: repo, child: const HolidaysScreen()),
+      );
+      await tester.pumpAndSettle();
+
+      // Verify badges appear
+      expect(find.text('عيد الاستقلال والشباب'), findsOneWidget);
+      expect(find.text('سنوية متكررة'), findsOneWidget);
+
+      expect(find.text('عطلة عيد الفطر المبارك'), findsOneWidget);
+      expect(find.text('عطلة ممتدة (5 أيام)'), findsOneWidget);
+    },
+  );
+
+  testWidgets('HolidaysScreen adds annual holiday through quick preset chip', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final repo = _FakeSettingsRepository();
+
+    await tester.pumpWidget(
+      createSubject(repo: repo, child: const HolidaysScreen()),
+    );
+    await tester.pumpAndSettle();
+
+    // Open add holiday dialog
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    // Tap on Independence Day preset
+    final independenceChip = find.text('عيد الاستقلال (5 جويلية)');
+    expect(independenceChip, findsOneWidget);
+    await tester.ensureVisible(independenceChip);
+    await tester.pumpAndSettle();
+    await tester.tap(independenceChip);
+    await tester.pumpAndSettle();
+
+    // Verify text field populated
+    expect(find.text('عيد الاستقلال والشباب'), findsOneWidget);
+
+    // Confirm adding holiday
+    await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(repo.lastSavedHoliday, isNotNull);
+    expect(repo.lastSavedHoliday?.label, 'عيد الاستقلال والشباب');
+    expect(repo.lastSavedHoliday?.isAnnual, isTrue);
+    expect(repo.lastSavedHoliday?.startDate.month, 7);
+    expect(repo.lastSavedHoliday?.startDate.day, 5);
+  });
 
   testWidgets(
     'AuditLogScreen renders audit log records with action and table',

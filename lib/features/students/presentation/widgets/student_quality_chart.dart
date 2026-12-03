@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/theme/app_theme.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/students/domain/models/student_quality_model.dart';
@@ -65,7 +66,13 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'الأسبوع ${selectedPoint.weekNumber}: ${DatePeriodHelper.formatDateRange(selectedPoint.startDate, selectedPoint.endDate)}',
+                      l10n.chartWeekHeader(
+                        selectedPoint.weekNumber,
+                        DatePeriodHelper.formatDateRange(
+                          selectedPoint.startDate,
+                          selectedPoint.endDate,
+                        ),
+                      ),
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -75,7 +82,11 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
                     const SizedBox(height: 2),
                     Text(
                       selectedHasData
-                          ? 'تسميعات: ${selectedPoint.recitationsCount} • أخطاء: ${selectedPoint.mistakesCount} • تردد: ${selectedPoint.hesitationsCount}'
+                          ? l10n.chartPointStats(
+                              selectedPoint.recitationsCount,
+                              selectedPoint.mistakesCount,
+                              selectedPoint.hesitationsCount,
+                            )
                           : l10n.noRecitationsThisWeek,
                       style: TextStyle(
                         fontSize: 11,
@@ -149,42 +160,54 @@ class _StudentQualityChartState extends State<StudentQualityChart> {
         const SizedBox(height: 8),
 
         // Week Number Indicators (X Axis)
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(widget.weeks.length, (idx) {
-            final pt = widget.weeks[idx];
-            final isSelected =
-                (_selectedWeekIndex ?? (widget.weeks.length - 1)) == idx;
-            return InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: () => setState(() => _selectedWeekIndex = idx),
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 48),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppTheme.primaryGreen
-                      : Colors.transparent,
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: List.generate(widget.weeks.length, (idx) {
+              final pt = widget.weeks[idx];
+              final isSelected =
+                  (_selectedWeekIndex ?? (widget.weeks.length - 1)) == idx;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: InkWell(
                   borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  '${pt.weekNumber}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                    color: isSelected
-                        ? Colors.white
-                        : (isDark
-                              ? theme.colorScheme.onSurfaceVariant
-                              : Colors.grey.shade600),
+                  onTap: () => setState(() => _selectedWeekIndex = idx),
+                  child: Container(
+                    constraints: const BoxConstraints(
+                      minWidth: AppTouchTargets.minTarget,
+                      minHeight: AppTouchTargets.minTarget,
+                    ),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppTheme.primaryGreen
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      '${pt.weekNumber}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: isSelected
+                            ? Colors.white
+                            : (isDark
+                                  ? theme.colorScheme.onSurfaceVariant
+                                  : Colors.grey.shade600),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              );
+            }),
+          ),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/features/recitation/domain/models/grade_scale.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 /// Large, ergonomic selection tile for the 5-step recitation grading scale.
 class GradeTile extends StatelessWidget {
@@ -36,11 +37,14 @@ class GradeTile extends StatelessWidget {
               : theme.colorScheme.surface);
 
     final borderColor = isSelected ? color : theme.colorScheme.outline;
+    final l10n = AppLocalizations.of(context);
+    final scoreText =
+        l10n?.gradeScoreLabel(effectiveScore) ?? '$effectiveScore درجة';
 
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '${grade.labelAr}، $effectiveScore درجة',
+      label: '${grade.labelAr}، $scoreText',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -96,7 +100,7 @@ class GradeTile extends StatelessWidget {
                                 ),
                       ),
                       Text(
-                        '$effectiveScore درجة',
+                        scoreText,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,

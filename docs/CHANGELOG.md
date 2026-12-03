@@ -6,7 +6,25 @@
 
 ## فهرس الإصدارات والمراحل
 
-1. [الإصدار 1.0.0+24 — تصفير قاعدة البيانات، ضبط حساب المدير التجريبي، وتوليد حزمة APK ومثبت الويندوز Inno Setup (15 نوفمبر 2026)](#v1024)
+1. [الإصدار 1.0.0+42 — إشعار أولياء أمور الطلاب الغائبين عبر واتساب (2 ديسمبر 2026)](#v1042)
+2. [الإصدار 1.0.0+41 — تحصين صيغ جداول Excel، التوطين التام لنظام التصميم، أمان النسخ المشفر، وتوحيد دوال الحافة (22 نوفمبر 2026)](#v1041)
+2. [الإصدار 1.0.0+40 — إغلاق المعوقات التشغيلية، تعقيم التصدير، تحصين ونشر Edge Functions والجاهزية الكاملة للإنتاج (21 نوفمبر 2026)](#v1040)
+2. [الإصدار 1.0.0+39 — الإغلاق النهائي لملاحظات التدقيق، التوطين الكامل وفك اقتران المصادقة (21 نوفمبر 2026)](#v1039)
+2. [الإصدار 1.0.0+38 — معالجة ملاحظات التدقيق المستقل للجاهزية للإنتاج وتوحيد المصطلحات (20 نوفمبر 2026)](#v1038)
+2. [الإصدار 1.0.0+37 — الإغلاق الشامل لملاحظات التدقيق والجاهزية للإنتاج والهجرة 0026 (20 نوفمبر 2026)](#v1037)
+2. [الإصدار 1.0.0+36 — تطبيق الهجرة 0025 في خادم Supabase وإصلاح استدعاء rpt_attendance_matrix لكافة الحلقات (20 نوفمبر 2026)](#v1036)
+2. [الإصدار 1.0.0+35 — المراجعة الشاملة وإنشاء حزمة الاختبارات المكثفة لكافة ميزات التطبيق (307 اختبارات آلية) (20 نوفمبر 2026)](#v1035)
+2. [الإصدار 1.0.0+34 — تمكين عرض جدول الحضور لجميع الطلبة والحلقات في صفحة التقارير وتصدير Excel (20 نوفمبر 2026)](#v1034)
+2. [الإصدار 1.0.0+33 — منع تنزيل ملفين متكررين (FlutterExcel.xlsx) والاعتماد الحصري على encode() (20 نوفمبر 2026)](#v1033)
+2. [الإصدار 1.0.0+32 — اعتماد خط Calibri وتوسيع الأعمدة ودمج بطاقات مؤشرات الأداء (KPIs) بعرض الجدول كاملاً (19 نوفمبر 2026)](#v1032)
+2. [الإصدار 1.0.0+31 — حل تلف styles.xml في Microsoft Excel وتطبيق اتجاه اليمين لليسار (RTL) الحقيقي ودمج العناوين (19 نوفمبر 2026)](#v1031)
+2. [الإصدار 1.0.0+30 — تحسين تنسيق وجماليات تقارير Excel (ألوان، خطوط، حدود، اتجاه RTL، صف إجماليات) (19 نوفمبر 2026)](#v1030)
+2. [الإصدار 1.0.0+29 — إصلاح تصدير ملفات Excel على متصفح الويب (Chrome) وحل مشكلة تنزيل ملف فارغ (19 نوفمبر 2026)](#v1029)
+2. [الإصدار 1.0.0+28 — إضافة خيار "جميع الطلاب" وعرضهم افتراضياً مع فلترة الحلقات في شاشة تسجيل الحضور (19 نوفمبر 2026)](#v1028)
+2. [الإصدار 1.0.0+27 — الإغلاق الشامل لتقرير تدقيق الجاهزية للإنتاج (16 معالجة أمنية ومعمارية) (19 نوفمبر 2026)](#v1027)
+2. [الإصدار 1.0.0+26 — اعتماد وتوليد أيقونة التطبيق الرسمية والشعار بكافة المقاسات للأندرويد وويندوز (19 نوفمبر 2026)](#v1026)
+2. [الإصدار 1.0.0+25 — تمكين المدير من تعيين العطل متعددة الأيام والعطل السنوية المتكررة، واقتراحات المناسبات السريعة (19 نوفمبر 2026)](#v1025)
+2. [الإصدار 1.0.0+24 — تصفير قاعدة البيانات، ضبط حساب المدير التجريبي، وتوليد حزمة APK ومثبت الويندوز Inno Setup (15 نوفمبر 2026)](#v1024)
 2. [الإصدار 1.0.0+23 — تحسين التباين والسمة الداكنة لصفحتي الإعدادات وسلّم التقييم، وتحديث التبعيات التلقائية لراية احتساب الغياب بعذر (15 نوفمبر 2026)](#v1023)
 2. [الإصدار 1.0.0+22 — ميزة قص وتحديد الصورة الشخصية المربعة (1:1) للمعلم والمدير قبل الرفع (15 نوفمبر 2026)](#v1022)
 2. [الإصدار 1.0.0+21 — دورة حياة إسناد الحلقات: تحرير المعلم عند أرشفة الحلقة، وإلغاء/استرجاع إسناد الحلقات تلقائياً عند تعطيل وتفعيل المعلم (15 نوفمبر 2026)](#v1021)
@@ -31,6 +49,945 @@
 6. [الإصدار 1.0.0+2 — الإعدادات، التدقيق، مرونة الاتصال وحل خمول Supabase (10 نوفمبر 2026)](#v1002)
 7. [الإصدار 1.0.0+1 — إطلاق النسخة التجريبية الأولى واكتمال المراحل الأساسية (10 نوفمبر 2026)](#v1001)
 8. [المرحلة 0 — التأسيس، الرواية والقرارات المعمارية (9 نوفمبر 2026)](#phase0)
+
+---
+
+<a name="v1042"></a>
+## [1.0.0+42] — 2 ديسمبر 2026
+
+### 📌 الدافع والهدف
+إضافة خاصية إرسال رسالة واتساب جاهزة ومصاغة تلقائياً إلى ولي أمر الطالب عند تسجيل ابنه كغائب في شاشة الحضور، بالاعتماد على فتح رابط `wa.me` عبر `url_launcher` دون الحاجة لتعديلات في قاعدة البيانات أو خدمات خارجية.
+
+### 🛠️ تفاصيل التعديلات المنجزة
+1. **مساعد واتساب النقي ([whatsapp_helper.dart](file:///e:/work/itqan/lib/core/utils/whatsapp_helper.dart)):**
+   - `normalizePhoneNumber`: تنسيق أرقام الهواتف وتحويل الأرقام العربية (`٠-٩`) إلى أرقام قياسية، وتحويل الأرقام المحلية المبدوءة بـ `0` إلى الصيغة الدولية (`213` افتراضياً)، والتحقق من الطول الصالح (9–15 رقماً).
+   - `buildAbsenceMessage`: صياغة رسالة غياب عربية تتضمن اسم الولي (إن وُجد)، اسم الطالب، اسم الحلقة، تاريخ الحصة، رقم الحصة، اسم المدرسة، والملاحظة.
+   - `buildWhatsAppUri` و`launchWhatsApp`: بناء رابط `https://wa.me/<phone>?text=...` وفتحه خارجياً مع معالجة الأخطاء.
+2. **النافذة السفلية للغائبين ([absent_whatsapp_sheet.dart](file:///e:/work/itqan/lib/features/attendance/presentation/widgets/absent_whatsapp_sheet.dart)):**
+   - عرض قائمة الطلاب الغائبين بعد حفظ الحضور مع أزرار لمس `>= 48dp`، وتتبع الطلاب الذين تم فتح محادثة واتساب لهم (`تم الفتح`)، وتعطيل الإرسال عند غياب رقم ولي صالح.
+3. **شاشة الحضور ([attendance_screen.dart](file:///e:/work/itqan/lib/features/attendance/presentation/screens/attendance_screen.dart)):**
+   - فتح `AbsentWhatsAppSheet` تلقائياً بعد نجاح حفظ الحضور عند وجود غائبين.
+   - إضافة زر واتساب مباشر في بطاقة الطالب عندما تكون حالته `غائب`.
+4. **التعريب ([app_ar.arb](file:///e:/work/itqan/lib/l10n/app_ar.arb)):**
+   - إضافة كافة النصوص العربية للنافذة والأزرار والتنبيهات وتوليد ملفات `app_localizations*.dart`.
+5. **الاختبارات ([whatsapp_helper_test.dart](file:///e:/work/itqan/test/core/whatsapp_helper_test.dart), [absent_whatsapp_sheet_test.dart](file:///e:/work/itqan/test/unit/attendance/absent_whatsapp_sheet_test.dart), [attendance_screen_test.dart](file:///e:/work/itqan/test/unit/attendance/attendance_screen_test.dart)):**
+   - اختبارات أحادية لتنسيق الأرقام وبناء الرسائل والروابط، واختبارات واجهة للنافذة السفلية وزر واتساب في شاشة الحضور.
+
+---
+
+<a name="v1041"></a>
+## [1.0.0+41] — 22 نوفمبر 2026
+
+### 📌 الدافع والهدف
+معالجة الملاحظات المتبقية من تقرير التدقيق الشامل للجاهزية للإنتاج (الذي نال علامة 9.7/10 وحكم [جاهز للإنتاج])، وتطبيق كافة التحسينات المعمارية والأمنية واللغوية لتحصين حالات الحافة قبل الإطلاق الميداني النهائي في مدرسة الشيخ الحاج عبد الحي داحيا رحمه الله.
+
+---
+
+### 🛠️ تفاصيل المعالجات المنجزة
+
+1. **الحماية ضد حقن صيغ الجداول (Excel Formula Injection Protection):**
+   - إضافة دالة `_neutralizeFormula(String value)` في `lib/core/export/excel_export_service.dart` لفحص البادئات الخطرة (`=`, `+`, `-`, `@`, `\t`, `\r`) وبادئتها بفاصلة عليا `'` لضمان تفسيرها كنصوص صريحة في كافة برامج الجداول الحسابية (Excel وLibreOffice).
+   - حماية تلقائية وشاملة لكافة الخلايا النصية المُصدّرة (أسماء الطلبة، أسماء الحلقات، اسم المدرسة، والتواريخ).
+   - إضافة اختبارات وحدة مخصصة في `test/unit/export/excel_export_matrix_detailed_test.dart` للتحقق من تحييد مختلف البادئات.
+
+2. **استكمال التوطين العربي لنظام التصميم المشترك (`Design System Localization`):**
+   - تحديث `lib/core/design_system/widgets/grade_tile.dart` لقراءة تسمية درجات التقييم ووحدتها ديناميكياً عبر `l10n.gradeScoreLabel(effectiveScore)` بدلاً من السلسلة الثابتة `'$effectiveScore درجة'`.
+   - تحديث `lib/core/design_system/widgets/confirm_destructive_dialog.dart` لجعل التسميات اختيارية والاعتماد على `l10n.destructiveConfirmAction` و`l10n.cancel`.
+   - تحديث `lib/core/design_system/widgets/app_snackbar.dart` في `showError` للاعتماد على `l10n.retry` عند توفر إجراء إعادة المحاولة.
+
+3. **التسجيل التشخيصي في وضع التطوير لكافة كتل الاستثناءات (`Diagnostic Logging`):**
+   - إزالة الابتلاع الصامت `catch (_)` في `lib/core/design_system/theme_provider.dart:25-27` واستبداله بـ `debugPrint` محمي بـ `assert`.
+   - استبدال `catch (_)` في `lib/features/app_update/presentation/providers/app_update_provider.dart:59-61` بتسجيل تشخيصي في وضع التطوير عبر `debugPrint` محمي بـ `assert`.
+
+4. **تأمين عبارة مرور التشفير في سير عمل GitHub Actions:**
+   - تعديل أمر تشفير النسخ الاحتياطية بـ GPG في `.github/workflows/supabase-keepalive.yml:61-67` لاستخدام `--passphrase-fd 0` مع تمرير السر عبر `stdin` (`<<<`) بدلاً من معامل سطر الأوامر `--passphrase` لمنع ظهور السر في جدول عمليات النظام (`/proc`).
+
+5. **توحيد دوال الحافة (Edge Functions) وإزالة معاملات التأكيد القسري (`!`):**
+   - تحديث سياق التحقق `AdminCallerContext` في `supabase/functions/_shared/auth.ts` لتضمين عميل الإدارة `adminClient: SupabaseClient` وإرجاعه جاهزاً بعد التحقق الأمني.
+   - إعادة استخدام `context!.adminClient` مباشرة في كافة الدوال الثلاث (`admin-create-user`، `admin-set-active`، و`admin-reset-password`) والتخلص من التكرار غير الضروري لإنشاء العميل وإزالة معاملات التفريغ القسري `Deno.env.get(...)!`.
+
+6. **ترقية الإصدار والتحقق الشامل:**
+   - ترقية إصدار التطبيق ورقم البناء في `pubspec.yaml` إلى `1.0.0+41`.
+   - تشغيل `dart format .` لضبط التنسيق البرمجي الكامل (215 ملفاً).
+   - تشغيل `flutter analyze` بنتيجة خالية تماماً من الأخطاء والتحذيرات (`No issues found!`).
+   - تشغيل حزمة الاختبارات الآلية الشاملة `flutter test` بنجاح تام لجميع الاختبارات الـ `316`.
+
+---
+
+<a name="v1040"></a>
+## [1.0.0+40] — 21 نوفمبر 2026
+
+### 📌 الدافع والهدف
+المعالجة الشاملة لكافة المعوقات التشغيلية الثلاثة (Release Blockers) والملاحظات المعمارية واللغوية المنبثقة عن تقرير التدقيق المستقل للجاهزية للإنتاج (الذي نال علامة 8.9/10 وصُنّف [جاهز مشروط])، ونقل التطبيق إلى الجاهزية الكاملة للإنتاج (Production Readiness بنسبة 9.5+/10) مع الحفاظ الصارم على الركائز الهندسية وقواعد ورش وتحصين RLS.
+
+---
+
+### 🛠️ تفاصيل المعالجات المنجزة
+
+1. **تعقيم أسماء ملفات التصدير والمشاركة (`lib/core/export/`):**
+   - تحصين دالة `saveOrShareFile` في `file_saver_io.dart` بتنقية اسم الملف من كافة المحارف المحظورة في نظام ملفات Android عبر التعبير النمطي `[/\\:*?"<>|]` واستبدال `..` بشرطة سفلية لمنع أي محاولة اجتياز للمسار (Path Traversal) أو فشل التصدير باستثناء `PathNotFoundException` عند احتواء اسم الحلقة أو التاريخ على شرطات مائلة.
+   - فرض حفظ التغييرات على القرص فوراً عبر `flush: true`.
+   - تطبيق نفس منطق التعقيم في `file_saver_web.dart` لضمان اتساق التنزيل عبر المتصفحات.
+   - إضافة اختبار وحدة مخصص للتعقيم في `test/unit/export/export_test.dart`.
+
+2. **تحصين ونشر الوظائف السحابية (Edge Functions) والتحقق الصريح من متغيرات البيئة:**
+   - فحص وجود متغيرات البيئة الأساسية `SUPABASE_URL` و `SUPABASE_ANON_KEY` و `SUPABASE_SERVICE_ROLE_KEY` في بوابة التحقق المشتركة `verifyAdminCaller` داخل `supabase/functions/_shared/auth.ts`، وإرجاع استجابة `500 Server Misconfiguration` فورية ومنظمة عند فقدان أي سر بدلاً من الانهيار الداخلي.
+   - تحصين دالة إعادة تعيين كلمة المرور `supabase/functions/admin-reset-password/index.ts` بالتحقق المسبق من وجود السجل المطلوب في جدول `profiles` وإرجاع رمز `404` صريح عند عدم وجود المستخدم قبل إجراء أي تعديل على Auth، ثم اشتراط نجاح تحديث `must_change_password: true` عبر `.select('id').single()`.
+   - تنظيف وتوحيد التحقق من الأسرار في `admin-create-user` و `admin-set-active`.
+   - **النشر الحي على الخادم:** نشر الإصدار 3 من كافة دوال الإدارة (`admin-reset-password`، `admin-create-user`، و `admin-set-active`) بنجاح إلى مشروع Supabase الحي (`oqjyhrthdcnnnuktgtiw`) بحالة `ACTIVE`.
+
+3. **القضاء على الابتلاع الصامت للأخطاء (`Silent Catch Removal`):**
+   - إضافة تسجيل تشخيصي واضح في بيئة التطوير والاختبارات عبر `assert(() { debugPrint(...); return true; }());` في المواضع الحساسة:
+     - `lib/features/reports/presentation/providers/reports_provider.dart:87` (عند جلب بداية أسبوع المدرسة).
+     - `lib/features/reports/presentation/providers/teacher_activity_provider.dart:62` (عند جلب العطل الرسمية لاحتساب أيام النشاط).
+     - `lib/features/auth/data/auth_repository.dart:184` (عند تسجيل الخروج) والأسطر `254، 266، 276` (عند التخزين المؤقت المحلي للملف الشخصي).
+
+4. **استكمال التوطين العربي بنسبة 100% ونظام التصميم (`Design System & l10n`):**
+   - ربط الأزرار الافتراضية في `lib/core/design_system/widgets/app_dialog.dart` بالسلاسل المترجمة (`cancel` لإلغاء و `confirmAction` لتأكيد).
+   - إتاحة جعل `hintText` اختيارياً في `lib/core/design_system/widgets/app_search_field.dart` والرجوع التلقائي إلى المفتاح المترجم `searchHint`.
+   - دعم التسمية المخصصة `retryLabel` في `lib/core/design_system/widgets/error_state.dart` مع الرجوع التلقائي إلى `retry`.
+   - إضافة مفتاح توطين مخصص لاختصار وحدة الدرجات `degreeShortUnit: "د"` في `lib/l10n/app_ar.arb` واستخدامه في `lib/features/recitation/presentation/screens/recitation_form_screen.dart`.
+   - إعادة توليد فئات الترجمة تلقائياً عبر `flutter gen-l10n`.
+
+5. **الأمان الصارم من استثناءات Null والتخلص من معامل التفريغ القسري (`!`):**
+   - إعادة صياغة منطق تتبع نطاقات الأثمان والأرباع والأحزاب والصفحات في `lib/data/quran/quran_repository.dart` بنمط القراءة المباشرة المفردة (Single Lookup) وتفادي الاستدعاء المتكرر لـ `containsKey` ثم `[]!`.
+   - الترويج المحلي لمتغير `final url = imageUrl;` في `lib/core/design_system/widgets/avatar.dart` والتخلص من فحص `imageUrl!` المزدوج.
+   - استخدام الترويج المحلي للمتغيرات (Variable Promotion) في خدمات تصدير Excel و PDF (`excel_export_service.dart` و `pdf_export_service.dart`) وإزالة التفريغ القسري لـ `className!` و `lastActiveDate!`.
+
+6. **إعدادات البناء وأتمتة المهام المجدولة (GitHub Actions):**
+   - إزالة تعليق القالب المهمل `// TODO: Specify your own unique Application ID...` من `android/app/build.gradle.kts`.
+   - تحديث نقطة فحص نشاط المشروع (Keep-Alive) في `.github/workflows/supabase-keepalive.yml` إلى نقطة النهاية المستقلة عن جداول الأعمال وRLS وهي `/auth/v1/health` بمفتاح `anon`.
+   - شمول مخطط حسابات المستخدمين `--schema=auth` بجانب `--schema=public` في أمر `pg_dump` لضمان إمكانية استعادة بيانات الدخول والملفات الشخصية كاملة عند التعافي من الكوارث.
+   - التأكد من عدم تتبع ملف الأسرار `env.json` في Git عبر `git ls-files env.json`.
+
+7. **ترقية الإصدار والتحقق الشامل:**
+   - ترقية إصدار المشروع في `pubspec.yaml` إلى `1.0.0+40`.
+   - تشغيل `dart format .` لتوحيد صياغة كافة الملفات المعدلة.
+   - تشغيل `flutter analyze` والتأكد من انعدام أي أخطاء أو تحذيرات (0 issues).
+   - تشغيل حزمة الاختبارات الآلية الشاملة `flutter test` (315 اختباراً اجتازت جميعها بنجاح).
+
+---
+
+<a name="v1039"></a>
+## [1.0.0+39] — 21 نوفمبر 2026
+
+### 📌 الدافع والهدف
+إغلاق الملاحظات المنخفضة المتبقية من تقرير التدقيق المستقل للنسخة `v1.0.0+38` (التي نالت علامة 9.7/10 وصُنفت [جاهز للإنتاج])، وتحقيق الامتثال المعماري واللغوي التام بنسبة 100% لقواعد `AGENTS.md` و`DECISIONS.md`.
+
+---
+
+### 🛠️ تفاصيل المعالجات المنجزة
+
+1. **التوطين العربي الكامل واستخراج السلاسل النصية المتبقية إلى `lib/l10n/app_ar.arb`:**
+   - استخراج ما تبقى من سلاسل نصية مباشرة في شاشات الواجهة ومربعات الحوار:
+     - `lib/features/profile/presentation/screens/profile_screen.dart` (`usernameReadOnlyHelper`).
+     - `lib/features/recitation/presentation/screens/recitation_form_screen.dart` (`quranDataLoadError`، `recitationNotesHint`، و`studentLabel`).
+     - `lib/features/reports/presentation/screens/reports_screen.dart` (`studentsPerformanceDetails`، `attendanceMatrixFetchFailed`، و`schoolReportShareSubject`).
+     - `lib/features/settings/presentation/screens/holidays_screen.dart` (`holidayNameRequired`).
+     - `lib/features/students/presentation/widgets/memorization_map_grid.dart` (`quranDataLoadError` و`completeHizbBadge`).
+     - `lib/features/teachers/presentation/screens/assign_classes_dialog.dart` (`archivedBadge` و`levelOrderText`).
+     - `lib/features/dashboard/presentation/screens/teacher_today_screen.dart` (`levelOrderText`).
+     - `lib/features/settings/presentation/screens/audit_log_screen.dart` (`auditLogEntrySubtitle`).
+     - `lib/features/students/presentation/screens/student_import_screen.dart` (`missingNamePlaceholder`، `statusValid`، و`statusError`).
+     - `lib/features/students/presentation/screens/student_form_dialog.dart` (`classLevelOrderLabel`).
+     - `lib/features/app_update/presentation/widgets/app_update_dialog.dart` (`urlLaunchError`).
+   - توحيد بادئات ملفات تصدير التقارير لتكون ASCII متوافقة مع كافة أجهزة الأندرويد (`itqan_teacher_activity_...` و`itqan_report_...`).
+   - إعادة توليد فئات الترجمة تلقائياً عبر `flutter gen-l10n`.
+
+2. **فك الاقتران المعماري لمزود المصادقة (`auth_provider.dart`) عن `supabase_flutter`:**
+   - إنشاء كائن حالة النطاق النقي `enum AuthSessionEvent` داخل `lib/features/auth/domain/models/auth_state.dart`.
+   - تعديل العقد `AuthRepository` ومستودع التنفيذ `AuthRepositoryImpl` لبث `Stream<AuthSessionEvent>` وتحويل أحداث `AuthChangeEvent` القادمة من Supabase داخلياً في طبقة البيانات.
+   - تحرير مزود المصادقة `AuthNotifier` بالكامل من استيراد حزمة `supabase_flutter`، ليصبح عدد استيرادات حزمة Supabase في طبقة `presentation` عبر كامل المشروع صفر (0 imports).
+   - تحديث كافة كائنات `FakeAuthRepository` و`MockResilientAuthRepository` في حزم الاختبارات (`test/`).
+
+3. **توثيق ضوابط أمان CORS في دوال Edge Functions (`supabase/functions/_shared/cors.ts`):**
+   - توثيق تفصيلي داخل الكود لبيان أن القيمة الفارغة لـ `ALLOWED_ORIGIN` تمثل الخيار الأمني الأنسب لتطبيق أندرويد المستهدف لمنع هجمات CORS عبر المتصفحات، مع شرح كيفية ضبط المتغير مستقبلاً لأي بوابة ويب إدارية.
+
+4. **ترقية الإصدار والتحقق الشامل:**
+   - ترقية إصدار المشروع في `pubspec.yaml` إلى `1.0.0+39`.
+   - تشغيل `dart format .` لتوحيد صياغة الأكواد المعدلة.
+   - تشغيل `flutter analyze` والتأكد من انعدام أي تحذيرات أو أخطاء برمجية (0 issues).
+   - تشغيل حزمة الاختبارات الآلية الشاملة `flutter test` (314 اختباراً اجتازت جميعها بنجاح).
+
+---
+
+<a name="v1038"></a>
+## [1.0.0+38] — 20 نوفمبر 2026
+
+### 📌 الدافع والهدف
+تنفيذ خطة معالجة الملاحظات المتبقية من تقرير التدقيق المستقل للنسخة `v1.0.0+37` (التي نالت علامة 9.4/10 وصُنفت [جاهز للإنتاج])، وإغلاق كافة الملاحظات المتوسطة والمنخفضة (7 بنود) للوصول إلى أقصى درجات الجاهزية الهندسية، والاتساق اللفظي القرآني، ومرونة الشاشات فائقة الضيق.
+
+---
+
+### 🛠️ تفاصيل المعالجات المنجزة
+
+1. **إصلاح بيانات وتكوين الاختبار الآلي لقاعدة البيانات (`supabase/tests/0026_hardening_test.sql`):**
+   - إضافة عمود `level_order: 1, 2` في عبارة إدراج الحلقات `public.classes` التزاماً بقيد `NOT NULL`.
+   - إزالة العمود التسلسلي `student_no` من إدراج الطلبة لتمكين آلية `generated always as identity` من التوليد التلقائي ومنع خطأ تعارض الأنواع.
+   - فرض تنفيذ `set local role authenticated;` قبل ضبط `request.jwt.claims` في كامل مقاطع الاختبار لضمان محاكاة بيئة الاتصال الحقيقية وتشغيل محرك سياسات RLS بدقة ومنع تخطي قيود الأمان عبر دور `postgres`.
+   - **تصحيح جملة إدراج التسميعات في الاختبار الرابع (Test 4):**
+     - إزالة الأعمدة غير المعرّفة في جدول `public.recitations` (`from_surah, from_ayah, to_surah, to_ayah`).
+     - تصحيح رمز التقييم من `'mumtaz'` إلى الرمز المعتمد في جدول `grade_scale` وهو `'excellent'` لمطابقة قيد المفتاح الأجنبي واجتياز شرط `is_passing = true` في استعلام `rpt_period_summary`.
+     - توحيد استخدام دالة تاريخ المدرسة `public.school_today()` بدلاً من `current_date`.
+     - استخدام بريد اختباري مخصص فريد (`admin_test_0026@school.local`) لتفادي التعارض مع البريد الإداري الفعلي المسجل في `auth.users`.
+   - **التشغيل والتحقق على خادم Supabase:** تشغيل السكربت بنجاح كامل ضد قاعدة بيانات PostgreSQL الحية عبر `supabase_mcp.execute_sql`؛ حيث اجتازت الاختبارات الأربعة كافة الشروط الأمنية والحسابية وعقد JSON، مع التراجع التام والآمن للمعاملة (`rollback`).
+
+2. **تحسين سياسة تحديث الملفات الشخصية بتقنية InitPlan (`supabase/migrations/0026_production_hardening_and_reports.sql`):**
+   - تغليف استدعاء دالة `public.is_admin()` بالصيغة التعبيرية `(select public.is_admin())` في سياسة التحديث `Profiles updatable by admin or self`.
+   - يضمن ذلك تنفيذ الاستدعاء مرة واحدة فقط لكل عبارة (Statement InitPlan) بدلاً من إعادة تقييمها عند كل فحص، مساواةً بدالة `(select public.is_active_user())`.
+
+3. **إحكام دورة حياة وتزامن مزود المصادقة (`lib/features/auth/presentation/providers/auth_provider.dart`):**
+   - عزل راية التخلص `var disposed = false;` محلياً داخل كل استدعاء لدالة `build()` وتمرير فحص الإغلاق كدالة `() => disposed || _isDisposed` إلى `_initSession`.
+   - يضمن هذا التعديل منع أي سباق زمني إذا أُعيد بناء `AuthNotifier` أو إلغاؤه بسرعة أثناء انتظار استجابة الخادم لجلب الملف الشخصي.
+
+4. **مرونة واستجابة عدادات الأخطاء والتردد للشاشات فائقة الضيق (`320dp`):**
+   - رفع حد التجاوب الأفقي في `LayoutBuilder` داخل `lib/features/recitation/presentation/screens/recitation_form_screen.dart` من `< 320` إلى `< 340` للتحول التلقائي إلى الترتيب الرأسي على الهواتف فائقة الصغر.
+   - تقليص الحاشية الأفقية لرقم العداد من 10 إلى 6dp، وتغليف النص بـ `FittedBox`، مع الحفاظ الصارم على متطلبات بيئة العمل الميدانية ومساحة اللمس القياسية `minTarget >= 48dp`.
+
+5. **توحيد المصطلحات القرآنية («حلقة» بدلاً من «طبقة») والتوطين الكامل (100% l10n):**
+   - استخراج ما تبقى من النصوص المضمنة (Hardcoded Strings) في الشاشات الثانوية وإضافتها إلى ملف الموارد `lib/l10n/app_ar.arb` (إضافة أكثر من 40 مفتاحاً جديداً تشمل أسماء الأيام، تلميحات الحوارات، العطل الوطنية، إحصائيات تقرير نشاط المعلمين، نصوص مخطط الجودة، ورموز الحضور المختصرة).
+   - توحيد استخدام لفظ **«حلقة / حلقات»** في كافة نوافذ الترقية والنقل وشاشات الحضور والملف الشخصي تماشياً مع الطابع القرآني الأصيل للمدرسة.
+   - تحديث كل من:
+     - `lib/features/reports/presentation/screens/teacher_activity_report_screen.dart` (نشاط سابق، الحلقات، نسبة الانتظام، التسميعات المسجلة).
+     - `lib/features/students/presentation/screens/move_student_dialog.dart` (تأكيد النقل الجماعي، اسم الحلقة والمستوى).
+     - `lib/features/students/presentation/widgets/student_quality_chart.dart` (ترويسة الأسبوع، إحصائيات النقطة).
+     - `lib/features/settings/presentation/screens/holidays_screen.dart` (عناوين المناسبات السريعة الجاهزة).
+     - `lib/features/reports/presentation/widgets/attendance_matrix_table.dart` (رموز الحضور: ح، غ، م، ع).
+     - `lib/features/students/presentation/screens/promote_students_dialog.dart`
+     - `lib/features/settings/presentation/screens/school_settings_screen.dart`
+     - `lib/features/settings/presentation/screens/grade_scale_screen.dart`
+     - `lib/features/students/presentation/screens/student_profile_screen.dart`
+   - إعادة توليد فئات الترجمة آلياً بنجاح عبر `flutter gen-l10n`.
+
+6. **إجراءات الأمان والتشغيل لحزم النشر والويب:**
+   - التأكيد على حماية ملف `env.json` في `.gitignore` وتوثيق ضرورة استبعاده التام عند إنشاء أي أرشيف مضغوط للمشروع للمحافظة على سرية البيئة البرمجية والاعتماد على `env.example.json`.
+   - توثيق الإعداد التشغيلي لمتغير `ALLOWED_ORIGIN` في Supabase Secrets لضبط المتصفحات عند تفعيل نسخة الويب مستقبلاً.
+
+---
+
+### 🧪 نتائج الاختبار والتحقق والتدقيق النهائي
+- **تقييم التدقيق الشامل النهائي:** نالت النسخة تقييم **9.6 / 10** وتصنيف **[جاهز للإنتاج (Ready for Production)]**.
+- **اختبارات SQL الحية (`supabase/tests/0026_hardening_test.sql`):** نجاح كامل لكافة الاختبارات الـ 4 بنسبة 100% ضد خادم Supabase PostgreSQL مع التراجع الآمن (`rollback`).
+- **توليد ملفات الترجمة (`flutter gen-l10n`):** ناجح تماماً دون أي تعارضات (Code 0).
+- **التنسيق البرمجي (`dart format .`):** منسق بنسبة 100% (215 ملفاً متطابقاً دون تعديلات معلقة).
+- **التحليل الساكن (`flutter analyze`):** `No issues found!` بنسبة 100% (Code 0).
+- **حزمة الاختبارات الآلية (`flutter test`):** **314 اختباراً ناجحاً من أصل 314 (100% نجاح كامل)**.
+
+---
+
+<a name="v1037"></a>
+## [1.0.0+37] — 20 نوفمبر 2026
+
+### 📌 الدافع والهدف
+تنفيذ خطة المعالجة الشاملة لتقرير التدقيق والجاهزية للإنتاج المعتمدة، ومعالجة الملاحظات الـ 16 كاملة على دفعتين محكمتين وفق الضوابط الوقائية الخمسة لمنع أي كسر في التوافقية أو اختبارات الوحدة، وإدراج هجرة قاعدة البيانات `0026_production_hardening_and_reports.sql` واختباراتها الآلية.
+
+---
+
+### 🚀 الدفعة الأولى: المعوقات الحرجة والعالية وهجرة قاعدة البيانات (Batch 1)
+1. **البند 1 (حرج): حل انهيار حوار التحديث التلقائي (`AppUpdateCheckerGate`):**
+   - تم تمرير `rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'rootNavigator')` إلى `GoRouter` في `lib/app/router/app_router.dart`.
+   - تم تزويد `AppUpdateCheckerGate` بمعامل `navigatorKey` اختياري واستخدام `widget.navigatorKey?.currentContext ?? Navigator.maybeOf(context)?.context` في `_AppUpdateCheckerGateState` لتفادي أي استثناء عند عدم وجود Navigator، مع إعادة ضبط راية `_dialogShown = false` لإعادة المحاولة فور توفر Navigator.
+   - تمرير `rootNavigatorKey` داخل `lib/app/app.dart` عند تركيب البوابة في `MaterialApp.router(builder: ...)`.
+   - إضافة اختبارات ويدجت إلزامية في `test/unit/app_update/app_update_widgets_test.dart` تركّب البوابة داخل `MaterialApp.router` وتتحقق من سلامة التنفيذ والتعامل مع السياقات الخالية دون استثناءات.
+2. **البند 2 (عالي): منع تسريب الذاكرة وأخطاء التخلص في `ConnectivityNotifier`:**
+   - فحص `if (!mounted) return;` بعد استدعاء `_connectivity.checkConnectivity()` وفي معالج الأخطاء `catch`.
+   - فحص `if (!mounted) return;` في مستمع التدفق `onConnectivityChanged.listen`.
+   - تصفير `_subscription = null` عند الاستدعاء في `dispose()`.
+3. **البند 3 (عالي): منع سباق التخلص (Dispose Race) في الموفرات:**
+   - إضافة فحوصات `if (!mounted) return;` قبل أي تعديل لـ `state` في كافة التوابع غير المتزامنة لـ `ProfileNotifier`، `AttendanceNotifier`، و`TodayRecitationsNotifier`.
+4. **البند 4 (عالي): تشديد فحص هوية ونشاط المستخدم في كاش الأوفلاين:**
+   - تعديل مساري الكاش المحلي في `lib/features/auth/data/auth_repository.dart` باشتراط `cached.id == user.id && cached.isActive` لمنع استرجاع ملفات مستخدمين آخرين أو حسابات معطلة، وضمان فحص `serverIsActive` في المسار الاحتياطي للخادم.
+5. **هجرة قاعدة البيانات `supabase/migrations/0026_production_hardening_and_reports.sql` واختباراتها في `supabase/tests/0026_hardening_test.sql`:**
+   - **البند 5 (عالي):** تشديد سياسة تحديث `public.profiles` وحاوية التخزين `avatars` لتقتصر على المستخدمين النشطين حصراً (`public.is_active_user()`).
+   - **البند 8 (متوسط):** تعديل دالة `rpt_period_summary` لحساب الآيات الجديدة عبر اتحاد النطاقات باستخدام استعلام فرعي متوافق تماماً مع PostgreSQL (`select distinct r.student_id, a` من `generate_series`) لتجنب خطأ مقارنة السجلات المجهولة (`could not identify an equality operator for type record`) ومنع مضاعفة العد عند تكرار أو تداخل التسميع من نوع `new`، مع **الحفاظ الحرفي التام على مفاتيح وعقد JSON** المتوافقة مع `PeriodSummaryModel`.
+   - **البند 9 (متوسط):** إضافة التحقق من نشاط المعلم (`is_active = true`) والحلقات المسندة في إجراء `assign_teacher_classes`.
+   - **البند 15 (منخفض):** تقييد مجالات `p_limit` بين 1 و 100 وتأمين `p_offset >= 0` في إجراء `get_audit_logs`.
+   - كتابة اختبارات SQL شاملة في `supabase/tests/0026_hardening_test.sql` تغطي حالات منع المستخدم المعطل من تحديث الملف أو رفع الصورة، ومنع تعيين معلمين أو حلقات معطلة، وضبط حدود التدقيق، والتحقق الصريح من عدم مضاعفة عدّ الآيات في تسميعين متداخلين لعدة طلاب (15 آية للطالب الأول + 18 آية للطالب الثاني = 33 آية للحلقة).
+   - **تطبيق الهجرة على خادم Supabase السحابي (`oqjyhrthdcnnnuktgtiw`):** تم تطبيق الهجرة 0026 بنجاح على قاعدة البيانات الإنتاجية وتسجيلها في جدول `supabase_migrations.schema_migrations` مع إعادة تحميل كاش PostgREST (`NOTIFY pgrst, 'reload schema'`).
+6. **البند 6 (عالي): حماية تهيئة الجلسة وعمليات المصادقة من التخلص في `AuthNotifier`:**
+   - إضافة تتبع راية `_isDisposed` في `build()` وإلغاء تهيئة الجلسة ومستمع حالة المصادقة وحماية `signIn` و`changePassword` و`signOut` من تعديل الحالة بعد تخلص الموفر.
+
+---
+
+### 🎨 الدفعة الثانية: التحسينات المتوسطة والمنخفضة والتشطيبات (Batch 2)
+7. **البند 7 (متوسط): أمان روابط التحديث وفك البيانات:**
+   - حصر فتح روابط APK على بروتوكول `https://` فقط في `app_update_dialog.dart`.
+   - فك `updateInfo.release` بأمان وتفادي أي خطأ إشارة فارغة (`null pointer exception`).
+8. **البند 10 (متوسط): إغلاق النسخ الاحتياطي في أندرويد:**
+   - إضافة `android:allowBackup="false"` و`android:fullBackupContent="false"` في `android/app/src/main/AndroidManifest.xml`.
+9. **البند 11 (متوسط): حماية أهداف اللمس (>= 48dp) في أزرار العدادات:**
+   - إزالة التحجيم التناقصي `FittedBox` وإلغاء `VisualDensity.compact` من أزرار عدادات الأخطاء والترددات في `recitation_form_screen.dart`.
+10. **البند 12 (متوسط): استخراج النصوص المضمنة والتلميحات:**
+    - استخراج كافة التلميحات المتبقية في شاشات الواجهة والحوارات إلى `lib/l10n/app_ar.arb` (`backTooltip`, `addExtraRecitationTooltip`, `exportReportTooltip`, `previousPeriodTooltip`, `nextPeriodTooltip`, `editTooltip`, `studentOptionsTooltip`).
+    - الالتزام التام بعدم تعديل ملفات معالجة الأخطاء والتصدير (`network_exceptions.dart`، `excel_export_service.dart`، `student_import_parser.dart`).
+    - توليد فئات الترجمة آلياً عبر `flutter gen-l10n`.
+11. **البند 13 (متوسط): فحص حجم الصورة الرمزية في العميل:**
+    - فحص أن حجم الصورة المرفوعة لا يتجاوز 2 ميغابايت (`imageBytes.lengthInBytes <= 2 * 1024 * 1024`) قبل محاولة الإرسال في `profile_repository.dart`.
+12. **البند 14 (منخفض): تشديد `ALLOWED_ORIGIN` في CORS:**
+    - منع الاعتماد على البدل المفتوح `*` عند غياب المتغير وضمان استرجاع قيمة صريحة آمنة في `supabase/functions/_shared/cors.ts`.
+13. **البند 16 (منخفض): تنظيف ProGuard وتوحيد تاريخ الميلاد:**
+    - حذف قواعد ProGuard المهملة الخاصة بـ `com.canhub.cropper`.
+    - توحيد تاريخ الميلاد مع `DatePeriodHelper.schoolToday()` في `student_form_dialog.dart` و`teacher_student_registration_dialog.dart`.
+14. **رفع رقم البناء:**
+    - ترقية إصدار التطبيق في `pubspec.yaml` إلى `1.0.0+37`.
+
+---
+
+### 🧪 الملفات المعدلة ونتائج الاختبار
+- **الملفات المعدلة:**
+  - `lib/app/router/app_router.dart`
+  - `lib/features/app_update/presentation/widgets/app_update_checker_gate.dart`
+  - `lib/app/app.dart`
+  - `test/unit/app_update/app_update_widgets_test.dart`
+  - `test/unit/profile/profile_repository_test.dart`
+  - `lib/core/utils/connectivity_provider.dart`
+  - `lib/features/profile/presentation/providers/profile_notifier.dart`
+  - `lib/features/attendance/presentation/providers/attendance_provider.dart`
+  - `lib/features/recitation/presentation/providers/today_recitations_provider.dart`
+  - `lib/features/auth/data/auth_repository.dart`
+  - `lib/features/auth/presentation/providers/auth_provider.dart`
+  - `lib/features/app_update/presentation/widgets/app_update_dialog.dart`
+  - `android/app/src/main/AndroidManifest.xml`
+  - `lib/features/recitation/presentation/screens/recitation_form_screen.dart`
+  - `lib/features/profile/data/profile_repository.dart`
+  - `supabase/functions/_shared/cors.ts`
+  - `android/app/proguard-rules.pro`
+  - `lib/features/students/presentation/screens/student_form_dialog.dart`
+  - `lib/features/students/presentation/screens/teacher_student_registration_dialog.dart`
+  - `lib/l10n/app_ar.arb`
+  - `lib/features/auth/presentation/screens/login_screen.dart`
+  - `lib/features/dashboard/presentation/screens/teacher_today_screen.dart`
+  - `lib/features/reports/presentation/screens/reports_screen.dart`
+  - `lib/features/reports/presentation/screens/teacher_activity_report_screen.dart`
+  - `lib/features/settings/presentation/screens/grade_scale_screen.dart`
+  - `lib/features/students/presentation/screens/students_list_screen.dart`
+  - `pubspec.yaml`
+  - `supabase/migrations/0026_production_hardening_and_reports.sql`
+  - `supabase/tests/0026_hardening_test.sql`
+  - `docs/CHANGELOG.md`
+
+---
+
+<a name="v1036"></a>
+## [1.0.0+36] — 20 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- عند فتح صفحة التقارير واختيار «جدول الحضور» مع اختيار «جميع الحلقات»، ظهرت رسالة خطأ على الشاشة:
+  `PostgrestException(message: Could not find the function public.rpt_attendance_matrix(p_from_date, p_to_date) in the schema cache, code: PGRST202 ... hint: Perhaps you meant to call the function public.rpt_attendance_matrix(p_class_id, p_from_date, p_to_date))`
+
+---
+
+### 🔍 تحليل المشكلة والسبب الجذري
+1. **قاعدة البيانات البعيدة (Supabase Database):** كانت الهجرة رقم `0025_attendance_matrix_all_classes.sql` مُنشأة محلياً فقط ولم تُطبّق بعد على قاعدة بيانات المشروع البعيدة في Supabase، مما جعل دالة `rpt_attendance_matrix` السابقة تتطلب معامل `p_class_id uuid` إلزامي بدون قيمة افتراضية.
+2. **بروتوكول PostgREST وطبقة المستودع (`reports_repository.dart`):** عند استدعاء الدالة بدون حلقة (`classId == null`)، كانت الدالة البرمجية تتجاهل مفتاح `p_class_id` تماماً، مما جعل PostgREST يبحث في كاش المخطط عن دالة ثنائية المعاملات `(p_from_date, p_to_date)`، في حين أن دالة قاعدة البيانات ثلاثية المعاملات.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. تطبيق الهجرة 0025 على قاعدة بيانات Supabase:
+- تطبيق الهجرة `0025_attendance_matrix_all_classes` بنجاح على مشروع Supabase (`oqjyhrthdcnnnuktgtiw`).
+- أصبحت الدالة `public.rpt_attendance_matrix` تقبل `p_class_id uuid default null` مع صلاحيات `security invoker` وتدعم جلب جميع الحلقات للمدير أو الحلقات المسندة للمعلم.
+- إرسال إشعار `NOTIFY pgrst, 'reload schema'` لإعادة تحميل كاش PostgREST فورياً.
+
+#### 2. تحصين طبقة المستودع (`lib/features/reports/data/reports_repository.dart`):
+- تمرير `p_class_id` صراحة بقيمة `null` عند عدم تحديد حلقة:
+  ```dart
+  'p_class_id': (classId != null && classId.isNotEmpty) ? classId : null,
+  'p_from_date': DatePeriodHelper.toIsoDate(fromDate),
+  'p_to_date': DatePeriodHelper.toIsoDate(toDate),
+  ```
+  ليتطابق استدعاء RPC تماماً مع المعاملات الثلاثة المحددة في توقيع الدالة.
+- معالجة أخطاء PostgREST وتحويلها إلى رسائل عربية واضحة عبر `NetworkErrorMapper.toArabicMessage(e)`.
+
+---
+
+### 🧪 الفحص والتحقق
+- **تنفيذ الاستعلام على الخادم مباشرة:** نجاح استدعاء `select public.rpt_attendance_matrix(null, '2026-11-14', '2026-11-20')` بنجاح وعودة بيانات JSON متكاملة مع أسماء الحلقات وتواريخ الدوام.
+- **الاختبارات الآلية:** نجاح كافة اختبارات التقارير بنسبة 100% (`flutter test test/unit/reports/`).
+- **التحليل الساكن:** خلو المشروع تماماً من أي ملاحظات عبر `flutter analyze` (`No issues found!`).
+
+---
+
+<a name="v1035"></a>
+## [1.0.0+35] — 20 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- مراجعة فاحصة وشاملة لجميع مميزات تطبيق «إِتْقَان» عبر طبقات النظام المختلفة (قاعدة البيانات، سياسات RLS، المستودعات، مزودات Riverpod، والواجهات).
+- إنشاء حزمة اختبارات مكثفة وشاملة (Intensive & Comprehensive Test Suite) لتغطية واختبار كافة الميزات والسيناريوهات الميدانية وحالات الحافة (Edge Cases).
+- تسليم قائمة جرد تفصيلية ومصفوفة لجميع المميزات التي تم اختبارها وكيفية اختبار كل منها.
+
+---
+
+### 🔍 تحليل التغطية وفحص المميزات
+1. **المصادقة والتوجيه والحساب الشخصي:** التحقق من البريد الوهمي، فرض تغيير كلمة المرور المؤقتة، ثبات اسم المستخدم، ومنع المساس بالدور.
+2. **سير عمل المعلم والتحضير السريع:** قفل الحلقة الواحدة، التبديل بين حلقتين، دورة حالات الحضور الأربع، ومنع التواريخ المستقبلية.
+3. **التسميع ورواية ورش والمصحف:** دقة الـ 6214 آية و 480 ثمناً و 60 حزباً، اقتراح الآية التالية، التقييم، وتراكم التقدم.
+4. **إدارة الحلقات والمعلمين:** حصر المعلم بحلقتين كحد أقصى، الأرشفة، فك واستعادة الإسناد الذاتي، وتوليد كلمات المرور الإدارية.
+5. **إدارة الطلبة والاعتماد المعلق والاستيراد:** تسجيل المعلم للطلبة بحالة `pending_approval` حصراً، اعتماد ورفض المدير، النقل الفردي والدفعي، والاستيراد الدفعي من Excel/CSV.
+6. **التقارير ومصفوفة الحضور والتصدير:** مصفوفة الحضور الشاملة لجميع الحلقات، إدراج اسم الحلقة لكل طالب، تقرير نشاط المعلمين، وتصدير Excel منسق RTL بخط Calibri دون تنزيل متكرر.
+7. **إعدادات المدرسة، العطل، والتحديثات:** إدارة أيام الدوام، العطل متعددة الأيام، العطل السنوية المتكررة، سجل التدقيق، ومقارنة الإصدارات للتحديث الإجباري والاختياري.
+
+---
+
+### 🛠️ الإجراءات المنفذة وحزم الاختبارات المضافة
+
+#### 1. حزمة مصفوفة المميزات الشاملة (`test/unit/comprehensive/all_features_comprehensive_matrix_test.dart`):
+- اختبار متكامل متسلسل لـ 12 محوراً أساسياً يغطي كافة الميزات في بيئة واحدة متكاملة:
+  - `[Feature 1: Auth & Role Security]`
+  - `[Feature 2: Profile Self-Service]`
+  - `[Feature 3: Classes Lifecycle]`
+  - `[Feature 4: Teachers Management]`
+  - `[Feature 5: Students & Approval Workflow]`
+  - `[Feature 6: Attendance Taking & Integrity]`
+  - `[Feature 7: Warsh Quran Navigation & Recitations]`
+  - `[Feature 8: Admin Dashboard & Alerts]`
+  - `[Feature 9: Reports & Matrix]`
+  - `[Feature 10: Excel Export Service]`
+  - `[Feature 11: School Settings & Holidays]`
+  - `[Feature 12: App Updates]`
+
+#### 2. حزمة اختبارات حركة ونقل الطلاب بين الحلقات (`test/unit/students/student_class_transfer_history_test.dart`):
+- اختبار النقل الفردي للطالب بين الحلقات والتحقق من تحديث `classId`.
+- اختبار النقل الدفعي لمجموعة طلاب (`bulkMoveStudents`)، التحقق من تصفير سلة الاختيار `selectedStudentIdsProvider`، والحفاظ على تاريخ الحضور والتسميع.
+
+#### 3. حزمة الفحص التفصيلي لتصدير Excel ومصفوفة الحضور (`test/unit/export/excel_export_matrix_detailed_test.dart`):
+- التحقق من إدراج اسم الحلقة للطالب بصيغة `(اسم الحلقة)` عند تصدير جدول الحضور لجميع الحلقات.
+- التحقق من إظهار اسم الطالب المباشر دون لاحقة عند تصدير حلقة مفردة.
+- التحقق من حساب صف المجموع الكلي (Totals row) في تقرير ملخص الفترة ومطابقة بطاقات الـ KPIs.
+
+---
+
+### 🧪 الفحص والتحقق
+- **الاختبارات الآلية:**
+  - ارتفع عدد الاختبارات الآلية بالمشروع إلى **307 اختبارات آلية** ناجحة بنسبة **100%** دون أي إخفاق (`flutter test test/unit/`).
+- **التحليل الساكن:**
+  - خلو المشروع تماماً من أي أخطاء أو تحذيرات (`flutter analyze` -> `No issues found!`).
+- **تنسيق الكود:**
+  - تم تنسيق كافة الملفات وفق معايير Dart الرسمية (`dart format .`).
+
+---
+
+<a name="v1034"></a>
+## [1.0.0+34] — 20 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- في صفحة التقارير (`ReportsScreen`)، عند اختيار عرض «جدول الحضور» (Attendance Matrix Table)، كان التطبيق يمنع عرض الجدول عند اختيار "جميع الحلقات" (`selectedClassId == null`)، ويفرض على المستخدم (مثل حساب المدير) تحديد حلقة معينة لعرض حضور طلابها، مع إظهار رسالة إرشادية فارغة: «يرجى اختيار حلقة من القائمة أعلاه لعرض جدول الحضور».
+- المطلوب:
+  1. السماح للمدير بعرض جدول الحضور لكافة الطلاب في جميع الحلقات دفعة واحدة عند اختيار "جميع الحلقات".
+  2. السماح للمعلم المسؤول عن أكثر من حلقة بعرض جدول الحضور لجميع حلقاته المسندة إليه عند اختيار "جميع حلقاتي".
+  3. إظهار اسم الحلقة لكل طالب في جدول الحضور وفي تصدير ملفات Excel لتمييز تبعية الطلبة عند استعراض جميع الحلقات.
+
+---
+
+### 🔍 تحليل المشكلة والسبب الجذري
+1. **قاعدة البيانات (`rpt_attendance_matrix`):** كانت الدالة السابقة تتطلب معامل `p_class_id uuid` إلزامي بدون قيمة افتراضية (`default null`)، وتستعلم طلاب حلقة واحدة فقط، مع تقييد `where c.id = p_class_id`.
+2. **طبقة الواجهة (`reports_screen.dart`):** كان هناك شرط صريح `if (filterState.selectedClassId == null)` يرجع ويدجت رسالة توجيهية ويمنع طلب البيانات من المزود في حال لم يتم تحديد حلقة.
+3. **طبقة المستودع والموديل (`reports_repository.dart` و `attendance_matrix_model.dart`):** كانت الدالة `fetchAttendanceMatrix` تتطلب `String classId` غير قابلة لـ null، والموديل لم يكن يتضمن حقلي `class_id` و `class_name` للطالب في صف المصفوفة.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. هجرة قاعدة البيانات (`supabase/migrations/0025_attendance_matrix_all_classes.sql`):
+- تعديل توقيع دالة `rpt_attendance_matrix`:
+  ```sql
+  create or replace function public.rpt_attendance_matrix(
+      p_class_id uuid default null,
+      p_from_date date default null,
+      p_to_date date default null
+  ) returns jsonb
+  ```
+- دعم حالة `p_class_id is null`:
+  - إذا كان المستخدم مديراً (`public.is_admin()`): يستعلم عن كافة الحلقات النشطة وطلابها.
+  - إذا كان المستخدم معلماً: يستعلم حصراً عن الحلقات المسندة إليه (`c.id in (select public.my_class_ids())`) احتراماً لحدود الصلاحيات والأمان الميداني.
+- تضمين `class_id` و `class_name` في كائنات الطلاب ضمن مصفوفة `students`.
+- ضبط المعايير الأمنية: `set search_path = public`, `security invoker`, مع `revoke all` و `grant execute to authenticated`.
+
+#### 2. اختبارات التحقق من الصلاحيات (`supabase/tests/attendance_matrix_all_classes_test.sql`):
+- اختبار استدعاء الدالة بحلقة مفردة لضمان التوافقية العكسية.
+- اختبار استدعاء الدالة بدون حلقة (`p_class_id => null`) والتحقق من إرجاع بيانات الطلاب مع أسماء حلقاتهم.
+
+#### 3. طبقة النطاق والمستودع (`lib/features/reports/`):
+- `attendance_matrix_model.dart`: إضافة حقلي `classId` و `className` إلى `StudentMatrixRow` مع التحليل الآمن من JSON.
+- `reports_repository.dart`: تعديل توقيع `fetchAttendanceMatrix` ليقبل `String? classId`؛ وتمرير `p_class_id` إلى RPC فقط إذا كان غير فارغ.
+- `reports_provider.dart`: تحديث معامل عائلة `attendanceMatrixProvider` ليقبل `({String? classId, DateTime from, DateTime to})`.
+
+#### 4. طبقة الواجهة والعرض (`reports_screen.dart` و `attendance_matrix_table.dart`):
+- إزالة الشرط المانع في `reports_screen.dart`، وتمرير `filterState.selectedClassId` مباشرة إلى المزود سواء كان محدداً أو فارغاً ("جميع الحلقات").
+- في `attendance_matrix_table.dart`، عند عرض جميع الحلقات (`matrix.classId.isEmpty`)، يظهر اسم الحلقة كعنوان فرعي بخط أنيق تحت اسم الطالب، مع تحسين رسالة الحالة الفارغة لتوضح عدم وجود طلاب مسجلين.
+
+#### 5. تصدير ملفات Excel (`excel_export_service.dart`):
+- في `exportAttendanceMatrix`، عند تصدير جدول الحضور لجميع الحلقات، يُدرج اسم الحلقة بجانب اسم الطالب بصيغة `اسم الطالب (اسم الحلقة)` لسهولة القراءة والفرز.
+
+---
+
+### 🧪 الفحص والتحقق
+- **الاختبارات الآلية:**
+  - إضافة اختبار `Admin can view attendance matrix for all classes without select class warning` في `test/unit/reports/reports_screen_test.dart`.
+  - تشغيل كافة اختبارات التقارير والتصدير (`flutter test test/unit/reports/ test/unit/export/`): **نجاح 26 اختباراً بنسبة 100%**.
+- **التحليل الساكن:**
+  - تنفيذ `flutter analyze`: **0 أخطاء و 0 تحذيرات** (`No issues found!`).
+- **تنسيق الكود:**
+  - تنفيذ `dart format .` بنجاح على كافة الملفات المعدلة.
+
+---
+
+<a name="v1033"></a>
+## [1.0.0+33] — 20 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- عند تصدير تقرير Excel على متصفح الويب، كان المتصفح يقوم بتنزيل ملفين في نفس الوقت:
+  1. ملف باسم افتراضي `FlutterExcel.xlsx` (5.9 KB)
+  2. ملف التقرير الفعلي المسمى `itqan_report_2026-11-14_2026-11-20.xlsx` (5.9 KB)
+
+---
+
+### 🔍 تحليل المشكلة والسبب الجذري
+- في `lib/core/export/excel_export_service.dart`، كانت دالة `_finalizeExcel(Excel excel)` تستدعي دالة `excel.save()`.
+- حزمة `package:excel` في بيئة الويب (Web Browser) تقوم داخل دالة `save({String fileName = 'FlutterExcel.xlsx'})` باستدعاء `SavingHelper.saveFile()` تلقائياً، والتي تنشئ رابط Blob وتحفز المتصفح على تنزيل الملف فوراً بالاسم الافتراضي `FlutterExcel.xlsx`.
+- بعد ذلك، كان التطبيق يقوم بالمعالجة المعتادة وحفظ البايتات المصدّرة عبر `saveOrShareFile()` تحت الاسم المخصص للتقرير (`itqan_report_....xlsx`)، مما تسبب في إطلاق عمليتي تنزيل متزامنتين لنفس الملف.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### خدمة التصدير (`lib/core/export/excel_export_service.dart`):
+- استبدال استدعاء `excel.save()` بدالة `excel.encode()`:
+  - تقوم `excel.encode()` بإنهاء معالجة المصنف وحفظ كافة الجداول والأنماط وتوليد بايتات الـ ZIP في الذاكرة **دون استدعاء `SavingHelper.saveFile()` ودون إطلاق أي تنزيل في المتصفح**.
+  - يتم تسليم بايتات الملف المعالجة حصراً إلى `ExportManager` و `saveOrShareFile()` التي تتولى التنزيل الفردي الوحيد بالاسم الصحيح والمحدد للتقرير.
+
+---
+
+### 🧪 الفحص والتحقق
+- **الاختبارات الآلية:** نجاح كافة اختبارات التصدير (`flutter test test/unit/export/`) بنسبة 100%.
+- **التحليل الساكن:** خلو المشروع تماماً من أي ملاحظات عبر `flutter analyze` (`No issues found!`).
+
+---
+
+<a name="v1032"></a>
+## [1.0.0+32] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- طلب المستخدم اعتماد خط `Calibri` لكافة تقارير Excel بدلاً من الخط السابق.
+- إصلاح عرض الأعمدة في سطر العناوين الثالث (بطاقات مؤشرات الأداء KPIs)، حيث كانت النصوص مقتطعة داخل الخلايا الضيقة (مثل "الحضور: 5" بدلاً من "نسبة الحضور"، واقتطاع "متوسط التقييم") مع بقاء فراغ واسع في بقية الأعمدة.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. خدمة التصدير (`lib/core/export/excel_export_service.dart`):
+- **تطبيق خط Calibri:** اعتماد `const _fontFamily = 'Calibri'` في كافة الأنماط (العناوين، سطر الفترة، بطاقات KPI، رأس الجدول، خلايا البيانات، والإجماليات).
+- **دمج وتوزيع بطاقات KPI بعرض الجدول بالكامل (Span-Merged Cards):**
+  بدلاً من حشر مؤشرات الأداء الأربعة في أعمدة منفردة ضيقة وترك الأعمدة المتبقية فارغة، تم دمج وتوزيع البطاقات الأربع عبر الأعمدة الـ 11 كاملة بتناسق تام:
+  - **بطاقة نسبة الحضور:** مدمجة عبر العمودين (0-1) بعرض إجمالي 38pt وتوسيط النص بالكامل.
+  - **بطاقة إجمالي التسميعات:** مدمجة عبر 3 أعمدة (2-4) بعرض إجمالي 44pt.
+  - **بطاقة الآيات المحفوظة:** مدمجة عبر 3 أعمدة (5-7) بعرض إجمالي 51pt.
+  - **بطاقة متوسط التقييم:** مدمجة عبر 3 أعمدة (8-10) بعرض إجمالي 32pt.
+- **توسيع عروض الأعمدة الأساسية:**
+  - `exportPeriodSummary`: توسيع عمود الرقم (10pt)، اسم الطالب (28pt)، الحلقة (24pt)، نسبة الحضور (15pt)، التسميعات (14pt)، الحفظ الجديد (22pt)، المعدل (12pt).
+  - `exportAttendanceMatrix`: توسيع عمود الرقم (10pt)، الاسم (28pt)، تواريخ الأيام (9pt)، حاضر/غائب (11pt)، النسبة (14pt).
+  - `exportTeacherActivity`: توسيع عمود اسم المعلم (24pt)، الحلقات المسندة (30pt)، أيام الحضور والدوام (15pt)، نسبة الانتظام (16pt).
+
+---
+
+### 🧪 الفحص والتحقق
+- **التحليل البنيوي (OpenXML Validator):**
+  - التأكد من تطبيق `Font: Calibri` على كافة الخطوط المنشأة.
+  - التحقق من توليد ودمج كافة بطاقات العناوين ومؤشرات الأداء عبر 6 مناطق دمج (`A1:K1`, `A2:K2`, `A4:B4`, `C4:E4`, `F4:H4`, `I4:K4`).
+  - التأكد من ضبط عروض الأعمدة بدقة.
+- **الاختبارات الآلية:** نجاح كافة اختبارات التصدير (`flutter test test/unit/export/`) بنسبة 100%.
+- **التحليل الساكن:** خلو المشروع تماماً من أي ملاحظات عبر `flutter analyze` (`No issues found!`).
+
+---
+
+<a name="v1031"></a>
+## [1.0.0+31] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- بعد تحسين التنسيقات في الإصدار السابق، ظهرت رسالة تحذيرية عند فتح ملف الإكسل في برنامج Microsoft Excel تفيد بوجود تلف في المحتوى:
+  `We found a problem with some content in 'itqan_report_....xlsx'. Do you want us to try to recover as much as we can?`
+  وعند استعادة الملف، أظهر الإكسل تقرير الإصلاح:
+  `Repaired Records: Format from /xl/styles.xml part (Styles)`
+  مع إزالة كافة التنسيقات والخلفيات وظهور النصوص بيضاء على خلفية بيضاء (غير مرئية)، بالإضافة إلى عدم تطبيق اتجاه الصفحة من اليمين لليسار (RTL).
+
+---
+
+### 🔍 تحليل المشكلة والأسباب الجذرية
+1. **تلف ملف الأنماط `xl/styles.xml`:**
+   - تتطلب مواصفة OpenXML (ECMA-376) وقواعد حزمة `package:excel` الداخلية في دالة `_processStylesFile()` أن تبدأ سلاسل الألوان السداسية عشرية بـ `FF` (قناة الشفافية Alpha) بطول 8 خانات (`AARRGGBB`) لإدراج وسم التعبئة `<fill>`.
+   - استخدام ألوان بطول 6 خانات (مثل `1A5276`) أدى إلى تخطي توليد وسوم `<fill>` للألوان المخصصة بالكامل مع احتسابها في سمة `count`، فأصبح `<fills count="8">` يحتوي على عنصرين فقط بينما تشير الخلايا في `<cellXfs>` إلى معرفات غير موجودة (`fillId="2"` وما بعدها)، مما جعل ملف XML غير صالح بنيوياً ودفع Excel إلى إعلان تلفه وإلغاء التنسيق.
+2. **عدم تطبيق اتجاه الصفحة من اليمين لليسار (RTL):**
+   - حزمة `package:excel` تعيد ضبط قيمة `sheetObject.isRTL` إلى `false` داخلياً عند إعادة تسمية أو إنشاء الأوراق أثناء الحفظ، ولا تُسجل سمة `rightToLeft="1"` داخل عنصر `<sheetView>` في بنية ملف `sheet*.xml`.
+3. **تشتت بانر العنوان الرئيسي:**
+   - كانت خلايا العنوان تتكرر كخلايا فارغة بدلاً من دمجها عبر كامل عرض الجدول.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. خدمة التصدير (`lib/core/export/excel_export_service.dart`):
+- **معايرة الألوان (8-digit ARGB):** ضبط كافة ثوابت الألوان لتبدأ بـ `FF` وبطول 8 خانات، مع تحديث دالة `_ec(String hex)` لتضمن تلقائياً إضافة البادئة `FF` لأي كود لوني.
+- **تطابق عناصر `styles.xml`:** التحقق التام من مطابقة عدد عناصر `<fills>` و`<fonts>` و`<borders>` و`<cellXfs>` المصرح عنها مع العناصر الفعلية دون أي خطأ.
+- **فرض اتجاه اليمين لليسار (RTL) الصارم:** إضافة مرحلة معالجة نهائية `_finalizeExcel(Excel excel)` تقوم بفك ضغط بايتات الملف في الذاكرة وإدراج سمة `rightToLeft="1"` قياسياً داخل وسوم `<sheetView>` لكافة الأوراق المصدّرة، مما يضمن عرض الإكسل لجميع الأعمدة من اليمين لليسار (العمود A يبدأ في أقصى اليمين).
+- **دمج خلايا العناوين (Banner Merging):** دمج خلايا اسم المدرسة وخلايا سطر الفترة (`sheet.merge`) بعرض الجدول بالكامل وتوسيطها.
+- **اعتماد خط Segoe UI:** خط عربي رسمي قياسي مدعوم بكفاءة عالية على كافة أجهزة Windows و Office دون أي تشويه.
+
+#### 2. إدارة التبعيات والإصدار (`pubspec.yaml`):
+- ترقية الإصدار إلى `1.0.0+31`.
+- إضافة `archive: ^3.6.1` كاعتمادية صريحة لدعم المعالجة الحصرية لـ OpenXML ZIP.
+
+---
+
+### 🧪 الفحص والتحقق
+- **التحليل البنيوي لـ OpenXML (Python Zip & XML Validator):**
+  - مطابقة تامة لعدد التعبئات: `Fills declared count: 8 | Actual fill children count: 8`.
+  - مطابقة تامة للخطوط والحدود والخلايا: `Fonts: 8/8`, `Borders: 3/3`, `CellXfs: 9/9`.
+  - نجاح تطبيق خاصية الاتجاه: `Has rightToLeft in sheet1.xml: True`.
+  - نجاح دمج خلايا العناوين: `mergeCells count: 2 (A1:K1, A2:K2)`.
+- **الاختبارات الآلية:** نجاح كافة اختبارات التقارير والتصدير (`25 passed`) عبر `flutter test test/unit/export/ test/unit/reports/`.
+- **التحليل الساكن:** خلو المشروع تماماً من الأخطاء والتحذيرات عبر `flutter analyze` (`No issues found!`).
+
+---
+
+<a name="v1030"></a>
+## [1.0.0+30] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- طلب المستخدم تحسين شكل وتنسيق ملفات Excel المُصدَّرة بحيث تكون جميلة وقابلة للقراءة والعرض الاحترافي، مع دعم RTL والألوان والخطوط والحدود وصف الإجماليات.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### الملف المعدل: `lib/core/export/excel_export_service.dart`
+
+تمت إعادة كتابة كاملة لطبقة التنسيق بمعمارية واضحة قابلة لإعادة الاستخدام:
+
+**1. لوحة ألوان موحدة:**
+- أزرق داكن (`#1A5276`) لرأس المدرسة والفترة
+- أخضر متوسط (`#117A65`) لرأس الجدول
+- تناوب لون الصفوف (أبيض / أزرق فاتح جداً) للقراءة السهلة
+- صف إجماليات بأزرق داكن وخط أبيض
+
+**2. ألوان ديناميكية حسب القيمة:**
+- نسبة الحضور: 🟢 أخضر ≥90% / 🟡 أصفر ≥70% / 🔴 أحمر <70%
+- خلايا الحضور في المصفوفة: ح=أخضر، غ=أحمر، م=أصفر، ع=أزرق
+- حالة المعلم: منتظم=أخضر، متأخر=أصفر، منقطع=أحمر
+
+**3. تنسيق الخطوط:**
+- عائلة الخط: `Cairo` (متوافق مع العربية وجميع الأنظمة)
+- عنوان المدرسة: حجم 16، غامق
+- الفترة والتاريخ: حجم 12، غامق
+- مؤشرات KPI ورأس الجدول: حجم 11-12، غامق
+- بيانات الطلاب: حجم 11
+
+**4. الحدود:**
+- حدود رفيعة خضرية (`#117A65`) لكافة خلايا البيانات
+- حدود متوسطة للعناوين والجداول وصف الإجماليات
+
+**5. ضبط العروض والارتفاعات:**
+- عروض الأعمدة مضبوطة حسب المحتوى (رقم=8، اسم=26، بيانات=10-18...)
+- ارتفاعات الصفوف: 28pt للعناوين، 36pt لرأس الجدول، 22-24pt للبيانات
+
+**6. صف الإجماليات:**
+- إضافة صف إجماليات في نهاية كل جدول (ملخص الأداء + مصفوفة الحضور)
+
+**7. الاتجاه:**
+- `sheet.isRTL = true` لكافة الأوراق
+- محاذاة الأسماء والنصوص: يمين؛ محاذاة الأرقام: وسط
+
+---
+
+### 🧪 الفحص والتحقق
+- **الاختبارات الآلية:** `flutter test test/unit/export/` → 3 اختبارات ✅ `All tests passed!`
+- **التحليل الساكن:** `flutter analyze` → `No issues found!`
+
+---
+
+<a name="v1029"></a>
+## [1.0.0+29] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- عند تجربة التطبيق على متصفح الويب (Google Chrome)، ظهر خطأ على الشاشة (`فشل تصدير الملف`) عند محاولة تصدير تقارير الإكسل (Excel)، وتم تنزيل ملف إكسل فارغ (0 بايت أو ورقة فارغة).
+
+---
+
+### 🔍 تحليل المشكلة والأسباب الجذرية
+1. **الملف الفارغ والورقة الافتراضية `Sheet1`:**
+   - في مكتبة `excel` (v4.0.6)، يتم إنشاء المصنف تلقائياً مع ورقة عمل افتراضية تسمى `Sheet1`.
+   - في `lib/core/export/excel_export_service.dart`، كان الكود يستدعي `excel.delete(defaultSheet)` بعد إضافة الورقة المخصصة. ولكن في منطق الحزمة الداخلي، دالة `delete` لا تقوم بأي إجراء إذا كان عدد الأوراق `_sheetMap.length <= 1` أو إذا لم يتم تفعيل الورقة الجديدة بشكل منفصل، مما ترك ورقة `Sheet1` فارغة كأول ورقة افتراضية، مما يسبب ظهور الملف فارغاً عند فتحه في البرامج المعتمدة.
+2. **خطأ الويب وفشل التنزيل (Web Export Error):**
+   - في `lib/core/export/export_manager.dart`، كان مسار التصدير يعتمد مباشرة على مكتبة `dart:io` ودالة `getTemporaryDirectory()` من `path_provider` لكتابة الملف على قرص النظام ثم استدعاء `SharePlus.instance.share`.
+   - على متصفح الويب، `dart:io` و `path_provider` غير مدعومة وتُلقي استثناءات (`UnsupportedError` / `MissingPluginException`). علاوة على ذلك، حزمة `share_plus` عند تشغيلها عبر الويب بمسار ملف على القرص (`XFile(file.path)`) تعجز عن قراءة البايتات وتفشل واجهة `navigator.share`، مما كان يؤدي إلى التقاط استثناء في واجهة المستخدم وعرض لافتة الخطأ.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. خدمة توليد الإكسل (`lib/core/export/excel_export_service.dart`):
+- استبدال منطق الحذف المتعثر `excel.delete(defaultSheet)` بإعادة تسمية الورقة الافتراضية مباشرة: `excel.rename(defaultSheet, '<TargetSheetName>')`.
+- تطبيق هذا التعديل على جميع دوال التصدير:
+  - `exportPeriodSummary` (تسمية الورقة إلى `ملخص الأداء`).
+  - `exportAttendanceMatrix` (تسمية الورقة إلى `مصفوفة الحضور`).
+  - `exportTeacherActivity` (تسمية الورقة إلى `نشاط المعلم`).
+- يضمن هذا خلو ملف الإكسل تماماً من ورقة `Sheet1` الفارغة، وتعيين الورقة الصحيحة كافتراضية ومحملة بكامل البيانات والتنسيقات.
+
+#### 2. عزل وحفظ الملفات عبر المنصات (`lib/core/export/`):
+- إنشاء معمارية متعددة المنصات (Conditional Export) لحفظ ومشاركة الملفات دون كسر الويب أو أندرويد:
+  - **`file_saver_web.dart`:** يعتمد على معايير الويب الرسمية عبر `package:web` (`web.Blob` و `web.URL.createObjectURL` و `web.HTMLAnchorElement`) لتنزيل الملف في المتصفح مباشرة من البايتات الموجودة في الذاكرة باسم الملف المناسب وتفريغ رابط الـ ObjectURL تلقائياً، دون الحاجة إلى نظام الملفات المحلي أو `path_provider`.
+  - **`file_saver_io.dart`:** مخصص لمنصات التشغيل الأصلية (أندرويد، ويندوز، آي أو إس) باستخدام `path_provider` و `dart:io` و `SharePlus.instance.shareXFiles`.
+  - **`file_saver_stub.dart`:** واجهة احتياطية للمنصات غير المدعومة.
+  - **`file_saver.dart`:** توجيه تصدير الحزم الشرطي (`if (dart.library.js_interop)` و `if (dart.library.io)`).
+
+#### 3. مدير التصدير (`lib/core/export/export_manager.dart`):
+- إعادة صياغة دالة `shareExcel` للاعتماد على البايتات `List<int> bytes` وتمريرها مباشرة إلى `saveOrShareFile` مع اسم الملف و `mimeType` المناسبين، مع إزالة الاعتماد المباشر على `dart:io` و `path_provider` من واجهة التصدير.
+
+#### 4. إدارة التبعيات (`pubspec.yaml`):
+- إضافة حزمة `web: ^1.1.2` لتوفير تكامل حديث ومطابق لمعايير W3C/Dart 3 Interop مع متصفحات الويب.
+- ترقية إصدار التطبيق إلى `1.0.0+29`.
+
+---
+
+### 🧪 الفحص والتحقق (Verification & Testing)
+1. **الاختبارات الآلية (`test/unit/export/export_test.dart`):**
+   - تحديث واختبار 3 اختبارات تغطي كافة دوال توليد الإكسل للتأكد من وجود اسم الورقة الصحيح وخلو الملف نهائياً من ورقة `Sheet1`:
+     - `ExcelExportService exportPeriodSummary generates valid excel bytes with correct sheet name and data` ✅
+     - `ExcelExportService exportAttendanceMatrix generates valid excel bytes with correct sheet name and data` ✅
+     - `ExcelExportService exportTeacherActivity generates valid excel bytes with correct sheet name and data` ✅
+2. **التحليل الساكن والتنسيق:**
+   - تشغيل `flutter analyze`: نجاح كامل دون أي تحذيرات أو أخطاء (`No issues found!`).
+   - تشغيل `dart format .`: تنسيق كافة الملفات المعدلة.
+
+---
+
+<a name="v1028"></a>
+## [1.0.0+28] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- عند تسجيل الحضور، كان المدير أو المعلم المسؤول عن أكثر من حلقة (حلقتين مثلاً) مجبراً على اختيار حلقة بعينها وتسجيل حضور طلاب كل حلقة على حدة، دون وجود خيار عام يجمع طلاب الحلقات معاً.
+- طلب المستخدم: إظهار جميع الطلاب بشكل افتراضي للمدير أو المعلم المسؤول عن حلقتين أو أكثر، مع إمكانية فلترة الطلاب بحسب الحلقة عند الرغبة، وذلك عبر إضافة خيار "جميع الطلاب" إلى القائمة المنسدلة في شاشة تسجيل الحضور.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. ملفات التعريب والتوطين (`lib/l10n/`):
+- **`lib/l10n/app_ar.arb`:**
+  - إضافة مفتاح الترجمة المخصص `allStudentsFilter: "جميع الطلاب"` مع الوصف التوضيحي.
+  - تشغيل أداة التوليد `flutter gen-l10n` وتحديث `app_localizations.dart` و`app_localizations_ar.dart`.
+
+#### 2. مستودع بيانات الحضور (`lib/features/attendance/data/attendance_repository.dart`):
+- تعديل توقيع دالة `fetchClassAttendance` في الواجهة المجردة `AttendanceRepository` والتطبيق الحقيقي `SupabaseAttendanceRepository` بجعل معرّف الحلقة اختيارياً وقابلاً للقيمة الخالية: `String? classId`.
+- عند تمرير `classId == null`:
+  - يستعلم المستودع عن كافة سجلات الحضور للجلسة والتاريخ المحددين دون تقييد `class_id`.
+  - يتولى نظام أمان الصفوف (RLS) في Supabase حصر السجلات تلقائياً على كافة الحلقات للمدير، أو الحلقات المسندة للمعلم الحالي حصراً عبر دالة `my_class_ids()`.
+- تحديث كافة المستودعات الوهمية في الاختبارات التلقائية لتتوافق مع التوقيع الجديد.
+
+#### 3. مزود حالة الحضور (`lib/features/attendance/presentation/providers/attendance_provider.dart`):
+- تعديل `AttendanceNotifier.initialize` لتقبل `String? classId` بدلاً من المعامل الإجباري.
+- تحديث `AttendanceState.copyWith` بدعم الراية `clearClassId: true` لضمان إفراغ معرّف الحلقة بنجاح عند اختيار "جميع الطلاب".
+- تصفية قائمة الطلاب المسحوبة من قاعدة البيانات للتأكد من استبعاد أي طالب بدون حلقة مسندة (`classId != null`) لضمان تكامل القيود في جدول الحضور.
+- تحديث دوال `changeDate` و `changeSession` و `saveAttendance` و `deleteStudentAttendance`:
+  - إزالة التقييد القديم `if (state.classId != null)`.
+  - عند الحفظ الجماعي، يتم استخدام المعرّف الفعلي لحلقة كل طالب `student.classId` تلقائياً لحفظ السجلات بدقة في جدول الحضور.
+
+#### 4. شاشة تسجيل الحضور (`lib/features/attendance/presentation/screens/attendance_screen.dart`):
+- إضافة خيار "جميع الطلاب" كعنصر أولي بقيمة `null` في القائمة المنسدلة `DropdownButtonFormField<String?>`.
+- جعل القيمة الافتراضية عند فتح الشاشة هي `_selectedClassId = null` ("جميع الطلاب") في حال عدم تمرير معرف حلقة أولي في المسار.
+- إظهار شارة أنيقة بلون الهوية باسم الحلقة (`student.className`) بجانب اسم الطالب عند اختيار "جميع الطلاب" لتمييز انتماء كل طالب في القائمة المجمعة.
+- تعديل فحص عدم وجود حلقات مسندة ليعتمد على فراغ قائمة الحلقات (`classes.isEmpty`) بدلاً من `_selectedClassId == null`.
+
+#### 5. الاختبارات الآلية والتحقق (`test/unit/attendance/attendance_screen_test.dart`):
+- إضافة 3 اختبارات واجهة برمجية تفاعلية:
+  1. التحقق من العرض الافتراضي لخيار "جميع الطلاب" وعرض جميع طلاب الحلقات المختلفة مع شارات أسمائها.
+  2. اختبار التبديل والفلترة بين الحلقات عبر القائمة المنسدلة والعودة إلى "جميع الطلاب".
+  3. اختبار حفظ الحضور الجماعي لجميع طلاب الحلقات المختلفة والتأكد من إسناد كل سجل لحلقته الصحيحة.
+- تحديث التواقيع الوهمية في:
+  - `test/unit/dashboard/teacher_today_screen_test.dart`
+  - `test/unit/network/form_preservation_test.dart`
+  - `test/unit/scenarios/teacher_daily_workflow_test.dart`
+
+---
+
+### 🧪 نتائج الاختبار والتحقق
+- **التحليل الساكن (`flutter analyze`):** نجاح كامل بنتيجة `No issues found!`.
+- **التنسيق القياسي (`dart format .`):** منسق بالكامل ومطابق لمعايير لغة Dart.
+- **اختبارات الحضور (`flutter test test/unit/attendance/`):** اجتياز كافة الاختبارات الـ 27 بنجاح كامل.
+- **اختبارات التكامل والسيناريوهات:** اجتياز الاختبارات دون أي أخطاء.
+
+---
+
+<a name="v1027"></a>
+## [1.0.0+27] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- تنفيذ الخطة المعتمدة لمعالجة تقرير التدقيق الفني الشامل لكامل الشيفرة المصدرية لتطبيق «إِتْقَان» (قاعدة البيانات، دوال Edge Functions، منصة Android، طبقة Riverpod والتوطين وسهولة الاستخدام) لتحقيق جاهزية كاملة بنسبة 100% للنشر في بيئة الإنتاج بالمدرسة القرآنية.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. قاعدة بيانات Supabase (الهجرة 0024 وملف اختبارات الأمان):
+- **ملف الهجرة `supabase/migrations/0024_production_hardening.sql`:**
+  - إسقاط دالة `public.reset_school_operational_data()` التدميرية بشكل نهائي ودائم.
+  - سد فجوة الـ JWT الساري للمعلم المعطّل بإنشاء دالة الأمان `public.is_active_user()` وتحديث سياسات `SELECT` على `profiles` و`classes` و`class_teachers` مع تحسين `InitPlan` والسماح بقراءة المستخدم المعطّل لملفه الشخصي فقط لعرض رسالة التنبيه الدقيقة.
+  - إعادة تثبيت `SET search_path = public` على دالة الزناد `public.fn_limit_teacher_classes()` وسحب صلاحيات `EXECUTE` المباشرة.
+  - تشديد دالة `public.complete_password_change()` بإضافة شرط التحقق `is_active = true`.
+  - ضبط حاوية التخزين `storage.buckets` (`avatars`) بحد أقصى للحجم 2MB وتحديد أنواع MIME المسموحة (`image/jpeg`, `image/png`, `image/webp`).
+  - سحب صلاحيات `EXECUTE` المباشرة لدوال الزنادات (`fn_on_class_status_change`, `fn_on_teacher_status_change`, `sync_holiday_date`) من الدور `authenticated`.
+- **ملف الاختبارات `supabase/tests/production_hardening_test.sql`:**
+  - التحقق من انعدام دالة التصفير تماماً، واختبار حجب القراءة الفوري عن الحساب المعطّل، وحظر تغيير كلمة السر للمستخدم المعطّل، والتحقق من قيود حاوية التخزين.
+
+#### 2. دوال الخادم السحابية (Edge Functions):
+- **`supabase/functions/admin-set-active/index.ts`:** تطبيق الحظر المباشر في `auth.users` عبر `adminClient.auth.admin.updateUserById(userId, { ban_duration: isActive ? 'none' : '876000h' })` مع آلية التراجع التلقائي (Rollback) عند فشل تحديث جدول `profiles`.
+- **`supabase/functions/admin-create-user/index.ts` و`admin-reset-password/index.ts`:** التحقق الصريح من طول كلمة السر المؤقتة ورفض الكلمات الأقل من 8 أحرف بخطأ `400 Bad Request` باللغة العربية بدلاً من التجاهل الصامت.
+
+#### 3. إعدادات منصة Android وحزمة البناء:
+- **`android/app/src/main/AndroidManifest.xml`:** إضافة نوايا `<queries>` لبروتوكولات `https` (VIEW) و`tel` (DIAL) لضمان عمل التحديث الإجباري والاتصال على Android 11+ (API 30+).
+- **`lib/features/app_update/presentation/widgets/app_update_dialog.dart`:** تحصين فتح الروابط بكتلة `try/catch` والتحقق من المخطط وعرض إشعار SnackBar واضح عند التعثر.
+- **`android/app/build.gradle.kts`:** تفعيل تصغير الحزمة وتقليص الموارد (`isMinifyEnabled = true`, `isShrinkResources = true`) مع حصر التحقق من وجود مفتاح التوقيع `release` بمهام البناء التي تحتوي اسمها على `Release` لحماية بيئة التطوير.
+- **`android/app/proguard-rules.pro`:** إنشاء ملف قواعد Proguard المخصص لحفظ استدعاءات Flutter ومكتبات المستندات (`pdf`, `printing`, `excel`) ومكتبة قص الصور (`crop_your_image`).
+
+#### 4. بنية Riverpod والصمود الشبكي:
+- **`lib/features/auth/presentation/providers/auth_provider.dart`:** تصفير شامل للمزودات عند تسجيل الخروج في `_invalidateUserScopedProviders()`.
+- **`lib/app/router/redirect_guard.dart` و`app_router.dart`:** حجب مسار المعرض `/debug/design` خلف `isDebugMode` (المعتمد على `kDebugMode` والقابل للحقن للاختبار)، ومنع تسجيله في التوجيه لغير وضع التطوير.
+- **`lib/features/auth/data/auth_repository.dart`:** في `getCurrentUserProfile()`، فحص أخطاء JWT (`PGRST30x` و`401`) والاعتماد على الكاش المحلي للأخطاء العابرة الأخرى لمنع الطرد القسري للمستخدم.
+- **`lib/features/students/presentation/providers/students_provider.dart` و`students_list_screen.dart`:** إشعار المستخدم عند تعثر التمرير لأسفل (`loadMore`) عبر SnackBar علوي يتيح إعادة المحاولة بنقرة واحدة.
+- **`lib/features/profile/data/profile_repository.dart`:** قصر امتداد الصور الرمزية على القائمة البيضاء (`jpg`, `jpeg`, `png`, `webp`).
+
+#### 5. الواجهة وتجربة المستخدم والتوطين (UI/UX & Localization):
+- **`lib/features/students/presentation/widgets/student_quality_chart.dart`:** تغليف صف الأسابيع بتمرير أفقي وتوسيع أبعاد زر الأسبوع لتتوافق مع معيار اللمس المريح 48dp (`AppTouchTargets.minTarget`).
+- **`lib/features/reports/presentation/screens/reports_screen.dart`:** استبدال رسائل خطأ التصدير الفنية (`$e`) برسائل عربية مصقولة عبر `AppSnackBar.showTopError`.
+- **`lib/l10n/app_ar.arb`:** استخراج كافة النصوص الصلبة المتبقية في لوحة التحكم، شاشة المعلم، ملف الطالب، وشاشة الإعدادات وربطها بـ `AppLocalizations`.
+
+---
+
+### 🧪 نتائج الاختبار والتحقق
+- **`test/unit/auth/auth_circular_dependency_test.dart`:** اجتياز فحص عدم وجود أي اعتمادية دائرية في Riverpod بنجاح 100%.
+- **`test/unit/auth/auth_redirect_test.dart`:** اجتياز كافة حالات اختبار التوجيه متضمنةً حظر مسار التصميم في وضع Release (16 اختباراً بنجاح).
+- **`flutter test`:** اجتياز كامل حزمة اختبارات المشروع (288 اختباراً بنجاح 100%).
+- **`flutter analyze`:** اجتياز الفحص الساكن دون أي أخطاء أو تحذيرات (`No issues found!`).
+- **نشر واختبار السحابة (Supabase Cloud Deployment):**
+  - تدقيق شامل لكافة الهجرات من `0001` إلى `0024` ومطابقتها على خادم Supabase السحابي (`oqjyhrthdcnnnuktgtiw`).
+  - معالجة تعثر شاشة «العطل والإجازات» الناتجة عن عدم تطبيق الهجرة `0023_enhanced_holidays.sql` مسبقاً، وتطبيقها بالكامل مع تفعيل جدول `public.holidays` بالأعمدة الجديدة والمُشغلات ودالة `is_school_day`.
+  - استكمال تطبيق كافة الهجرات المعلقة الأخرى:
+    - **0014:** سياسة تحديث سلّم التقييم للمدير `grade_scale_update_admin`، وتثبيت زناد التدقيق `trg_audit_grade_scale`، وتحديث دالتي `rpt_teachers_activity` و`get_audit_logs`.
+    - **0015 و0018:** حصر صلاحيات تقارير الفترات `rpt_period_summary` للمعلم على حلقاته فقط، وتصحيح مفاتيح التسميع، ومزامنة بيانات `raw_app_meta_data` مع جدول `profiles`.
+    - **0017:** تفعيل مشغل تهيئة سجلات الطالب التلقائي `trg_init_student_records` عند التسجيل، وإجراء اعتماد التسجيل `approve_student_registration`.
+    - **0020 و0021:** ترقية دالة فحص حد الحلقتين للمعلم `fn_limit_teacher_classes`، وسياسات تعديل وحذف الحضور `attendance_update` و`attendance_delete` ضمن نافذة التعديل ومنع التواريخ المستقبلية.
+    - **0022:** تفعيل دورة حياة أرشفة الحلقات وتعطيل/تفعيل المعلمين عبر مُشغّلات `trg_on_class_status_change` و`trg_on_teacher_status_change`.
+    - **0024:** تطبيق دالة التحقق `is_active_user()`، وسياسات `InitPlan`، وحذف إجراءات التصفير التدميرية، وضبط قيود حاوية الصور `avatars`.
+  - مزامنة وتسجيل كافة الهجرات الأربع والعشرين (من `0001` إلى `0024`) رسمياً في جدول `supabase_migrations.schema_migrations`.
+  - التحقق الفعلي من عمل استعلام `SELECT * FROM holidays ORDER BY start_date DESC` بنجاح واختبار عمليات الإضافة والاسترجاع بدون أي أخطاء.
+  - التحقق الفعلي من استجابة دوال النظام ودوال استعلام الدوام المدرسي `public.is_school_day` بنجاح.
+  - التحقق الفعلي من غياب دالة `reset_school_operational_data()` التدميرية تماماً من قاعدة البيانات.
+  - التحقق الفعلي من تطبيق قيود الحجم (2MB) والأنواع المسموحة على حاوية التخزين `avatars`.
+  - إعادة نشر دوال Edge Functions الثلاث بنجاح وترقيتها إلى الإصدار `version: 2` (`admin-set-active`, `admin-reset-password`, `admin-create-user`).
+- **`pubspec.yaml`:** رفع رقم الإصدار إلى `1.0.0+27`.
+
+---
+
+<a name="v1026"></a>
+## [1.0.0+26] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- طلب المستخدم اعتماد الصورة المرفوعة (المصحف الشريف المفتوح على الحامل الخشبي داخل النجمة الثمانية الإسلامية الذهبية على خلفية خضراء زمردية) كأيقونة رسمية للتطبيق (App Launcher Icon).
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. حفظ الأصل الرقمي فائق الدقة (Master Asset):
+- حفظ الصورة بدقة عالية 1024x1024 بصيغة PNG في مسار الأصول: `assets/images/app_logo.png`.
+- تسجيل مسار `assets/images/` في `pubspec.yaml` ليتاح للتطبيق عبر `rootBundle`.
+
+#### 2. توليد أيقونات الأندرويد لجميع الكثافات (Mipmap):
+- توليد أيقونات التشغيل التقليدية (`ic_launcher.png`) وأيقونات التشغيل الدائرية (`ic_launcher_round.png`) باستخدام خوارزمية Lanczos فائقة الجودة لجميع كثافات الشاشة:
+  - `mipmap-mdpi`: 48×48 بكسل
+  - `mipmap-hdpi`: 72×72 بكسل
+  - `mipmap-xhdpi`: 96×96 بكسل
+  - `mipmap-xxhdpi`: 144×144 بكسل
+  - `mipmap-xxxhdpi`: 192×192 بكسل
+
+#### 3. دعم الأيقونات التكيفية (Adaptive Icons - Android 8.0+ / API 26+):
+- توليد طبقة المقدمة (`ic_launcher_foreground.png`) بجميع مقاسات كانفاس 108dp مع موازنة المنطقة الآمنة (Safe Zone بنسبة 72%) لضمان عدم اقتطاع حواف النجمة أو المصحف عند تطبيق أقنعة المشغلات المختلفة (دائري، مربع منحني، قطرة ندى):
+  - `mipmap-mdpi`: 108×108 بكسل
+  - `mipmap-hdpi`: 162×162 بكسل
+  - `mipmap-xhdpi`: 216×216 بكسل
+  - `mipmap-xxhdpi`: 324×324 بكسل
+  - `mipmap-xxxhdpi`: 432×432 بكسل
+- إنشاء ملف الألوان `android/app/src/main/res/values/colors.xml` بلون الخلفية الزمردي المتناسق `#144B2B`.
+- إنشاء ملفات التكوين التكيفي `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` و `ic_launcher_round.xml`.
+- تحديث `AndroidManifest.xml` لربط `android:icon="@mipmap/ic_launcher"` و `android:roundIcon="@mipmap/ic_launcher_round"`.
+
+#### 4. دعم بيئة ويندوز المكتبية (Windows Runner):
+- توليد ملف الأيقونة متعدد الأحجام `windows/runner/resources/app_icon.ico` المتضمن المقاسات القياسية: 16×16، 24×24، 32×32، 48×48، 64×64، 128×128، 256×256 بكسل.
+
+---
+
+### 🧪 نتائج الاختبار والتحقق
+- `flutter analyze`: نجاح الفحص دون أي أخطاء (`No issues found!`).
+- `flutter test`: اجتياز جميع اختبارات الوجهة والتصميم بنجاح.
+
+---
+
+<a name="v1025"></a>
+## [1.0.0+25] — 19 نوفمبر 2026
+
+### 📌 الدافع وطلب المستخدم
+- طلب المستخدم تمكين المدير من:
+  1. تعيين عطلة من عدة أيام متتالية (مثل عطلة عيد الفطر من 3 إلى 5 أيام) كنطاق زمني موحد (تاريخ بداية وتاريخ نهاية).
+  2. تعيين العطل السنوية المتكررة (مثل ذكرى يوم الاستقلال 5 جويلية وذكرى اندلاع الثورة 1 نوفمبر) بحيث تتكرر تلقائياً كل عام في نفس التاريخ وتستثنى من احتساب أيام الدوام تلقائياً دون إعادة إدخالها سنوياً.
+
+---
+
+### 🛠️ الإجراءات المنفذة والتفاصيل المعمارية
+
+#### 1. ترقية قاعدة البيانات وهجرة Supabase:
+- **ملف الهجرة `supabase/migrations/0023_enhanced_holidays.sql`:**
+  - ترقية جدول `public.holidays` بإضافة الأعمدة: `id uuid primary key default gen_random_uuid()`، `start_date date not null`، `end_date date not null`، `is_annual boolean not null default false`، و `created_at timestamptz`.
+  - إضافة قيد التحقق `check (end_date >= start_date)`.
+  - الحفاظ على التوافقية العكسية بمزامنة عمود `holiday_date` التراثي تلقائياً عبر مشغل `trg_sync_holiday_date`.
+  - ترقية دالة `public.is_school_day(p_date date)` للتحقق من العطل الممتدة والنطاقات السنوية المتكررة (مطابقة الشهر واليوم `MM-DD`).
+- **ملف اختبارات الأمان والوظائف `supabase/tests/enhanced_holidays_test.sql`:**
+  - اختبار إضافة عطلة متعددة الأيام والتأكد من إرجاع `false` لكافة أيام النطاق و `true` بعد انتهائه.
+  - اختبار العطل السنوية والتأكد من استمرار تكرارها وتطبيقها تلقائياً على السنوات اللاحقة (2026، 2027، 2028).
+  - اختبار قيود RLS لمنع المعلم من التعديل أو الإضافة وإتاحة ذلك حصراً للمدير.
+
+#### 2. نماذج البيانات وطبقة المستودع (Data & Domain):
+- **`lib/features/settings/domain/models/holiday_model.dart`:**
+  - تحديث النموذج ليدعم `id`، `startDate`، `endDate`، `isAnnual`، والخصائص المحسوبة `durationDays` و `isMultiDay`.
+  - توفير دالة `matchesDate(DateTime date)` لفحص وقوع أي يوم ضمن العطلة مع التعامل الذكي مع التكرار السنوي.
+  - الحفاظ على التوافق مع الكود السابق عبر `holidayDate`.
+- **`lib/features/settings/data/settings_repository.dart`:**
+  - إضافة `saveHoliday(HolidayModel holiday)` و `deleteHolidayModel(HolidayModel holiday)`.
+  - الحفاظ على `addHoliday` و `deleteHoliday` المعتمدين على التواريخ المفردة للتوافق العكسي.
+- **`lib/features/settings/presentation/providers/settings_provider.dart`:**
+  - إضافة وتحديث إجراءات `saveHoliday` و `deleteHolidayModel` مع إبطال مزامنة تقارير الحضور والنشاط (`_invalidateDependentProviders`).
+- **`lib/features/reports/presentation/providers/teacher_activity_provider.dart`:**
+  - ترقية `calculateExpectedSchoolDays` لدعم فحص قائمة `holidayModels` واستثناء أيام العطل الممتدة والسنوية تلقائياً.
+
+#### 3. تجربة المستخدم وواجهة شاشة العطل (Presentation Layer):
+- **`lib/features/settings/presentation/screens/holidays_screen.dart`:**
+  - إعادة تصميم بطاقات قائمة العطل لتوضيح نوع العطلة بشارات مخصصة (`BadgeChip`): شارة «سنوية متكررة» وشارة «عطلة ممتدة (X أيام)».
+  - عرض التواريخ بصيغة ملائمة: نطاق التواريخ مع عدد الأيام، أو صيغة التكرار السنوي.
+  - نافذة منبثقة تفاعلية ذكية `_HolidayFormDialog` تتضمن:
+    - **اقتراحات سريعة للمناسبات (Quick Presets):** بنقرة واحدة لملء "عيد الفطر"، "عيد الأضحى"، "عيد الاستقلال"، "ذكرى الثورة"، "عيد العمال"، "رأس السنة الميلادية"، "رأس السنة الأمازيغية"، وغيرها.
+    - زر تبديل مقسم (SegmentedButton) بين "يوم واحد" و"عدة أيام متتالية".
+    - مفتاح تفعيل "عطلة سنوية متكررة" مع شرح دلالتها للمدير.
+    - حساب تلقائي وفوري لعدد أيام العطلة في شريط معلومات أنيق.
+
+#### 4. دعم اللغة العربية ونظام التوطين:
+- **`lib/l10n/app_ar.arb`:** إضافة جميع النصوص والمفاتيح العربية للعطل متعددة الأيام والشارات والرسائل التأكيدية التوضيحية وتوليد الفئات عبر `flutter gen-l10n`.
+
+---
+
+### 🧪 نتائج الاختبار والتحقق
+- `supabase/tests/enhanced_holidays_test.sql`: اجتياز جميع اختبارات SQL وقيود RLS بنجاح.
+- `flutter analyze`: نجاح الفحص دون أي أخطاء أو تحذيرات (`No issues found!`).
+- `dart format .`: تنسيق كافة الملفات وفق معايير Dart الرسمية.
+- `flutter test`: اجتياز جميع اختبارات المشروع (285 اختباراً بنجاح 100%).
 
 ---
 

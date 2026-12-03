@@ -52,14 +52,14 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveColor = _getDeterministicColor(name);
     final initials = _getInitials(name);
+    final url = imageUrl;
+    final hasImage = url != null && url.isNotEmpty;
 
     Widget avatarWidget = CircleAvatar(
       radius: radius,
       backgroundColor: effectiveColor,
-      backgroundImage: (imageUrl != null && imageUrl!.isNotEmpty)
-          ? NetworkImage(imageUrl!)
-          : null,
-      child: (imageUrl == null || imageUrl!.isEmpty)
+      backgroundImage: hasImage ? NetworkImage(url) : null,
+      child: !hasImage
           ? Text(
               initials,
               style: TextStyle(

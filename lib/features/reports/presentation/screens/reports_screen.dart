@@ -6,9 +6,11 @@ import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_bottom_nav_bar.dart';
 import 'package:itqan/core/design_system/widgets/app_card.dart';
 import 'package:itqan/core/design_system/widgets/section_header.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/export/excel_export_service.dart';
 import 'package:itqan/core/export/export_manager.dart';
 import 'package:itqan/core/export/pdf_export_service.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/core/widgets/app_error_view.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
@@ -126,7 +128,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               onPressed: () => context.push(AppRoutes.teacherActivityReport),
             ),
           PopupMenuButton<String>(
-            tooltip: 'تصدير التقرير',
+            tooltip: l10n.exportReportTooltip,
             icon: const Icon(Icons.share_rounded),
             onSelected: (val) async {
               if (val == 'excel') {
@@ -232,7 +234,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_right_rounded),
-                  tooltip: 'الفترة السابقة',
+                  tooltip: l10n.previousPeriodTooltip,
                   onPressed: () =>
                       ref.read(reportsFilterProvider.notifier).previousPeriod(),
                 ),
@@ -269,7 +271,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_left_rounded),
-                  tooltip: 'الفترة التالية',
+                  tooltip: l10n.nextPeriodTooltip,
                   onPressed: () =>
                       ref.read(reportsFilterProvider.notifier).nextPeriod(),
                 ),
@@ -476,7 +478,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
                 // Breakdown section
                 SectionHeader(
-                  title: 'تفاصيل أداء الطلبة (${summary.students.length} طالب)',
+                  title: l10n.studentsPerformanceDetails(
+                    summary.students.length,
+                  ),
                   padding: const EdgeInsets.only(bottom: 12),
                 ),
 
@@ -604,31 +608,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     AppLocalizations l10n,
     bool isTeacher,
   ) {
-    if (filterState.selectedClassId == null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.school_rounded, size: 48, color: Colors.grey),
-              const SizedBox(height: 12),
-              Text(
-                isTeacher
-                    ? l10n.selectClassForMatrixTeacher
-                    : 'يرجى اختيار حلقة من القائمة أعلاه لعرض جدول الحضور',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     final matrixAsync = ref.watch(
       attendanceMatrixProvider((
-        classId: filterState.selectedClassId!,
+        classId: filterState.selectedClassId,
         from: fromDate,
         to: toDate,
       )),
@@ -638,7 +620,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => AppErrorView(
         error: err,
-        title: 'فشل جلب جدول الحضور',
+        title: l10n.attendanceMatrixFetchFailed,
         onRetry: () => ref.invalidate(attendanceMatrixProvider),
       ),
       data: (matrix) {
@@ -771,12 +753,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       await ExportManager.shareExcel(
         bytes: bytes,
         filename: filename,
-        subject: 'تقرير مدرسة إتقان القرآنية',
+        subject: l10n.schoolReportShareSubject,
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('فشل تصدير Excel: $e')));
+        AppSnackBar.showTopError(
+          context,
+          message:
+              '${l10n.exportFailed}: ${NetworkErrorMapper.toArabicMessage(e, l10n: l10n)}',
+        );
       }
     }
   }
@@ -795,12 +780,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       await ExportManager.sharePdf(
         bytes: bytes,
         filename: filename,
-        subject: 'تقرير مدرسة إتقان القرآنية',
+        subject: l10n.schoolReportShareSubject,
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('فشل تصدير PDF: $e')));
+        AppSnackBar.showTopError(
+          context,
+          message:
+              '${l10n.exportFailed}: ${NetworkErrorMapper.toArabicMessage(e, l10n: l10n)}',
+        );
       }
     }
   }

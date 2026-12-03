@@ -9,16 +9,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itqan/core/design_system/app_theme.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
+import 'package:itqan/features/auth/domain/models/auth_state.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/auth/presentation/screens/login_screen.dart';
 import 'package:itqan/features/auth/presentation/screens/welcome_screen.dart';
 import 'package:itqan/l10n/app_localizations.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as sp;
 
 class _FakeAuthRepository implements AuthRepository {
   @override
-  Stream<sp.AuthState> get onAuthStateChange => const Stream.empty();
+  Stream<AuthSessionEvent> get onAuthStateChange => const Stream.empty();
 
   @override
   Future<UserProfile?> getCurrentUserProfile() async => null;

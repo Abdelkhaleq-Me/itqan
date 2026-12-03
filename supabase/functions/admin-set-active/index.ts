@@ -1,4 +1,3 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 import { verifyAdminCaller } from '../_shared/auth.ts';
 
@@ -41,12 +40,27 @@ Deno.serve(async (req) => {
       );
     }
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const supabaseServiceRoleKey =
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-    const adminClient = createClient(supabaseUrl, supabaseServiceRoleKey);
+    const adminClient = context!.adminClient;
 
-    // 3. Update profiles table
+    // 3. Update auth ban status via Supabase Auth Admin API
+    const { error: authBanError } = await adminClient.auth.admin.updateUserById(
+      userId,
+      { ban_duration: isActive ? 'none' : '876000h' }
+    );
+
+    if (authBanError) {
+      return new Response(
+        JSON.stringify({
+          error: 'فشل تحديث حالة المصادقة: ' + authBanError.message,
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      );
+    }
+
+    // 4. Update profiles table
     const { data: updatedProfile, error: updateError } = await adminClient
       .from('profiles')
       .update({ is_active: isActive })
@@ -55,6 +69,11 @@ Deno.serve(async (req) => {
       .single();
 
     if (updateError) {
+      // Rollback auth ban if profiles update fails to keep state consistent
+      await adminClient.auth.admin.updateUserById(userId, {
+        ban_duration: isActive ? '876000h' : 'none',
+      });
+
       return new Response(
         JSON.stringify({
           error: 'فشل تحديث حالة الحساب: ' + updateError.message,

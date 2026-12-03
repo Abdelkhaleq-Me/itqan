@@ -1,8 +1,9 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
+import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from './cors.ts';
 
 export interface AdminCallerContext {
   userId: string;
+  adminClient: SupabaseClient;
   profile: {
     id: string;
     full_name: string;
@@ -28,10 +29,24 @@ export async function verifyAdminCaller(
     };
   }
 
-  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
-  const supabaseServiceRoleKey =
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+
+  if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
+    return {
+      errorResponse: new Response(
+        JSON.stringify({
+          error:
+            'Server misconfiguration: missing required Supabase environment variables',
+        }),
+        {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        }
+      ),
+    };
+  }
 
   // Validate user JWT with userClient
   const userClient = createClient(supabaseUrl, supabaseAnonKey, {
@@ -92,6 +107,7 @@ export async function verifyAdminCaller(
   return {
     context: {
       userId: user.id,
+      adminClient,
       profile,
     },
   };

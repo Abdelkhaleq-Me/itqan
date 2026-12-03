@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:itqan/app/router/app_routes.dart';
 import 'package:itqan/features/auth/domain/models/auth_state.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
@@ -12,9 +13,10 @@ String? calculateAuthRedirect({
   required String currentPath,
   required AuthStatus status,
   UserProfile? profile,
+  bool isDebugMode = kDebugMode,
 }) {
-  // Allow debug design gallery access
-  if (currentPath == AppRoutes.debugDesign) {
+  // Allow debug design gallery access in debug mode only
+  if (isDebugMode && currentPath == AppRoutes.debugDesign) {
     return null;
   }
 
@@ -63,6 +65,13 @@ String? calculateAuthRedirect({
         (currentPath.startsWith(AppRoutes.admin) ||
             currentPath == AppRoutes.teacherActivityReport)) {
       return AppRoutes.teacher;
+    }
+
+    // Disallow debug routes in production and redirect to role home
+    if (!isDebugMode && currentPath == AppRoutes.debugDesign) {
+      return profile.role == UserRole.admin
+          ? AppRoutes.admin
+          : AppRoutes.teacher;
     }
 
     // Default: allow navigation to requested route

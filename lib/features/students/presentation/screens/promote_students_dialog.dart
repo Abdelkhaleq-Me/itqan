@@ -55,7 +55,7 @@ class _PromoteStudentsDialogState extends ConsumerState<PromoteStudentsDialog> {
           children: [
             if (widget.studentName != null) ...[
               Text(
-                'الطالب: ${widget.studentName}',
+                l10n.studentWithColon(widget.studentName!),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -64,7 +64,7 @@ class _PromoteStudentsDialogState extends ConsumerState<PromoteStudentsDialog> {
               const SizedBox(height: 12),
             ] else ...[
               Text(
-                'عدد الطلبة المحددين: ${widget.studentIds.length}',
+                l10n.selectedStudentsCount(widget.studentIds.length),
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -81,17 +81,19 @@ class _PromoteStudentsDialogState extends ConsumerState<PromoteStudentsDialog> {
 
             classesState.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (err, _) =>
-                  Text('خطأ: $err', style: const TextStyle(color: Colors.red)),
+              error: (err, _) => Text(
+                NetworkErrorMapper.toArabicMessage(err, l10n: l10n),
+                style: const TextStyle(color: Colors.red),
+              ),
               data: (classList) {
                 final eligibleClasses = classList
                     .where((c) => c.isActive && c.id != widget.currentClassId)
                     .toList();
 
                 if (eligibleClasses.isEmpty) {
-                  return const Text(
-                    'لا توجد طبقات أخرى متاحة للترقية',
-                    style: TextStyle(color: Colors.orange),
+                  return Text(
+                    l10n.noOtherClassesAvailableForPromotion,
+                    style: const TextStyle(color: Colors.orange),
                   );
                 }
 
@@ -106,11 +108,13 @@ class _PromoteStudentsDialogState extends ConsumerState<PromoteStudentsDialog> {
                       vertical: 12,
                     ),
                   ),
-                  hint: const Text('اختر الطبقة الجديدة'),
+                  hint: Text(l10n.selectTargetClassHint),
                   items: eligibleClasses.map((c) {
                     return DropdownMenuItem<String>(
                       value: c.id,
-                      child: Text('${c.name} (المستوى ${c.levelOrder})'),
+                      child: Text(
+                        l10n.classLevelOrderLabel(c.name, c.levelOrder),
+                      ),
                     );
                   }).toList(),
                   onChanged: (val) {

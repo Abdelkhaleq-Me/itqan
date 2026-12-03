@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -42,10 +43,15 @@ final routerRefreshNotifierProvider = Provider<RouterRefreshNotifier>((ref) {
   return notifier;
 });
 
+/// Global root navigator key used for top-level navigation and overlay dialogs
+/// (such as mandatory update alerts) mounted above or across route trees.
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'rootNavigator');
+
 final goRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = ref.watch(routerRefreshNotifierProvider);
 
   final router = GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.welcome,
     refreshListenable: refreshNotifier,
     redirect: (context, state) {
@@ -168,10 +174,11 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.teacherActivityReport,
         builder: (context, state) => const TeacherActivityReportScreen(),
       ),
-      GoRoute(
-        path: AppRoutes.debugDesign,
-        builder: (context, state) => const DesignGalleryScreen(),
-      ),
+      if (kDebugMode)
+        GoRoute(
+          path: AppRoutes.debugDesign,
+          builder: (context, state) => const DesignGalleryScreen(),
+        ),
     ],
   );
   ref.onDispose(router.dispose);

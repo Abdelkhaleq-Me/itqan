@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:itqan/features/reports/domain/models/teacher_activity_model.dart';
 import 'package:itqan/features/reports/presentation/providers/teacher_activity_provider.dart';
+import 'package:itqan/features/settings/domain/models/holiday_model.dart';
 
 void main() {
   group('calculateExpectedSchoolDays', () {
@@ -72,6 +73,55 @@ void main() {
       );
 
       expect(days, 5);
+    });
+
+    test('decrements expected school days for multi-day holiday spanning school days', () {
+      final from = DateTime(2026, 11, 8); // Sunday
+      final to = DateTime(2026, 11, 14); // Saturday
+      // School days = 5 (Sun, Mon, Tue, Wed, Thu)
+      // Multi-day holiday from Sunday Nov 8 to Tuesday Nov 10 (3 days)
+      final holiday = HolidayModel(
+        label: 'عطلة خاصة',
+        startDate: DateTime(2026, 11, 8),
+        endDate: DateTime(2026, 11, 10),
+      );
+
+      final days = calculateExpectedSchoolDays(
+        fromDate: from,
+        toDate: to,
+        schoolDays: [0, 1, 2, 3, 4],
+        holidayModels: [holiday],
+      );
+
+      expect(days, 2); // Wed and Thu remain
+    });
+
+    test('decrements expected school days for recurring annual holiday across different years', () {
+      // Revolution Day (1 November) - Sunday in 2026, Monday in 2027
+      final holiday = HolidayModel(
+        label: 'ذكرى اندلاع الثورة',
+        startDate: DateTime(2020, 11),
+        endDate: DateTime(2020, 11),
+        isAnnual: true,
+      );
+
+      // In 2026: Nov 1 to Nov 7 (Sunday to Saturday)
+      final days2026 = calculateExpectedSchoolDays(
+        fromDate: DateTime(2026, 11),
+        toDate: DateTime(2026, 11, 7),
+        schoolDays: [0, 1, 2, 3, 4],
+        holidayModels: [holiday],
+      );
+      expect(days2026, 4); // Sunday excluded, 4 days remain
+
+      // In 2027: Nov 1 to Nov 7 (Monday to Sunday)
+      final days2027 = calculateExpectedSchoolDays(
+        fromDate: DateTime(2027, 11),
+        toDate: DateTime(2027, 11, 7),
+        schoolDays: [0, 1, 2, 3, 4],
+        holidayModels: [holiday],
+      );
+      expect(days2027, 4); // Monday excluded, 4 days remain
     });
   });
 

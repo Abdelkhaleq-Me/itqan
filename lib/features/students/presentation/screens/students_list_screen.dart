@@ -10,6 +10,7 @@ import 'package:itqan/core/design_system/widgets/empty_state.dart';
 import 'package:itqan/core/design_system/widgets/error_state.dart';
 import 'package:itqan/core/design_system/widgets/filter_chips_bar.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
+import 'package:itqan/core/utils/app_snackbar.dart';
 import 'package:itqan/features/classes/presentation/providers/classes_provider.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
@@ -45,7 +46,20 @@ class _StudentsListScreenState extends ConsumerState<StudentsListScreen> {
   void _onScroll() {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
-      ref.read(studentsNotifierProvider.notifier).loadMore();
+      _loadMore();
+    }
+  }
+
+  Future<void> _loadMore() async {
+    final errorMsg = await ref
+        .read(studentsNotifierProvider.notifier)
+        .loadMore();
+    if (errorMsg != null && mounted) {
+      AppSnackBar.showTopErrorWithRetry(
+        context,
+        message: errorMsg,
+        onRetry: _loadMore,
+      );
     }
   }
 
@@ -442,7 +456,7 @@ class _StudentCard extends ConsumerWidget {
                       Icons.more_vert_rounded,
                       color: colorScheme.onSurfaceVariant,
                     ),
-                    tooltip: 'خيارات الطالب',
+                    tooltip: l10n.studentOptionsTooltip,
                     itemBuilder: (ctx) => [
                       PopupMenuItem(
                         value: 'profile',

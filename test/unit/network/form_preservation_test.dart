@@ -6,19 +6,19 @@ import 'package:itqan/features/attendance/domain/models/attendance_model.dart';
 import 'package:itqan/features/attendance/domain/models/attendance_status.dart';
 import 'package:itqan/features/attendance/presentation/providers/attendance_provider.dart';
 import 'package:itqan/features/auth/data/auth_repository.dart';
+import 'package:itqan/features/auth/domain/models/auth_state.dart';
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:itqan/features/students/data/students_repository.dart';
 import 'package:itqan/features/students/domain/models/student_model.dart';
 import 'package:itqan/features/students/domain/models/student_status.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as supa;
 
 class FakeAuthRepository implements AuthRepository {
   @override
   Future<UserProfile?> getCurrentUserProfile() async => null;
 
   @override
-  Stream<supa.AuthState> get onAuthStateChange => const Stream.empty();
+  Stream<AuthSessionEvent> get onAuthStateChange => const Stream.empty();
 
   @override
   Future<UserProfile> signIn({
@@ -55,7 +55,7 @@ class FakeAttendanceRepository implements AttendanceRepository {
 
   @override
   Future<List<AttendanceModel>> fetchClassAttendance({
-    required String classId,
+    String? classId,
     required DateTime date,
     int session = 1,
   }) async {

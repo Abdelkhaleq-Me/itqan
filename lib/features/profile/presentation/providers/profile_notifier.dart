@@ -65,6 +65,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
         bio: bio,
         whatsapp: whatsapp,
       );
+      if (!mounted) return true;
       _ref.read(authNotifierProvider.notifier).updateCurrentProfile(updated);
       state = state.copyWith(
         isLoading: false,
@@ -72,6 +73,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       );
       return true;
     } catch (e) {
+      if (!mounted) return false;
       state = state.copyWith(
         isLoading: false,
         errorMessage: NetworkErrorMapper.toArabicMessage(e),
@@ -98,6 +100,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
         imageBytes: bytes,
         fileExtension: fileExtension,
       );
+      if (!mounted) return avatarUrl;
 
       final updated = await _repository.updateProfile(
         id: currentProfile.id,
@@ -107,6 +110,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
         whatsapp: currentProfile.whatsapp,
         avatarUrl: avatarUrl,
       );
+      if (!mounted) return avatarUrl;
       _ref.read(authNotifierProvider.notifier).updateCurrentProfile(updated);
       state = state.copyWith(
         isUploadingAvatar: false,
@@ -114,6 +118,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       );
       return avatarUrl;
     } catch (e) {
+      if (!mounted) return null;
       state = state.copyWith(
         isUploadingAvatar: false,
         errorMessage: NetworkErrorMapper.toArabicMessage(e),
@@ -130,6 +135,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     );
     try {
       await _repository.changePassword(newPassword: newPassword);
+      if (!mounted) return true;
       final currentProfile = _ref.read(authNotifierProvider).profile;
       if (currentProfile != null && currentProfile.mustChangePassword) {
         _ref
@@ -144,6 +150,7 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
       );
       return true;
     } catch (e) {
+      if (!mounted) return false;
       state = state.copyWith(
         isLoading: false,
         errorMessage: NetworkErrorMapper.toArabicMessage(e),

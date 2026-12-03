@@ -372,7 +372,7 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                                       ),
                                     ),
                                     child: Text(
-                                      'مؤرشفة',
+                                      l10n.archivedBadge,
                                       style: TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -385,7 +385,7 @@ class _AssignClassesDialogState extends ConsumerState<AssignClassesDialog> {
                               ],
                             ),
                             subtitle: Text(
-                              'المستوى ${c.levelOrder}',
+                              l10n.levelOrderText(c.levelOrder),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: colorScheme.onSurfaceVariant,

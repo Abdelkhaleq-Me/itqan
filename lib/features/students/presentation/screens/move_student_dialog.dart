@@ -152,7 +152,7 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
               children: [
                 if (_isBulk) ...[
                   Text(
-                    'سيتم نقل ${widget.bulkStudentIds!.length} طالباً إلى الطبقة المحددة أدناه:',
+                    l10n.bulkMoveConfirmation(widget.bulkStudentIds!.length),
                     style: const TextStyle(fontSize: 14),
                   ),
                   const SizedBox(height: 12),
@@ -168,7 +168,9 @@ class _MoveStudentDialogState extends ConsumerState<MoveStudentDialog> {
                       .map(
                         (c) => DropdownMenuItem(
                           value: c.id,
-                          child: Text('${c.name} (المستوى ${c.levelOrder})'),
+                          child: Text(
+                            l10n.classNameWithLevel(c.name, c.levelOrder),
+                          ),
                         ),
                       )
                       .toList(),

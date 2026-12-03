@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
 import 'package:itqan/core/utils/date_period_helper.dart';
 import 'package:itqan/features/reports/domain/models/attendance_matrix_model.dart';
@@ -15,7 +16,7 @@ abstract class ReportsRepository {
   });
 
   Future<AttendanceMatrixModel> fetchAttendanceMatrix({
-    required String classId,
+    String? classId,
     required DateTime fromDate,
     required DateTime toDate,
   });
@@ -54,14 +55,17 @@ class SupabaseReportsRepository implements ReportsRepository {
       );
 
       return PeriodSummaryModel.fromJson(res as Map<String, dynamic>);
+    } on PostgrestException catch (e) {
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
-      throw Exception('فشل جلب تقرير الفترة: $e');
+      if (e is Exception) rethrow;
+      throw Exception('فشل جلب تقرير الفترة');
     }
   }
 
   @override
   Future<AttendanceMatrixModel> fetchAttendanceMatrix({
-    required String classId,
+    String? classId,
     required DateTime fromDate,
     required DateTime toDate,
   }) async {
@@ -69,15 +73,20 @@ class SupabaseReportsRepository implements ReportsRepository {
       final res = await _client.rpc(
         'rpt_attendance_matrix',
         params: {
-          'p_class_id': classId,
+          'p_class_id': (classId != null && classId.isNotEmpty)
+              ? classId
+              : null,
           'p_from_date': DatePeriodHelper.toIsoDate(fromDate),
           'p_to_date': DatePeriodHelper.toIsoDate(toDate),
         },
       );
 
       return AttendanceMatrixModel.fromJson(res as Map<String, dynamic>);
+    } on PostgrestException catch (e) {
+      throw Exception(NetworkErrorMapper.toArabicMessage(e));
     } catch (e) {
-      throw Exception('فشل جلب جدول حضور الطبقة: $e');
+      if (e is Exception) rethrow;
+      throw Exception('فشل جلب جدول حضور الطبقة');
     }
   }
 

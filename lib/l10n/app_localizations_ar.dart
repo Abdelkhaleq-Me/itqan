@@ -547,6 +547,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attendanceTitle => 'تسجيل الحضور';
 
   @override
+  String get allStudentsFilter => 'جميع الطلاب';
+
+  @override
   String get attendanceDate => 'تاريخ الحصة';
 
   @override
@@ -1092,6 +1095,91 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get noHolidaysFoundSubtitle =>
       'يمكنك إضافة أيام الإجازات لتستثنى من حسابات الدوام والحضور';
+
+  @override
+  String get holidayTypeSingleDay => 'يوم واحد';
+
+  @override
+  String get holidayTypeMultiDay => 'عدة أيام متتالية';
+
+  @override
+  String get holidayStartDate => 'تاريخ البداية';
+
+  @override
+  String get holidayEndDate => 'تاريخ النهاية';
+
+  @override
+  String get holidayIsAnnual => 'عطلة سنوية متكررة';
+
+  @override
+  String get holidayIsAnnualSubtitle =>
+      'تتكرر تلقائياً كل عام في نفس التاريخ (مثل الأعياد الوطنية)';
+
+  @override
+  String get holidayAnnualBadge => 'سنوية متكررة';
+
+  @override
+  String holidayExtendedBadge(int count) {
+    return 'عطلة ممتدة ($count أيام)';
+  }
+
+  @override
+  String get holidaySingleDayBadge => 'يوم واحد';
+
+  @override
+  String get holidayQuickPresets => 'مناسبات واقتراحات شائعة';
+
+  @override
+  String get holidayPresetEidFitr => 'عيد الفطر المبارك';
+
+  @override
+  String get holidayPresetEidAdha => 'عيد الأضحى المبارك';
+
+  @override
+  String get holidayPresetIndependence => 'عيد الاستقلال (5 جويلية)';
+
+  @override
+  String get holidayPresetRevolution => 'ذكرى اندلاع الثورة (1 نوفمبر)';
+
+  @override
+  String get holidayPresetLabor => 'عيد العمال (1 ماي)';
+
+  @override
+  String get holidayPresetNewYear => 'رأس السنة الميلادية (1 جانفي)';
+
+  @override
+  String get holidayPresetYennayer => 'رأس السنة الأمازيغية (12 جانفي)';
+
+  @override
+  String get holidayPresetMawlid => 'المولد النبوي الشريف';
+
+  @override
+  String holidayDurationDays(int count) {
+    return '$count أيام متتالية';
+  }
+
+  @override
+  String get holidayDurationSingle => 'يوم واحد';
+
+  @override
+  String holidayAnnualEveryYear(String date) {
+    return 'تتكرر سنوياً في $date';
+  }
+
+  @override
+  String confirmDeleteHolidayMessageRange(
+    String label,
+    String start,
+    String end,
+    int days,
+  ) {
+    return 'هل أنت متأكد من حذف عطلة «$label» الممتدة من $start إلى $end ($days أيام)؟';
+  }
+
+  @override
+  String confirmDeleteHolidayMessageAnnual(String label, String date) {
+    return 'هل أنت متأكد من حذف العطلة السنوية «$label» بتاريخ $date؟';
+  }
 
   @override
   String get gradeScaleTitle => 'سلّم التقييم';
@@ -1836,4 +1924,361 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get periodCustom => 'مخصص';
+
+  @override
+  String recitedCountParam(int count) {
+    return 'سمّعوا: $count';
+  }
+
+  @override
+  String get adminStudentsNavSubtitle =>
+      'قائمة الطلبة، البحث، الفلترة، ونقل الحلقات';
+
+  @override
+  String get adminImportNavSubtitle =>
+      'استيراد جماعي عبر جداول Excel أو ملفات CSV مع المعاينة';
+
+  @override
+  String get adminAttendanceNavSubtitle =>
+      'تسجيل وتعديل حضور وغياب طلبة أي طبقة';
+
+  @override
+  String get adminSettingsNavSubtitle =>
+      'إعدادات المدرسة، أيام العطل، سلّم التقييم، وسجل التدقيق';
+
+  @override
+  String get noClassAssignedTitle => 'لم تُسند أي حلقة لحسابك بعد';
+
+  @override
+  String get noClassAssignedBody =>
+      'يرجى التواصل مع إدارة المدرسة لإسناد حلقة لحسابك لتتمكن من تسجيل الحضور والتسميع ومتابعة طلبات الطلبة.';
+
+  @override
+  String get refreshDataButton => 'تحديث البيانات';
+
+  @override
+  String get attendeesStat => 'الحاضرون';
+
+  @override
+  String get remainingStat => 'المتبقون';
+
+  @override
+  String get chartWeeksSubtitle =>
+      'تتبع أسبوعي لمعدل الحفظ والتقييم مع الأخطاء والترددات';
+
+  @override
+  String mistakesAndHesitationsParam(int mistakes, int hesitations) {
+    return 'أخطاء: $mistakes • تردد: $hesitations';
+  }
+
+  @override
+  String get notesSectionTitle => 'ملاحظات المعلمين والإدارة';
+
+  @override
+  String get noNotesYet => 'لا توجد ملاحظات مدونة';
+
+  @override
+  String get defaultTeacherAuthor => 'معلم';
+
+  @override
+  String get schoolDaysRequiredError =>
+      'يجب اختيار يوم واحد على الأقل للدوام الأسبوعي';
+
+  @override
+  String get schoolIdentitySectionTitle => 'الهوية الأساسية';
+
+  @override
+  String get schoolNameRequired => 'يرجى إدخال اسم المدرسة';
+
+  @override
+  String get backTooltip => 'العودة';
+
+  @override
+  String get addExtraRecitationTooltip => 'تسجيل تسميع إضافي (مراجعة)';
+
+  @override
+  String get exportReportTooltip => 'تصدير التقرير';
+
+  @override
+  String get previousPeriodTooltip => 'الفترة السابقة';
+
+  @override
+  String get nextPeriodTooltip => 'الفترة التالية';
+
+  @override
+  String get editTooltip => 'تعديل';
+
+  @override
+  String get studentOptionsTooltip => 'خيارات الطالب';
+
+  @override
+  String get noOtherClassesAvailableForPromotion =>
+      'لا توجد حلقات أخرى متاحة للترقية';
+
+  @override
+  String get selectTargetClassHint => 'اختر الحلقة الجديدة';
+
+  @override
+  String selectedStudentsCount(int count) {
+    return 'عدد الطلبة المحددين: $count';
+  }
+
+  @override
+  String studentWithColon(String name) {
+    return 'الطالب: $name';
+  }
+
+  @override
+  String classLevelOrderLabel(String name, int level) {
+    return '$name (المستوى $level)';
+  }
+
+  @override
+  String get daySunday => 'الأحد';
+
+  @override
+  String get dayMonday => 'الإثنين';
+
+  @override
+  String get dayTuesday => 'الثلاثاء';
+
+  @override
+  String get dayWednesday => 'الأربعاء';
+
+  @override
+  String get dayThursday => 'الخميس';
+
+  @override
+  String get dayFriday => 'الجمعة';
+
+  @override
+  String get daySaturday => 'السبت';
+
+  @override
+  String get saturdayDefault => 'السبت (الافتراضي)';
+
+  @override
+  String get rulesAndAlertsSectionTitle => 'قواعد التعديل والتنبيهات';
+
+  @override
+  String get editWindowDaysSubtitle =>
+      'يُسمح للمعلم بتعديل وحذف سجلاته خلال هذه المدة فقط، بعدها يصبح التعديل للمدير حصراً.';
+
+  @override
+  String get absenceAlertStreakSubtitle =>
+      'يظهر تنبيه في لوحة المدير عند غياب الطالب لعدد متتابع من الأيام.';
+
+  @override
+  String get noRecitationAlertDaysSubtitle =>
+      'يظهر تنبيه في لوحة المدير عند مرور هذا العدد من الأيام دون تسميع جديد.';
+
+  @override
+  String get excusedCountsAsAbsentSubtitle =>
+      'عند التفعيل، تُحسب جلسة «بعذر» ضمن نسب الغياب بدلاً من استثنائها';
+
+  @override
+  String get gradePassingStatus => 'ناجح';
+
+  @override
+  String get gradeNeedsRetestStatus => 'يحتاج إعادة';
+
+  @override
+  String gradeTechnicalCodeAndOrder(String code, int order) {
+    return 'الرمز التقني: $code · الترتيب: $order';
+  }
+
+  @override
+  String editGradeLevelTitle(String name) {
+    return 'تعديل مستوى: $name';
+  }
+
+  @override
+  String get enterScorePrompt => 'يرجى إدخال الدرجة';
+
+  @override
+  String get scoreRangeError => 'الدرجة يجب أن تكون بين 0 و 100';
+
+  @override
+  String get noStudentsEnrolled => 'لا يوجد طلبة مسجلون';
+
+  @override
+  String get noStudentsInThisClass => 'لا يوجد طلبة مسجلون في هذه الحلقة';
+
+  @override
+  String get attendanceColPresent => 'حاضر';
+
+  @override
+  String get attendanceColAbsent => 'غائب';
+
+  @override
+  String get attendanceColRate => 'النسبة';
+
+  @override
+  String get studentNoClassTransferHistory => 'لم ينتقل الطالب بين الحلقات بعد';
+
+  @override
+  String get notAssignedToClass => 'غير معين في حلقة';
+
+  @override
+  String pagesCountLabel(int count) {
+    return '$count صفحة';
+  }
+
+  @override
+  String noteWithPrefix(String note) {
+    return 'ملاحظة: $note';
+  }
+
+  @override
+  String transferDateWithAuthor(String date, String author) {
+    return 'بتاريخ $date • بواسطة $author';
+  }
+
+  @override
+  String transferDateOnly(String date) {
+    return 'بتاريخ $date';
+  }
+
+  @override
+  String get unspecifiedClass => 'غير محدد';
+
+  @override
+  String get noPreviousActivity => 'لا يوجد نشاط سابق';
+
+  @override
+  String assignedClassesList(String classes) {
+    return 'الحلقات: $classes';
+  }
+
+  @override
+  String attendanceRegularityRate(String rate) {
+    return '$rate% انتظام';
+  }
+
+  @override
+  String get recitationsRecordedSubtitle => 'تسميعات مسجلة';
+
+  @override
+  String bulkMoveConfirmation(int count) {
+    return 'سيتم نقل $count طالباً إلى الحلقة المحددة أدناه:';
+  }
+
+  @override
+  String classNameWithLevel(String name, int level) {
+    return '$name (المستوى $level)';
+  }
+
+  @override
+  String chartWeekHeader(int week, String range) {
+    return 'الأسبوع $week: $range';
+  }
+
+  @override
+  String chartPointStats(int recitations, int mistakes, int hesitations) {
+    return 'تسميعات: $recitations • أخطاء: $mistakes • تردد: $hesitations';
+  }
+
+  @override
+  String get holidayIndependenceTitle => 'عيد الاستقلال والشباب';
+
+  @override
+  String get holidayRevolutionTitle => 'ذكرى اندلاع الثورة التحريرية';
+
+  @override
+  String get holidayLaborTitle => 'عيد العمال';
+
+  @override
+  String get holidayNewYearTitle => 'رأس السنة الميلادية';
+
+  @override
+  String get holidayYennayerTitle => 'رأس السنة الأمازيغية (يناير)';
+
+  @override
+  String get attendanceLetterPresent => 'ح';
+
+  @override
+  String get attendanceLetterAbsent => 'غ';
+
+  @override
+  String get attendanceLetterLate => 'م';
+
+  @override
+  String get attendanceLetterExcused => 'ع';
+
+  @override
+  String get usernameReadOnlyHelper =>
+      'اسم المستخدم هو معرّف تسجيل الدخول ولا يمكن تعديله';
+
+  @override
+  String get quranDataLoadError => 'تعذر تحميل بيانات المصحف الشريف';
+
+  @override
+  String get recitationNotesHint =>
+      'ملاحظات حول جودة الحفظ أو أحكام التجويد...';
+
+  @override
+  String studentsPerformanceDetails(int count) {
+    return 'تفاصيل أداء الطلبة ($count طالب)';
+  }
+
+  @override
+  String get attendanceMatrixFetchFailed => 'فشل جلب جدول الحضور';
+
+  @override
+  String get holidayNameRequired => 'يرجى إدخال اسم العطلة';
+
+  @override
+  String get completeHizbBadge => 'كامل';
+
+  @override
+  String get archivedBadge => 'مؤرشفة';
+
+  @override
+  String auditLogEntrySubtitle(String table, String action, String actor) {
+    return '$table · $action بواسطة $actor';
+  }
+
+  @override
+  String get missingNamePlaceholder => '— (اسم مفقود) —';
+
+  @override
+  String get statusValid => 'صالح';
+
+  @override
+  String get statusError => 'خطأ';
+
+  @override
+  String get urlLaunchError => 'تعذر فتح الرابط المطلوب';
+
+  @override
+  String get schoolReportShareSubject => 'تقرير مدرسة إتقان القرآنية';
+
+  @override
+  String get studentLabel => 'الطالب';
+
+  @override
+  String get degreeShortUnit => 'د';
+
+  @override
+  String get absentWhatsAppSheetTitle => 'إشعار أولياء أمور الغائبين';
+
+  @override
+  String absentWhatsAppSheetSubtitle(int count) {
+    return 'تم تسجيل $count غائب. يمكنك مراسلة كل ولي أمر عبر واتساب:';
+  }
+
+  @override
+  String get sendWhatsAppNotice => 'إرسال واتساب';
+
+  @override
+  String get whatsappOpenedLabel => 'تم الفتح';
+
+  @override
+  String get noGuardianPhone => 'رقم الولي غير مسجل أو غير صالح';
+
+  @override
+  String get whatsappLaunchFailed => 'تعذر فتح تطبيق واتساب على هذا الجهاز';
+
+  @override
+  String get notifyGuardianWhatsAppTooltip => 'إشعار الولي عبر واتساب';
 }

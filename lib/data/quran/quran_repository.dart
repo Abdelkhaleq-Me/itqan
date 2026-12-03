@@ -89,46 +89,46 @@ class QuranRepository {
       _ayahBySurahAndAyah.putIfAbsent(a.surahNo, () => {})[a.ayahNo] = a;
 
       // Track thumn ranges
-      if (!_thumnRanges.containsKey(a.thumn)) {
+      final thumnRange = _thumnRanges[a.thumn];
+      if (thumnRange == null) {
         _thumnRanges[a.thumn] = (a.ayahId, a.ayahId);
       } else {
-        final current = _thumnRanges[a.thumn]!;
         _thumnRanges[a.thumn] = (
-          math.min(current.$1, a.ayahId),
-          math.max(current.$2, a.ayahId),
+          math.min(thumnRange.$1, a.ayahId),
+          math.max(thumnRange.$2, a.ayahId),
         );
       }
 
       // Track rub ranges
-      if (!_rubRanges.containsKey(a.rub)) {
+      final rubRange = _rubRanges[a.rub];
+      if (rubRange == null) {
         _rubRanges[a.rub] = (a.ayahId, a.ayahId);
       } else {
-        final current = _rubRanges[a.rub]!;
         _rubRanges[a.rub] = (
-          math.min(current.$1, a.ayahId),
-          math.max(current.$2, a.ayahId),
+          math.min(rubRange.$1, a.ayahId),
+          math.max(rubRange.$2, a.ayahId),
         );
       }
 
       // Track hizb ranges
-      if (!_hizbRanges.containsKey(a.hizb)) {
+      final hizbRange = _hizbRanges[a.hizb];
+      if (hizbRange == null) {
         _hizbRanges[a.hizb] = (a.ayahId, a.ayahId);
       } else {
-        final current = _hizbRanges[a.hizb]!;
         _hizbRanges[a.hizb] = (
-          math.min(current.$1, a.ayahId),
-          math.max(current.$2, a.ayahId),
+          math.min(hizbRange.$1, a.ayahId),
+          math.max(hizbRange.$2, a.ayahId),
         );
       }
 
       // Track page ranges
-      if (!_pageRanges.containsKey(a.page)) {
+      final pageRange = _pageRanges[a.page];
+      if (pageRange == null) {
         _pageRanges[a.page] = (a.ayahId, a.ayahId);
       } else {
-        final current = _pageRanges[a.page]!;
         _pageRanges[a.page] = (
-          math.min(current.$1, a.ayahId),
-          math.max(current.$2, a.ayahId),
+          math.min(pageRange.$1, a.ayahId),
+          math.max(pageRange.$2, a.ayahId),
         );
       }
     }

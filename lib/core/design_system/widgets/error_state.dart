@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:itqan/core/design_system/tokens.dart';
 import 'package:itqan/core/design_system/widgets/app_button.dart';
+import 'package:itqan/l10n/app_localizations.dart';
 
 /// Error display widget with warm Arabic feedback and prominent retry action.
 class ErrorState extends StatelessWidget {
   final String message;
   final String? title;
   final VoidCallback? onRetry;
+  final String? retryLabel;
   final IconData icon;
   final bool isCompact;
   final bool isRetrying;
@@ -16,6 +18,7 @@ class ErrorState extends StatelessWidget {
     required this.message,
     this.title,
     this.onRetry,
+    this.retryLabel,
     this.icon = Icons.error_outline_rounded,
     this.isCompact = false,
     this.isRetrying = false,
@@ -73,7 +76,10 @@ class ErrorState extends StatelessWidget {
                 AppButton.tonal(
                   isFullWidth: false,
                   icon: const Icon(Icons.refresh_rounded, size: 18),
-                  label: 'إعادة المحاولة',
+                  label:
+                      retryLabel ??
+                      AppLocalizations.of(context)?.retry ??
+                      'إعادة المحاولة',
                   isLoading: isRetrying,
                   onPressed: onRetry,
                 ),

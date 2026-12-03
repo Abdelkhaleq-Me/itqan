@@ -230,6 +230,18 @@ class _FakeSettingsRepository implements SettingsRepository {
   Future<List<HolidayModel>> fetchHolidays({int? year}) async => [];
 
   @override
+  Future<void> addHoliday(DateTime date, String label) async {}
+
+  @override
+  Future<void> saveHoliday(HolidayModel holiday) async {}
+
+  @override
+  Future<void> deleteHoliday(DateTime date) async {}
+
+  @override
+  Future<void> deleteHolidayModel(HolidayModel holiday) async {}
+
+  @override
   Future<List<GradeScaleModel>> fetchGradeScale() async => [];
 
   @override

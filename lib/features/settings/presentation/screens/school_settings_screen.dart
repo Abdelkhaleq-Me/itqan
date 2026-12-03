@@ -31,14 +31,14 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
   bool _isInitialized = false;
   bool _isSaving = false;
 
-  final List<({int id, String name})> _allDays = const [
-    (id: 0, name: 'الأحد'),
-    (id: 1, name: 'الإثنين'),
-    (id: 2, name: 'الثلاثاء'),
-    (id: 3, name: 'الأربعاء'),
-    (id: 4, name: 'الخميس'),
-    (id: 5, name: 'الجمعة'),
-    (id: 6, name: 'السبت'),
+  List<({int id, String name})> _getAllDays(AppLocalizations l10n) => [
+    (id: 0, name: l10n.daySunday),
+    (id: 1, name: l10n.dayMonday),
+    (id: 2, name: l10n.dayTuesday),
+    (id: 3, name: l10n.dayWednesday),
+    (id: 4, name: l10n.dayThursday),
+    (id: 5, name: l10n.dayFriday),
+    (id: 6, name: l10n.daySaturday),
   ];
 
   @override
@@ -68,16 +68,13 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
 
   Future<void> _handleSave() async {
     if (!_formKey.currentState!.validate()) return;
+    final l10n = AppLocalizations.of(context)!;
     if (_schoolDays.isEmpty) {
-      AppSnackBar.showTopError(
-        context,
-        message: 'يجب اختيار يوم واحد على الأقل للدوام الأسبوعي',
-      );
+      AppSnackBar.showTopError(context, message: l10n.schoolDaysRequiredError);
       return;
     }
 
     setState(() => _isSaving = true);
-    final l10n = AppLocalizations.of(context)!;
 
     final updated = SchoolSettingsModel(
       schoolName: _nameController.text.trim(),
@@ -150,7 +147,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 // Section 1: School Identity
                 _buildSectionHeader(
                   context: context,
-                  title: 'الهوية الأساسية',
+                  title: l10n.schoolIdentitySectionTitle,
                   icon: Icons.school_rounded,
                 ),
                 const SizedBox(height: 12),
@@ -166,7 +163,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                   ),
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
-                      return 'يرجى إدخال اسم المدرسة';
+                      return l10n.schoolNameRequired;
                     }
                     return null;
                   },
@@ -183,7 +180,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 10,
-                  children: _allDays.map((d) {
+                  children: _getAllDays(l10n).map((d) {
                     final isSelected = _schoolDays.contains(d.id);
                     return SizedBox(
                       height: 48,
@@ -247,13 +244,13 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: 6,
-                      child: Text('السبت (الافتراضي)'),
+                      child: Text(l10n.saturdayDefault),
                     ),
-                    DropdownMenuItem(value: 0, child: Text('الأحد')),
-                    DropdownMenuItem(value: 1, child: Text('الإثنين')),
+                    DropdownMenuItem(value: 0, child: Text(l10n.daySunday)),
+                    DropdownMenuItem(value: 1, child: Text(l10n.dayMonday)),
                   ],
                   onChanged: (val) {
                     if (val != null) setState(() => _weekStart = val);
@@ -264,7 +261,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 // Section 3: Rules & Limits
                 _buildSectionHeader(
                   context: context,
-                  title: 'قواعد التعديل والتنبيهات',
+                  title: l10n.rulesAndAlertsSectionTitle,
                   icon: Icons.tune_rounded,
                 ),
                 const SizedBox(height: 12),
@@ -272,7 +269,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 _buildStepperCard(
                   context: context,
                   title: l10n.editWindowDaysLabel,
-                  subtitle: 'يُسمح للمعلم بتعديل وحذف سجلاته خلال هذه المدة فقط، بعدها يصبح التعديل للمدير حصراً.',
+                  subtitle: l10n.editWindowDaysSubtitle,
                   value: _editWindowDays,
                   min: 1,
                   max: 14,
@@ -283,7 +280,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 _buildStepperCard(
                   context: context,
                   title: l10n.absenceAlertStreakLabel,
-                  subtitle: 'يظهر تنبيه في لوحة المدير عند غياب الطالب لعدد متتابع من الأيام.',
+                  subtitle: l10n.absenceAlertStreakSubtitle,
                   value: _absenceAlertStreak,
                   min: 1,
                   max: 30,
@@ -294,7 +291,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                 _buildStepperCard(
                   context: context,
                   title: l10n.noRecitationAlertDaysLabel,
-                  subtitle: 'يظهر تنبيه في لوحة المدير عند مرور هذا العدد من الأيام دون تسميع جديد.',
+                  subtitle: l10n.noRecitationAlertDaysSubtitle,
                   value: _noRecitationAlertDays,
                   min: 1,
                   max: 60,
@@ -320,7 +317,7 @@ class _SchoolSettingsScreenState extends ConsumerState<SchoolSettingsScreen> {
                       ),
                     ),
                     subtitle: Text(
-                      'عند التفعيل، تُحسب جلسة «بعذر» ضمن نسب الغياب بدلاً من استثنائها',
+                      l10n.excusedCountsAsAbsentSubtitle,
                       style: TextStyle(
                         fontSize: 12,
                         color: colorScheme.onSurfaceVariant,

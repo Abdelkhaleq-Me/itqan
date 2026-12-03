@@ -56,7 +56,7 @@ class MemorizationMapGrid extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'تعذر تحميل بيانات المصحف الشريف',
+              l10n.quranDataLoadError,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ),
@@ -215,7 +215,7 @@ class MemorizationMapGrid extends ConsumerWidget {
                       const SizedBox(height: 2),
                       Text(
                         isComplete
-                            ? 'كامل'
+                            ? l10n.completeHizbBadge
                             : (isPartial ? '$thumnsCount/8' : '—'),
                         style: TextStyle(
                           fontSize: 10,

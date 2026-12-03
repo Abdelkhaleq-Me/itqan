@@ -11,7 +11,9 @@ abstract class SettingsRepository {
   Future<void> updateSchoolSettings(SchoolSettingsModel settings);
   Future<List<HolidayModel>> fetchHolidays();
   Future<void> addHoliday(DateTime date, String label);
+  Future<void> saveHoliday(HolidayModel holiday);
   Future<void> deleteHoliday(DateTime date);
+  Future<void> deleteHolidayModel(HolidayModel holiday);
   Future<List<GradeScaleModel>> fetchGradeScale();
   Future<void> updateGradeScale(GradeScaleModel model);
   Future<List<AuditLogModel>> fetchAuditLogs({
@@ -67,7 +69,7 @@ class SupabaseSettingsRepository implements SettingsRepository {
       final res = await _client
           .from('holidays')
           .select()
-          .order('holiday_date', ascending: false);
+          .order('start_date', ascending: false);
 
       final list = res as List<dynamic>;
       return list
@@ -79,30 +81,47 @@ class SupabaseSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<void> addHoliday(DateTime date, String label) async {
+  Future<void> saveHoliday(HolidayModel holiday) async {
     try {
-      final y = date.year.toString().padLeft(4, '0');
-      final m = date.month.toString().padLeft(2, '0');
-      final d = date.day.toString().padLeft(2, '0');
-      await _client.from('holidays').insert({
-        'holiday_date': '$y-$m-$d',
-        'label': label,
-      });
+      final data = holiday.toMap();
+      if (holiday.id.isNotEmpty) {
+        await _client.from('holidays').upsert(data);
+      } else {
+        await _client.from('holidays').insert(data);
+      }
     } catch (e) {
-      throw Exception('فشل إضافة العطلة: $e');
+      throw Exception('فشل حفظ العطلة: $e');
+    }
+  }
+
+  @override
+  Future<void> addHoliday(DateTime date, String label) async {
+    return saveHoliday(
+      HolidayModel(label: label, startDate: date, endDate: date),
+    );
+  }
+
+  @override
+  Future<void> deleteHolidayModel(HolidayModel holiday) async {
+    try {
+      if (holiday.id.isNotEmpty) {
+        await _client.from('holidays').delete().eq('id', holiday.id);
+      } else {
+        final y = holiday.startDate.year.toString().padLeft(4, '0');
+        final m = holiday.startDate.month.toString().padLeft(2, '0');
+        final d = holiday.startDate.day.toString().padLeft(2, '0');
+        await _client.from('holidays').delete().eq('start_date', '$y-$m-$d');
+      }
+    } catch (e) {
+      throw Exception('فشل حذف العطلة: $e');
     }
   }
 
   @override
   Future<void> deleteHoliday(DateTime date) async {
-    try {
-      final y = date.year.toString().padLeft(4, '0');
-      final m = date.month.toString().padLeft(2, '0');
-      final d = date.day.toString().padLeft(2, '0');
-      await _client.from('holidays').delete().eq('holiday_date', '$y-$m-$d');
-    } catch (e) {
-      throw Exception('فشل حذف العطلة: $e');
-    }
+    return deleteHolidayModel(
+      HolidayModel(label: '', startDate: date, endDate: date),
+    );
   }
 
   @override

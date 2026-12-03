@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:itqan/core/design_system/app_theme.dart';
 import 'package:itqan/features/app_update/domain/models/app_release_model.dart';
 import 'package:itqan/features/app_update/presentation/providers/app_update_provider.dart';
@@ -225,5 +226,121 @@ void main() {
       expect(find.byType(AppUpdateDialog), findsOneWidget);
       expect(find.text('تحديث جديد متوفر'), findsOneWidget);
     });
+
+    testWidgets(
+      'renders AppUpdateDialog without Navigator exception when mounted in MaterialApp.router builder',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1200));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+
+        final release = AppReleaseModel(
+          id: 6,
+          versionName: '1.5.0',
+          buildNumber: 25,
+          minSupportedBuild: 10,
+          apkUrl: 'https://example.com/app.apk',
+          createdAt: DateTime.now(),
+        );
+
+        final info = AppUpdateInfo(
+          requirement: UpdateRequirement.optional,
+          release: release,
+          currentBuild: 10,
+          currentVersion: '1.0.0',
+        );
+
+        final testNavKey = GlobalKey<NavigatorState>();
+        final testRouter = GoRouter(
+          navigatorKey: testNavKey,
+          initialLocation: '/',
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) =>
+                  const Scaffold(body: Center(child: Text('المحتوى الأساسي'))),
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appUpdateCheckerProvider.overrideWith(
+                (ref) => Future.value(info),
+              ),
+            ],
+            child: MaterialApp.router(
+              theme: AppTheme.lightTheme,
+              locale: const Locale('ar'),
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              supportedLocales: const [Locale('ar')],
+              routerConfig: testRouter,
+              builder: (context, child) {
+                return AppUpdateCheckerGate(
+                  navigatorKey: testNavKey,
+                  child: child!,
+                );
+              },
+            ),
+          ),
+        );
+
+        await tester.pumpAndSettle();
+
+        expect(find.text('المحتوى الأساسي'), findsOneWidget);
+        expect(find.byType(AppUpdateDialog), findsOneWidget);
+        expect(find.text('تحديث جديد متوفر'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'does not throw Navigator exception when navigatorKey currentContext is null',
+      (tester) async {
+        final release = AppReleaseModel(
+          id: 7,
+          versionName: '1.6.0',
+          buildNumber: 30,
+          minSupportedBuild: 10,
+          apkUrl: 'https://example.com/app.apk',
+          createdAt: DateTime.now(),
+        );
+
+        final info = AppUpdateInfo(
+          requirement: UpdateRequirement.optional,
+          release: release,
+          currentBuild: 10,
+          currentVersion: '1.0.0',
+        );
+
+        // An unattached GlobalKey whose currentContext is null
+        final unattachedKey = GlobalKey<NavigatorState>();
+
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              appUpdateCheckerProvider.overrideWith(
+                (ref) => Future.value(info),
+              ),
+            ],
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: AppUpdateCheckerGate(
+                navigatorKey: unattachedKey,
+                child: const Text('محتوى بدون نافيجيتور'),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text('محتوى بدون نافيجيتور'), findsOneWidget);
+      },
+    );
   });
 }

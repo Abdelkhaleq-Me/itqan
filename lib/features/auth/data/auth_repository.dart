@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:itqan/core/constants/app_constants.dart';
 import 'package:itqan/core/errors/network_exceptions.dart';
 import 'package:itqan/core/supabase/supabase_client.dart';
+import 'package:itqan/features/auth/domain/models/auth_state.dart'
+    show AuthSessionEvent;
 import 'package:itqan/features/auth/domain/models/user_profile.dart';
 import 'package:itqan/features/auth/domain/models/user_role.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,8 +43,8 @@ abstract class AuthRepository {
   /// Retrieves the current authenticated user's profile, if a session exists.
   Future<UserProfile?> getCurrentUserProfile();
 
-  /// Stream of Supabase auth state change events.
-  Stream<AuthState> get onAuthStateChange;
+  /// Stream of domain auth session change events.
+  Stream<AuthSessionEvent> get onAuthStateChange;
 }
 
 class AuthRepositoryImpl implements AuthRepository {
@@ -50,7 +53,21 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._client);
 
   @override
-  Stream<AuthState> get onAuthStateChange => _client.auth.onAuthStateChange;
+  Stream<AuthSessionEvent> get onAuthStateChange =>
+      _client.auth.onAuthStateChange.map((data) {
+        switch (data.event) {
+          case AuthChangeEvent.signedIn:
+            return AuthSessionEvent.signedIn;
+          case AuthChangeEvent.signedOut:
+            return AuthSessionEvent.signedOut;
+          case AuthChangeEvent.tokenRefreshed:
+            return AuthSessionEvent.tokenRefreshed;
+          case AuthChangeEvent.userUpdated:
+            return AuthSessionEvent.userUpdated;
+          default:
+            return AuthSessionEvent.other;
+        }
+      });
 
   @override
   Future<UserProfile> signIn({
@@ -165,8 +182,11 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       await _clearCachedProfileLocally();
       await _client.auth.signOut();
-    } catch (_) {
-      // Silent catch on sign out error
+    } catch (e, st) {
+      assert(() {
+        debugPrint('AuthRepository.signOut error: $e\n$st');
+        return true;
+      }());
     }
   }
 
@@ -185,18 +205,28 @@ class AuthRepositoryImpl implements AuthRepository {
         await _cacheProfileLocally(profile);
       }
       return profile;
-    } on PostgrestException catch (_) {
+    } on PostgrestException catch (e) {
+      final isAuthErr =
+          (e.code?.startsWith('PGRST30') == true) || e.code == '401';
+      if (isAuthErr) return null;
+      final cached = await _getCachedProfileLocally();
+      if (cached != null && cached.id == user.id && cached.isActive) {
+        return cached;
+      }
       return null;
     } catch (_) {
       // Offline fallback 1: Cached local profile
       final cached = await _getCachedProfileLocally();
-      if (cached != null) return cached;
+      if (cached != null && cached.id == user.id && cached.isActive) {
+        return cached;
+      }
 
       // Offline fallback 2: Server-controlled appMetadata
       final appMeta = user.appMetadata;
       final userMeta = user.userMetadata;
       final serverRole = appMeta['role'] as String?;
-      if (serverRole != null) {
+      final serverIsActive = (appMeta['is_active'] as bool?) ?? true;
+      if (serverRole != null && serverIsActive) {
         return UserProfile(
           id: user.id,
           username:
@@ -225,8 +255,11 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_cachedProfileKey, jsonEncode(profile.toJson()));
-    } catch (_) {
-      // Silent catch for tests or platform errors
+    } catch (e, st) {
+      assert(() {
+        debugPrint('AuthRepository._cacheProfileLocally error: $e\n$st');
+        return true;
+      }());
     }
   }
 
@@ -237,8 +270,11 @@ class AuthRepositoryImpl implements AuthRepository {
       if (raw != null) {
         return UserProfile.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       }
-    } catch (_) {
-      // Silent catch for tests or platform errors
+    } catch (e, st) {
+      assert(() {
+        debugPrint('AuthRepository._getCachedProfileLocally error: $e\n$st');
+        return true;
+      }());
     }
     return null;
   }
@@ -247,8 +283,11 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_cachedProfileKey);
-    } catch (_) {
-      // Silent catch for tests or platform errors
+    } catch (e, st) {
+      assert(() {
+        debugPrint('AuthRepository._clearCachedProfileLocally error: $e\n$st');
+        return true;
+      }());
     }
   }
 

@@ -139,7 +139,8 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                                             ),
                                           ),
                                           child: Text(
-                                            s.className ?? 'غير معين في حلقة',
+                                            s.className ??
+                                                l10n.notAssignedToClass,
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
@@ -347,7 +348,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      '${l10n.pagesTouched}: ${p?.pagesTouched ?? 0} صفحة',
+                      '${l10n.pagesTouched}: ${l10n.pagesCountLabel(p?.pagesTouched ?? 0)}',
                       style: TextStyle(
                         fontSize: 13,
                         color: colorScheme.onSurfaceVariant,
@@ -462,7 +463,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
           ),
           const SizedBox(height: 8),
           Text(
-            'تتبع أسبوعي لمعدل الحفظ والتقييم مع الأخطاء والترددات',
+            l10n.chartWeeksSubtitle,
             style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
           const SizedBox(height: 16),
@@ -573,7 +574,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                   ),
                   const SizedBox(width: 12),
                   Text(
-                    'أخطاء: ${r.mistakes} • تردد: ${r.hesitations}',
+                    l10n.mistakesAndHesitationsParam(r.mistakes, r.hesitations),
                     style: TextStyle(
                       fontSize: 12,
                       color: colorScheme.onSurfaceVariant,
@@ -584,7 +585,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
               if (r.note != null && r.note!.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Text(
-                  'ملاحظة: ${r.note}',
+                  l10n.noteWithPrefix(r.note!),
                   style: TextStyle(
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
@@ -676,9 +677,12 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'ملاحظات المعلمين والإدارة',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                l10n.notesSectionTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               FilledButton.icon(
                 icon: const Icon(Icons.add_comment_rounded, size: 16),
@@ -694,7 +698,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
               padding: const EdgeInsets.all(16),
               alignment: Alignment.center,
               child: Text(
-                'لا توجد ملاحظات مدونة',
+                l10n.noNotesYet,
                 style: TextStyle(color: Colors.grey.shade600),
               ),
             )
@@ -714,7 +718,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            n.authorName ?? 'معلم',
+                            n.authorName ?? l10n.defaultTeacherAuthor,
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
@@ -753,7 +757,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
               padding: const EdgeInsets.all(16),
               alignment: Alignment.center,
               child: Text(
-                'لم ينتقل الطالب بين الحلقات بعد',
+                l10n.studentNoClassTransferHistory,
                 style: TextStyle(color: Colors.grey.shade600),
               ),
             )
@@ -772,8 +776,8 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                   ),
                   title: Text(
                     l10n.promotedFromTo(
-                      h.fromClassName ?? 'غير محدد',
-                      h.toClassName ?? 'غير محدد',
+                      h.fromClassName ?? l10n.unspecifiedClass,
+                      h.toClassName ?? l10n.unspecifiedClass,
                     ),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
@@ -781,7 +785,14 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                     ),
                   ),
                   subtitle: Text(
-                    'بتاريخ ${DatePeriodHelper.formatArabic(h.movedAt)} ${h.movedByName != null ? '• بواسطة ${h.movedByName}' : ''}',
+                    h.movedByName != null
+                        ? l10n.transferDateWithAuthor(
+                            DatePeriodHelper.formatArabic(h.movedAt),
+                            h.movedByName!,
+                          )
+                        : l10n.transferDateOnly(
+                            DatePeriodHelper.formatArabic(h.movedAt),
+                          ),
                     style: TextStyle(
                       fontSize: 11,
                       color: colorScheme.onSurfaceVariant,

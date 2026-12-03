@@ -107,7 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          tooltip: 'العودة',
+          tooltip: l10n.backTooltip,
           onPressed: () {
             if (context.canPop()) {
               context.pop();
