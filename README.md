@@ -1,17 +1,195 @@
-# itqan
+<div align="center" dir="rtl">
 
-A new Flutter project.
+<img src="assets/images/app_logo.png" alt="شعار تطبيق إتقان" width="110" />
 
-## Getting Started
+# إِتْقَان (Itqan) — نظام متابعة الحفظ والحضور للمدرسة القرآنية
 
-This project is a starting point for a Flutter application.
+**تطبيق عربي متكامل لإدارة ومتابعة حلقات تحفيظ القرآن الكريم برواية ورش عن نافع — مدرسة الشيخ الحاج عبد الحي داحيا رحمه الله**
 
-A few resources to get you started if this is your first Flutter project:
+<p>
+  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter" />
+  <img src="https://img.shields.io/badge/Dart-%5E3.13.7-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS%20%2B%20Edge%20Functions-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Version-1.0.0%2B42-1B5E20?style=for-the-badge" alt="Version" />
+  <img src="https://img.shields.io/badge/Platforms-Android%20%7C%20Windows-455A64?style=for-the-badge" alt="Platforms" />
+</p>
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+[نظرة عامة](#نظرة-عامة) • [المميزات](#المميزات-الرئيسية) • [لقطات الشاشة](#لقطات-من-التطبيق) • [البنية المعمارية](#البنية-والمعمارية) • [التشغيل والبناء](#دليل-التشغيل-والبناء) • [الاختبارات](#الاختبارات-والتحقق)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+</div>
+
+---
+
+<div dir="rtl">
+
+## نظرة عامة
+
+**«إِتْقَان»** (`dz.school.itqan`) هو نظام ميداني سريع وموثوق صُمم خصيصاً للمعلمين ومدير المدرسة القرآنية، يهدف إلى تسهيل تسجيل الحضور اليومي وتقييم التسميع في الحلقات، مع توفير لوحة متابعة شاملة وتقارير تفصيلية قابلة للتصدير.
+
+### المعالم القرآنية المعتمدة
+* **الرواية المعتمدة:** ورش عن نافع من طريق الأزرق (العد المدني الأخير).
+* **التقسيم الدقيق للمصحف:** `6214` آية · `480` ثمناً · `240` ربعاً · `60` حزباً · `604` صفحات.
+* **القياس والحساب:** يُسجّل التسميع بدقة الآية ويُعرض ويُحسب بالثمن والحزب والربع والصفحة وفق سلم التقييم المدرسي (`ممتاز 95`، `جيد جداً 85`، `جيد 75`، `مقبول 60`، `ضعيف 40`).
+* **اللغة والهوية:** واجهة عربية كاملة (`RTL`) بخطي **Tajawal** و**الخط المغربي المبسوط (`BouazziMaghribi`)** مع دعم الوضعين الفاتح والداكن.
+
+---
+
+## المميزات الرئيسية
+
+### أولاً: صلاحيات المعلم
+* **واجهة «اليوم»:** عرض سريع للحلقات المسندة (حتى حلقتين)، ملخص الحضور والتسميع اليومي، واختصارات فورية.
+* **تسجيل الحضور بنقرة واحدة:** تبديل فوري للحالة (`حاضر ← غائب ← متأخر ← بعذر`)، زر «الكل حاضر»، ومناطق لمس مريحة (`>= 48dp`) مناسبة للاستخدام الميداني.
+* **إشعار أولياء الأمور عبر واتساب:** عند تسجيل طالب كغائب وحفظ الحضور، تظهر نافذة للغائبين لفتح محادثة واتساب (`wa.me`) برسالة عربية مصاغة تلقائياً باسم الطالب والحلقة والتاريخ، مع زر إرسال مباشر داخل بطاقة الطالب الغائب.
+* **التسميع السريع:** تسجيل الحفظ الجديد والمراجعة القريبة والبعيدة مع اقتراح نطاق البداية من آخر موضع حفظ، ورصد الأخطاء والترددات والتقييم.
+* **تسجيل طلبة جدد:** إمكانية إضافة طالب جديد من المعلم بحالة `pending_approval` ليصل إشعار فوري للمدير لاعتماده.
+* **إدارة الملف الشخصي:** تحديث الاسم، رقم الهاتف والواتساب، النبذة، الصورة الشخصية، وتغيير كلمة المرور عبر `complete_password_change()`.
+
+### ثانياً: صلاحيات المدير (الشيخ)
+* **لوحة المتابعة الشاملة:** مؤشرات الأداء اليومية والأسبوعية، حالة الحلقات، والتنبيهات الذكية (طلبات تسجيل الطلبة، الغياب المتتابع، الانقطاع عن التسميع، اقتراحات الترقية).
+* **إدارة المعلمين والحلقات:** إنشاء حسابات المعلمين (باسم مستخدم دون الحاجة لبريد حقيقي)، تفعيل/تعطيل الحسابات، إعادة تعيين كلمات السر، وإسناد الحلقات عبر Edge Functions آمنة.
+* **إدارة الطلبة:** بحث وتصفية متقدمة، قبول/رفض الطلبة المعلقين، الاستيراد الدفعي من ملفات `Excel` و`CSV`، نقل الطلبة مع حفظ سجل التنقلات، وخريطة الحفظ التفاعلية.
+* **التقارير والتصدير:** تقارير يومية وأسبوعية وشهرية ومقارنة الحلقات ونشاط المعلمين ومصفوفة الحضور لجميع الطلبة، مع تصدير احترافي إلى **PDF** و**Excel** ومشاركتها.
+* **الإعدادات وسجل التدقيق:** ضبط أيام الدوام، العطل المتكررة ومتعددة الأيام، نافذة التعديل للمعلمين، سلم التقييم، ومراجعة سجل العمليات (`audit_log`).
+
+### ثالثاً: الأمان والاستمرارية
+* **أمن قاعدة البيانات (RLS):** فرض كافة قواعد الصلاحيات والبيانات على مستوى PostgreSQL عبر `26` ملف هجرة (`supabase/migrations/`) دون الاعتماد على الواجهة فقط.
+* **منع الحذف النهائي:** اعتماد الأرشفة والتعطيل للحفاظ على التاريخ التربوي الكامل للطلبة والمعلمين والحلقات.
+* **تنشيط ونسخ احتياطي مجدول:** سير عمل GitHub Actions في [supabase-keepalive.yml](.github/workflows/supabase-keepalive.yml) لتفادي خمول Supabase وأخذ نسخ احتياطية مشفرة بتقنية AES-256 (راجع [دليل التنشيط والنسخ الاحتياطي](docs/KEEP_ALIVE.md)).
+* **التحقق من التحديثات:** دعم نشر التحديثات المباشرة عبر جدول `app_releases`.
+
+---
+
+## لقطات من التطبيق
+
+<div align="center">
+
+| الشاشة الترحيبية (الوضع الفاتح) | شاشة تسجيل الدخول (الوضع الداكن) |
+| :---: | :---: |
+| <img src="docs/screenshots/welcome_light.png" alt="الشاشة الترحيبية - الوضع الفاتح" width="260" /> | <img src="docs/screenshots/login_admin_dark.png" alt="شاشة تسجيل الدخول - الوضع الداكن" width="260" /> |
+
+</div>
+
+---
+
+## البنية والمعمارية
+
+يتبع المشروع بنية الطبقات الصارمة بحيث لا تتواصل الواجهة مباشرة مع Supabase:
+
+```text
+Widget  ──▶  Riverpod Provider (Notifier / AsyncNotifier)  ──▶  Repository  ──▶  Supabase Client
+```
+
+### التقنيات والحزم الأساسية
+| المكوّن | التقنية / الحزمة | الغرض |
+| --- | --- | --- |
+| الواجهة والمنطق | `Flutter` / `Dart ^3.13.7` | تطبيق أندرويد وسطح المكتب (Windows) بقاعدة كود موحدة |
+| إدارة الحالة | `flutter_riverpod ^2.6.1` | إدارة الحالة وحقن التبعيات |
+| التوجيه | `go_router ^14.8.1` | التوجيه وحراسة المسارات حسب الدور (`admin` / `teacher`) |
+| الخادم والبيانات | `supabase_flutter ^2.8.4` | المصادقة، PostgreSQL، RLS، Storage، وEdge Functions |
+| التقارير والملفات | `pdf`, `printing`, `excel`, `csv` | إنشاء وتصدير تقارير PDF وExcel واستيراد البيانات |
+| الروابط والمشاركة | `url_launcher`, `share_plus` | فتح روابط واتساب (`wa.me`) ومشاركة التقارير |
+
+### هيكل المجلدات الرئيسي
+```text
+itqan/
+├── lib/
+│   ├── app/                  # إعدادات التطبيق والموجّه (go_router)
+│   ├── core/                 # نظام التصميم، الأدوات النقية، التصدير، والبيئة
+│   ├── data/                 # مستودع بيانات المصحف المرجعية (ورش)
+│   ├── features/             # وحدات الميزات:
+│   │   ├── app_update/       #   فحص تحديثات التطبيق
+│   │   ├── attendance/       #   الحضور السريع وإشعار الغياب عبر واتساب
+│   │   ├── auth/             #   المصادقة وتسجيل الدخول وتغيير كلمة المرور
+│   │   ├── classes/          #   إدارة الحلقات وإسناد المعلمين
+│   │   ├── dashboard/        #   لوحة المدير وواجهة اليوم للمعلم
+│   │   ├── profile/          #   الملف الشخصي والصور
+│   │   ├── recitation/       #   التسميع والتقييم بالآية والثمن
+│   │   ├── reports/          #   التقارير والإحصائيات ومصفوفة الحضور
+│   │   ├── settings/         #   إعدادات المدرسة، العطل، سلم التقييم، سجل التدقيق
+│   │   ├── students/         #   إدارة الطلبة، الاعتماد، الاستيراد، وخريطة الحفظ
+│   │   └── teachers/         #   إدارة حسابات المعلمين
+│   └── l10n/                 # ملفات التعريب العربية (app_ar.arb)
+├── supabase/
+│   ├── migrations/           # 26 ملف هجرة SQL مع سياسات RLS والدوال
+│   ├── functions/            # Edge Functions: admin-create-user, admin-reset-password, admin-set-active
+│   ├── seed/                 # بيانات مصحف ورش المرجعية والبيانات الأولية
+│   └── tests/                # اختبارات SQL لسياسات RLS والدوال
+├── windows/
+│   └── installer.iss         # نص Inno Setup لإنشاء مثبت الويندوز (ItqanSetup.exe)
+├── test/                     # 63 ملف اختبار آلي (Unit & Widget Tests)
+└── docs/                     # المواصفات، القرارات، نظام التصميم، وسجل التغييرات
+```
+
+---
+
+## دليل التشغيل والبناء
+
+### 1. المتطلبات المسبقة
+* **Flutter SDK** و**Dart SDK** (`^3.13.7`)
+* حساب ومشروع **Supabase** مهيأ بالهجرات الموجودة في `supabase/migrations/` والدوال في `supabase/functions/`
+* لتجميع مثبت الويندوز: **Inno Setup** (`windows/installer.iss`)
+
+### 2. إعداد ملف البيئة (`env.json`)
+انسخ ملف المثال [env.example.json](env.example.json) إلى `env.json` في جذر المشروع واملأ بيانات مشروعك في Supabase (هذا الملف مستثنى من Git):
+```json
+{
+  "SUPABASE_URL": "https://your-project-ref.supabase.co",
+  "SUPABASE_ANON_KEY": "your-supabase-publishable-anon-key"
+}
+```
+
+### 3. تثبيت الاعتماديات والتشغيل المحلي
+```bash
+flutter pub get
+flutter gen-l10n
+flutter run --dart-define-from-file=env.json
+```
+
+### 4. بناء نسخ الإصدار للتوزيع
+
+#### أ. نسخة أندرويد الموقّعة (`Release APK`)
+1. أنشئ ملف التوقيع `android/key.properties` (مستثنى من Git) يحتوي على بيانات مفتاح `.jks`:
+   ```properties
+   storePassword=YOUR_STORE_PASSWORD
+   keyPassword=YOUR_KEY_PASSWORD
+   keyAlias=itqan
+   storeFile=itqan-release.jks
+   ```
+2. نفّذ أمر البناء:
+   ```bash
+   flutter build apk --release --split-per-abi --dart-define-from-file=env.json
+   ```
+   تُحفظ الملفات الناتجة في `build/app/outputs/flutter-apk/` (`app-arm64-v8a-release.apk`، `app-armeabi-v7a-release.apk`، `app-x86_64-release.apk`).
+
+#### ب. نسخة الويندوز وملف التثبيت (`EXE` + `ItqanSetup.exe`)
+```bash
+flutter build windows --release --dart-define-from-file=env.json
+```
+ولإنشاء حزمة التثبيت الرسومية عبر Inno Setup:
+```powershell
+& "C:\Program Files\Inno Setup 7\ISCC.exe" "windows\installer.iss"
+```
+ينتج المثبت في `build/installer/ItqanSetup.exe`.
+
+---
+
+## الاختبارات والتحقق
+
+للتحقق من سلامة التنسيق، التحليل الساكن، وكافة الاختبارات الآلية:
+```bash
+dart format .
+flutter analyze
+flutter test
+```
+
+---
+
+## الوثائق المرجعية
+
+* [المواصفات التفصيلية (SPEC.md)](docs/SPEC.md)
+* [القرارات المعمارية (DECISIONS.md)](docs/DECISIONS.md)
+* [نظام التصميم والهوية البصرية (DESIGN_SYSTEM.md)](docs/DESIGN_SYSTEM.md)
+* [دليل تنشيط Supabase والنسخ الاحتياطي (KEEP_ALIVE.md)](docs/KEEP_ALIVE.md)
+* [سجل التغييرات والإصدارات (CHANGELOG.md)](docs/CHANGELOG.md)
+
+</div>
