@@ -31,10 +31,11 @@
 - يدعم التشغيل اليدوي الفوري (`workflow_dispatch`) من تبويب **Actions** داخل GitHub.
 
 ### ب. خطوات سير العمل
-1. **طلب التنشيط (Activity Ping):** يرسل طلب GET إلى جدول إعدادات المدرسة `/rest/v1/school_settings?select=id`، ويعيد HTTP 200 مما يسجل نشاطاً رسمياً لدى Supabase ويصفر عداد الخمول للـ 7 أيام.
-2. **استخراج النسخة الاحتياطية:** يستخدم `pg_dump` لتصدير مخطط `public` بصيغة ثنائية مضغوطة (`--format=custom`).
-3. **التشفير القوي بـ GPG:** يُشفّر الملف بنظام AES-256 بكلمة سر قوية خاصة بك.
-4. **حفظ النسخة في GitHub Artifacts:** تُرفع النسخة المشفرة تلقائياً وتُحفظ لمدة 30 يوماً.
+1. **طلب التنشيط المزدوج (Activity Ping):** يتحقق سير العمل من توفر `SUPABASE_URL` و`SUPABASE_ANON_KEY` (من Secrets أو Variables) وينظّف أي علامات اقتباس أو مسافات زائدة، ثم يرسل طلبَي GET إلى `/auth/v1/health` وإلى جدول إعدادات المدرسة `/rest/v1/school_settings?select=id&limit=1`، ويعيد كل منهما HTTP 200 مما يسجل نشاطاً رسمياً لدى Supabase ويصفر عداد الخمول للـ 7 أيام.
+2. **التحقق من إعدادات النسخ الاحتياطي وتثبيت عميل PostgreSQL:** إذا لم يُضبط `SUPABASE_DB_URL` أو `BACKUP_PASSPHRASE`، يتخطى سير العمل خطوات النسخ الاحتياطي بأمان ويكتفي بنجاح التنشيط دون تثبيت أي حزم إضافية؛ وعند توفرهما يثبّت `postgresql-client-17` المتوافق مع خوادم Supabase.
+3. **استخراج النسخة الاحتياطية:** يستخدم `pg_dump` لتصدير مخططَي `public` و`auth` بصيغة ثنائية مضغوطة (`--format=custom`).
+4. **التشفير القوي بـ GPG:** يُشفّر الملف بنظام AES-256 عبر تمرير كلمة السر بـ `--passphrase-fd 0` (`stdin`) ثم يحذف الملف غير المشفر فوراً.
+5. **حفظ النسخة في GitHub Artifacts:** تُرفع النسخة المشفرة تلقائياً وتُحفظ لمدة 30 يوماً.
 
 ---
 
@@ -43,14 +44,20 @@
 توجه إلى مستودع المشروع على GitHub ثم:
 `Settings -> Secrets and variables -> Actions -> New repository secret`
 
-أضف المتغيرات الأربعة التالية بدقة:
+أضف المتغيرات التالية بدقة (الأسرار الأولى و الثانية إلزامية للتنشيط، والثالثة والرابعة اختيارية إذا أردت تفعيل النسخ الاحتياطي المشفر):
 
-| اسم السر (Secret Name) | الوصف | مثال |
-| :--- | :--- | :--- |
-| `SUPABASE_URL` | رابط مشروع Supabase الخاص بك | `https://abcdefghijklm.supabase.co` |
-| `SUPABASE_ANON_KEY` | المفتاح العام (Anon/Publishable Key) | `eyJhbGciOi...` |
-| `SUPABASE_DB_URL` | رابط اتصال Postgres المباشر أو الـ Pooler | `postgres://postgres.xxx:[PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres` |
-| `BACKUP_PASSPHRASE` | كلمة سر معقدة لتشفير ملف النسخة الاحتياطية بـ GPG | `MyStrongPassphrase!2026#Quran` |
+| اسم السر (Secret Name) | الوصف | إلزامي؟ | مثال |
+| :--- | :--- | :--- | :--- |
+| `SUPABASE_URL` | رابط مشروع Supabase الخاص بك (من `env.json`) | نعم | `https://abcdefghijklm.supabase.co` |
+| `SUPABASE_ANON_KEY` | المفتاح العام (Anon/Publishable Key من `env.json`) | نعم | `eyJhbGciOi...` |
+| `SUPABASE_DB_URL` | رابط اتصال **Session Pooler (IPv4)** على المنفذ `5432` | للنسخ الاحتياطي فقط | `postgresql://postgres.xxx:[PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres` |
+| `BACKUP_PASSPHRASE` | كلمة سر معقدة لتشفير ملف النسخة الاحتياطية بـ GPG | للنسخ الاحتياطي فقط | `MyStrongPassphrase!2026#Quran` |
+
+> [!IMPORTANT]
+> **تنبيهات مهمّة لتجنب فشل سير العمل (`exit code 3` أو فشل `pg_dump`):**
+> - **عدم ترك الأسرار فارغة:** سبب ظهور خطأ `curl` برمز الخروج `3` (`CURLE_URL_MALFORMAT`) هو عدم إضافة `SUPABASE_URL` في GitHub Secrets بعد أو إدخال رابط غير صالح. سير العمل يتحقق الآن مبكراً من وجودهما ويعرض قائمة تحقق واضحة عند نقصهما.
+> - **تجنب نسخ علامات الاقتباس أو الفواصل من `env.json`:** انسخ القيمة فقط بدون `"` أو `,` (كما أن سير العمل بات ينظفها تلقائياً ويدعم القراءة من Secrets وVariables).
+> - **استخدام Session Pooler (IPv4) لـ `SUPABASE_DB_URL`:** بيئة GitHub Actions (`ubuntu-latest`) لا تدعم IPv6، بينما المضيف المباشر `@db.<ref>.supabase.co` يعتمد على IPv6؛ لذلك اختر رابط **Session Pooler** (المنفذ `5432`) من لوحة Supabase.
 
 > [!TIP]
 > **كيف تحصل على `SUPABASE_DB_URL`؟**

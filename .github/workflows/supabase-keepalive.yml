@@ -6,72 +6,197 @@ on:
     - cron: '0 4 */3 * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions UI
 
+permissions:
+  contents: read
+
 jobs:
   keepalive-and-backup:
     name: Supabase Activity Ping & Encrypted Backup
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
 
     steps:
       - name: Step 1 - Activity Ping (Reset 7-Day Inactivity Counter)
+        env:
+          RAW_SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+          RAW_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY }}
         run: |
-          echo "Sending activity ping to Supabase Auth Health API..."
-          HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL }}/auth/v1/health" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}")
+          SUMMARY_FILE="${GITHUB_STEP_SUMMARY:-/dev/null}"
+          CLEAN_URL=$(printf '%s' "$RAW_SUPABASE_URL" | tr -d '\r\n\t ' | sed -e 's/^["'\'']*//' -e 's/["'\'',]*$//' -e 's:/*$::')
+          CLEAN_KEY=$(printf '%s' "$RAW_SUPABASE_ANON_KEY" | tr -d '\r\n\t ' | sed -e 's/^["'\'']*//' -e 's/["'\'',]*$//')
 
-          echo "Response code: $HTTP_STATUS"
-          if [ "$HTTP_STATUS" -ne 200 ]; then
-            echo "::error::Ping failed with status $HTTP_STATUS"
-            cat response.json
+          if [ -z "$CLEAN_URL" ] || [ -z "$CLEAN_KEY" ]; then
+            echo "::error title=Missing GitHub Actions Secrets::SUPABASE_URL and/or SUPABASE_ANON_KEY are missing. Add them under Repository Settings -> Secrets and variables -> Actions -> Secrets."
+            {
+              echo "### ❌ Missing Required GitHub Actions Secrets"
+              echo ""
+              echo "لم يتم العثور على \`SUPABASE_URL\` أو \`SUPABASE_ANON_KEY\` في إعدادات المستودع."
+              echo ""
+              echo "**Checklist (Settings -> Secrets and variables -> Actions -> New repository secret):**"
+              echo "- [ ] \`SUPABASE_URL\` (e.g. \`https://<project-ref>.supabase.co\`)"
+              echo "- [ ] \`SUPABASE_ANON_KEY\` (publishable anon key from \`env.json\`)"
+            } >> "$SUMMARY_FILE"
             exit 1
           fi
-          echo "Supabase activity ping successful (HTTP 200). Inactivity timer reset."
 
-      - name: Step 2 - Install PostgreSQL Client
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq postgresql-client
+          if [[ ! "$CLEAN_URL" =~ ^https?:// ]]; then
+            CLEAN_URL="https://${CLEAN_URL}"
+          fi
 
-      - name: Step 3 - Dump PostgreSQL Schemas (Public & Auth)
+          if [[ ! "$CLEAN_URL" =~ ^https?://[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(:[0-9]+)?$ ]]; then
+            echo "::error title=Invalid SUPABASE_URL::SUPABASE_URL is not a valid base URL (expected https://<project-ref>.supabase.co without quotes or trailing paths)."
+            {
+              echo "### ❌ Invalid \`SUPABASE_URL\` Format"
+              echo ""
+              echo "Expected \`https://<project-ref>.supabase.co\` without quotes, trailing commas, or paths."
+            } >> "$SUMMARY_FILE"
+            exit 1
+          fi
+
+          echo "Sending activity ping to Supabase Auth Health API..."
+          set +e
+          AUTH_STATUS=$(curl -sS --connect-timeout 15 --max-time 30 --retry 3 --retry-delay 3 --retry-all-errors \
+            -o auth_response.json -w "%{http_code}" \
+            "${CLEAN_URL}/auth/v1/health" \
+            -H "apikey: ${CLEAN_KEY}")
+          AUTH_CURL_EXIT=$?
+          set -e
+
+          if [ "$AUTH_CURL_EXIT" -ne 0 ]; then
+            echo "::error::Auth Health curl failed with exit code $AUTH_CURL_EXIT."
+            rm -f auth_response.json
+            exit "$AUTH_CURL_EXIT"
+          fi
+
+          echo "Auth Health response code: $AUTH_STATUS"
+          if [ "$AUTH_STATUS" -ne 200 ]; then
+            echo "::error::Auth Health ping failed with HTTP status $AUTH_STATUS"
+            cat auth_response.json || true
+            rm -f auth_response.json
+            exit 1
+          fi
+
+          echo "Sending activity ping to Supabase REST API (PostgREST + Postgres)..."
+          set +e
+          REST_STATUS=$(curl -sS --connect-timeout 15 --max-time 30 --retry 3 --retry-delay 3 --retry-all-errors \
+            -o rest_response.json -w "%{http_code}" \
+            "${CLEAN_URL}/rest/v1/school_settings?select=id&limit=1" \
+            -H "apikey: ${CLEAN_KEY}" \
+            -H "Authorization: Bearer ${CLEAN_KEY}")
+          REST_CURL_EXIT=$?
+          set -e
+
+          if [ "$REST_CURL_EXIT" -ne 0 ]; then
+            echo "::error::REST API curl failed with exit code $REST_CURL_EXIT."
+            rm -f auth_response.json rest_response.json
+            exit "$REST_CURL_EXIT"
+          fi
+
+          echo "REST API response code: $REST_STATUS"
+          if [ "$REST_STATUS" -ne 200 ]; then
+            echo "::error::REST API ping failed with HTTP status $REST_STATUS"
+            cat rest_response.json || true
+            rm -f auth_response.json rest_response.json
+            exit 1
+          fi
+
+          rm -f auth_response.json rest_response.json
+          echo "Supabase activity pings succeeded (Auth: HTTP 200, REST: HTTP 200). Inactivity timer reset."
+          {
+            echo "### ✅ Keep-Alive Ping Succeeded"
+            echo ""
+            echo "- Auth Health (\`/auth/v1/health\`): HTTP \`200\`"
+            echo "- PostgREST (\`/rest/v1/school_settings?select=id&limit=1\`): HTTP \`200\`"
+          } >> "$SUMMARY_FILE"
+
+      - name: Step 2 - Check Backup Config & Install PostgreSQL Client
+        env:
+          RAW_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          RAW_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "${{ secrets.SUPABASE_DB_URL }}" ] || [ -z "${{ secrets.BACKUP_PASSPHRASE }}" ]; then
-            echo "::notice::SUPABASE_DB_URL or BACKUP_PASSPHRASE not set. Skipping backup step (Keep-Alive ping succeeded)."
+          SUMMARY_FILE="${GITHUB_STEP_SUMMARY:-/dev/null}"
+          CLEAN_DB_URL=$(printf '%s' "$RAW_DB_URL" | tr -d '\r\n\t ' | sed -e 's/^["'\'']*//' -e 's/["'\'',]*$//')
+          CLEAN_PASSPHRASE=$(printf '%s' "$RAW_PASSPHRASE" | tr -d '\r\n')
+
+          if [ -z "$CLEAN_DB_URL" ] || [ -z "$CLEAN_PASSPHRASE" ]; then
+            echo "RUN_BACKUP=false" >> "$GITHUB_ENV"
+            echo "::notice::SUPABASE_DB_URL or BACKUP_PASSPHRASE not set. Skipping optional backup steps (Keep-Alive ping succeeded)."
+            {
+              echo ""
+              echo "ℹ️ **Optional Encrypted Backup Skipped:** \`SUPABASE_DB_URL\` or \`BACKUP_PASSPHRASE\` is not configured."
+            } >> "$SUMMARY_FILE"
             exit 0
           fi
+
+          echo "RUN_BACKUP=true" >> "$GITHUB_ENV"
+          echo "Installing PostgreSQL 17 client..."
+          sudo apt-get update -qq
+          (
+            sudo apt-get install -y -qq postgresql-common && \
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && \
+            sudo apt-get install -y -qq postgresql-client-17
+          ) || sudo apt-get install -y -qq postgresql-client
+
+      - name: Step 3 - Dump PostgreSQL Schemas (Public & Auth)
+        if: env.RUN_BACKUP == 'true'
+        env:
+          RAW_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          CLEAN_DB_URL=$(printf '%s' "$RAW_DB_URL" | tr -d '\r\n\t ' | sed -e 's/^["'\'']*//' -e 's/["'\'',]*$//')
           TIMESTAMP=$(date +'%Y%m%d_%H%M%S')
-          echo "BACKUP_TIMESTAMP=$TIMESTAMP" >> $GITHUB_ENV
+          echo "BACKUP_TIMESTAMP=$TIMESTAMP" >> "$GITHUB_ENV"
           echo "Dumping database schemas (public and auth)..."
-          pg_dump "${{ secrets.SUPABASE_DB_URL }}" \
+          set +e
+          pg_dump "$CLEAN_DB_URL" \
             --schema=public \
             --schema=auth \
             --no-owner \
             --no-privileges \
             --format=custom \
             --file="itqan_backup_${TIMESTAMP}.dump"
+          DUMP_EXIT=$?
+          set -e
+
+          if [ "$DUMP_EXIT" -ne 0 ]; then
+            rm -f "itqan_backup_${TIMESTAMP}.dump"
+            if [[ "$CLEAN_DB_URL" == *"@db."* ]]; then
+              echo "::error::pg_dump failed (exit $DUMP_EXIT). Direct @db.*.supabase.co hosts use IPv6, which GitHub Actions Ubuntu runners do not support. Update SUPABASE_DB_URL to the IPv4 Session Pooler URI (aws-0-<region>.pooler.supabase.com:5432)."
+            else
+              echo "::error::pg_dump failed with exit code $DUMP_EXIT."
+            fi
+            exit "$DUMP_EXIT"
+          fi
+
           echo "Database dump completed successfully."
 
       - name: Step 4 - Encrypt Database Backup with GPG (AES-256)
+        if: env.RUN_BACKUP == 'true' && env.BACKUP_TIMESTAMP != ''
+        env:
+          RAW_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
-          if [ -z "$BACKUP_TIMESTAMP" ] || [ ! -f "itqan_backup_${BACKUP_TIMESTAMP}.dump" ]; then
+          if [ ! -f "itqan_backup_${BACKUP_TIMESTAMP}.dump" ]; then
             echo "No dump file found. Skipping encryption."
             exit 0
           fi
+          CLEAN_PASSPHRASE=$(printf '%s' "$RAW_PASSPHRASE" | tr -d '\r\n')
           echo "Encrypting dump file with AES-256..."
-          gpg --symmetric \
+          printf '%s' "$CLEAN_PASSPHRASE" | gpg --symmetric \
             --cipher-algo AES256 \
             --batch \
             --yes \
+            --pinentry-mode loopback \
             --passphrase-fd 0 \
             --output "itqan_backup_${BACKUP_TIMESTAMP}.dump.gpg" \
-            "itqan_backup_${BACKUP_TIMESTAMP}.dump" <<< "${{ secrets.BACKUP_PASSPHRASE }}"
+            "itqan_backup_${BACKUP_TIMESTAMP}.dump"
 
           # Remove unencrypted dump file immediately
           rm -f "itqan_backup_${BACKUP_TIMESTAMP}.dump"
           echo "Encryption complete. Unencrypted file removed."
 
       - name: Step 5 - Upload Encrypted Backup as Artifact
-        if: env.BACKUP_TIMESTAMP != ''
+        if: env.RUN_BACKUP == 'true' && env.BACKUP_TIMESTAMP != ''
         uses: actions/upload-artifact@v4
         with:
           name: supabase-encrypted-backup-${{ env.BACKUP_TIMESTAMP }}
